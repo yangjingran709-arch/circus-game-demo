@@ -1,0 +1,60 @@
+import { animalsById } from '../data/animals';
+import { levels, stageSize } from '../data/levels';
+import { startingGold } from '../data/economy';
+import type { Skill } from '../data/skills';
+import { paths } from '../routes/paths';
+
+export type Checkpoint = typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.recruit | typeof paths.final;
+export interface Session {
+  night: number;
+  gold: number;
+  owned: string[];
+  carried: string[];
+  stage: (string | null)[];
+  seats: number[];
+  popular: Skill[];
+  offers: string[];
+  result: { success: boolean; income: number } | null;
+  checkpoint: Checkpoint;
+}
+
+export function newSession(): Session {
+  return {
+    night: 1, gold: startingGold, owned: [], carried: [],
+    stage: Array.from({ length: stageSize }, () => null), seats: [],
+    popular: [], offers: [], result: null, checkpoint: paths.briefing,
+  };
+}
+
+const storageKey = 'circus-demo-v1';
+const resultCheckpoints = new Set<string>([paths.result, paths.recruit, paths.final]);
+const checkpoints = new Set<string>([paths.briefing, paths.prep, paths.result, paths.recruit, paths.final]);
+
+export function loadSession(): Session | null {
+  try {
+    const save = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Session | null;
+    if (!save || !Number.isInteger(save.night) || !levels[save.night - 1] ||
+      !Number.isFinite(save.gold) || !checkpoints.has(save.checkpoint) ||
+      ![save.owned, save.carried, save.stage, save.seats, save.popular, save.offers].every(Array.isArray) ||
+      save.owned.length < 3 || save.stage.length !== stageSize ||
+      ![...save.owned, ...save.carried, ...save.offers, ...save.stage.filter(id => id !== null)].every(id => Object.hasOwn(animalsById, id))) {
+      return null;
+    }
+    if (resultCheckpoints.has(save.checkpoint) &&
+      (!save.result || typeof save.result.success !== 'boolean' || !Number.isFinite(save.result.income))) {
+      return null;
+    }
+    return save;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSession(session: Session): boolean {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(session));
+    return true;
+  } catch {
+    return false;
+  }
+}

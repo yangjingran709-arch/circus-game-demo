@@ -1,0 +1,62 @@
+import { useState } from 'react';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Screen } from '../components/Layout';
+import { ActionLink, Button, Modal, Panel, Placeholder } from '../components/UI';
+import { animalsById } from '../data/animals';
+import { seatCount } from '../data/levels';
+import { recruitSamples } from '../mechanics/demo';
+import { useShowClock } from '../mechanics/useShowClock';
+import { paths } from '../routes/paths';
+import { useGame } from '../state/GameContext';
+
+export function Show() {
+  const { game, level, update } = useGame();
+  const { settings } = useOutletContext<{ settings: boolean }>();
+  const [paused, setPaused] = useState(false);
+  const { secondsLeft, progress } = useShowClock(level.seconds, paused || settings);
+  const navigate = useNavigate();
+  const reserves = game.carried.filter(id => !game.stage.includes(id));
+
+  function finish(success: boolean) {
+    update({
+      ...game,
+      result: { success, income: success ? level.target : 0 },
+      offers: success ? recruitSamples(game.owned, level.shopSize) : [],
+      checkpoint: paths.result,
+    });
+    navigate(paths.result, { replace: true });
+  }
+
+  return <Screen title={`第 ${level.night} 夜 · 正式演出`} subtitle="演出界面样例 · 计时可用，耐心与收入为占位。"
+    footer={<><Button onClick={() => setPaused(true)}>暂停</Button><Button onClick={() => finish(false)}>演示失败</Button>
+      <Button primary onClick={() => finish(true)}>演示成功 →</Button></>}>
+    <div className="show-grid">
+      <Panel title="舞台" className="theatre">
+        <div className="stage-grid">{game.stage.map((id, index) => <div key={index} className={level.stage.includes(index) ? 'position' : 'position locked'}>
+          <span>演出位 {index + 1}</span>
+          {level.stage.includes(index)
+            ? <Placeholder label={id ? `${animalsById[id].name}立绘` : '空演出位'} />
+            : <small>未解锁</small>}
+        </div>)}</div>
+      </Panel>
+      <Panel title="演出时钟" className="show-side">
+        <div className="clock" aria-hidden="true"><div className="clock-hand" style={{ rotate: `${progress * 360}deg` }} /></div>
+        <p className="time-value">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</p>
+        {secondsLeft === 0 && <p role="status">计时结束，请选择演示结果。</p>}
+        <dl className="facts"><div><dt>金币</dt><dd>{game.gold}</dd></div><div><dt>当夜净收入（占位）</dt><dd>0 / {level.target}</dd></div></dl>
+        <h2>替补动物</h2>
+        <div className="reserve-list">{reserves.length ? reserves.map(id => <span key={id}>{animalsById[id].name}</span>) : '暂无替补动物'}</div>
+      </Panel>
+      <Panel title="观众席" className="audience-panel">
+        <div className="seats">{Array.from({ length: seatCount }, (_, index) => <div className={index < level.seats ? 'seat' : 'seat locked'} key={index}>
+          <strong>{index + 1} 号席{game.seats.includes(index) ? ' · 已升级' : ''}</strong>
+          {index < level.seats ? <><Placeholder label="观众立绘" /><div role="meter" aria-label={`${index + 1} 号席耐心占位`} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={0} className="patience" /></> : <span>未解锁</span>}
+        </div>)}</div>
+      </Panel>
+    </div>
+    {paused && <Modal title="演出已暂停" close={() => setPaused(false)}>
+      <div className="actions"><Button primary onClick={() => setPaused(false)}>继续演出</Button>
+        <ActionLink to={paths.prep}>返回准备</ActionLink><ActionLink to={paths.home}>返回主页</ActionLink></div>
+    </Modal>}
+  </Screen>;
+}

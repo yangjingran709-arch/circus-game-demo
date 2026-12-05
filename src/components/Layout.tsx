@@ -1,0 +1,78 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { levels } from '../data/levels';
+import { paths } from '../routes/paths';
+import { useGame } from '../state/GameContext';
+import { Button, Modal } from './UI';
+
+export function Layout() {
+  const viewport = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [settings, setSettings] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [message, setMessage] = useState('');
+  const { game, storageAvailable } = useGame();
+  const { pathname } = useLocation();
+  const showStatus = pathname !== paths.home && pathname !== paths.start;
+
+  useEffect(() => {
+    const container = viewport.current;
+    if (!container) return;
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      setScale(Math.min(contentRect.width / 1920, contentRect.height / 1080));
+    });
+    observer.observe(container);
+    const syncFullscreen = () => setFullscreen(document.fullscreenElement !== null);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+    };
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+      setMessage('');
+    } catch {
+      setMessage('当前浏览器未能切换全屏。');
+    }
+  }
+
+  return <div className="viewport" ref={viewport}>
+    <div className="canvas" style={{ scale }}>
+      <header className="topbar">
+        <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
+        <div className="top-controls">
+          {showStatus && <span className="hud">第 {game.night} / {levels.length} 夜 <span>金币 {game.gold.toLocaleString('zh-CN')}</span></span>}
+          <Button onClick={() => { setMessage(''); setSettings(true); }}>设置</Button>
+        </div>
+      </header>
+      <Outlet context={{ settings }} />
+      <footer className="statusbar">
+        <span>马戏团经营 Demo</span>
+        {!storageAvailable && <span role="status">浏览器本地存档不可用，进度仅保留在当前页面会话。</span>}
+        <span>第一阶段 · 线框原型</span>
+      </footer>
+      {settings && <Modal title="设置" close={() => setSettings(false)}>
+        <p>画布 1920 × 1080 · 16:9 等比例缩放</p>
+        <div className="actions">
+          <Button primary onClick={toggleFullscreen}>{fullscreen ? '退出全屏' : '进入全屏'}</Button>
+          <Button onClick={() => setSettings(false)}>关闭设置</Button>
+        </div>
+        {message && <p role="status">{message}</p>}
+      </Modal>}
+    </div>
+  </div>;
+}
+
+export function Screen({ title, subtitle, children, footer }: {
+  title: string; subtitle?: string; children: ReactNode; footer?: ReactNode;
+}) {
+  return <main className="screen">
+    <div className="screen-heading"><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>
+    <div className="screen-content">{children}</div>
+    {footer && <div className="screen-actions">{footer}</div>}
+  </main>;
+}
