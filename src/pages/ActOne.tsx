@@ -9,6 +9,8 @@ import { actOne } from '../story/config';
 import { ActOneStage, type StoryMenu } from '../story/ActOneStage';
 import { createStarterSession } from '../story/createStarterSession';
 import { DialogueScene } from '../story/DialogueScene';
+import { storyLayout } from '../story/layout';
+import { recruitmentMotion, recruitmentMotionStyle } from '../story/recruitmentMotion';
 
 export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
@@ -30,9 +32,12 @@ export function ActOne() {
   }
 
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
+    style={recruitmentMotionStyle}
+    replyMotion={{ before: storyLayout.replyBeforeRecruitment, firstLineIndex: recruitmentMotion.firstLineIndex }}
     canAdvance={action => action === 'choosePerformers' && selected.length === 3}
-    renderExtras={(line, complete) =>
-      <ActOneStage choosing={line.action === 'choosePerformers' && complete} selected={selected} onSelect={select} onMenu={setMenu}>
+    renderExtras={(line, complete, index) =>
+      <ActOneStage recruitment={index >= recruitmentMotion.firstLineIndex}
+        choosing={line.action === 'choosePerformers' && complete} selected={selected} onSelect={select} onMenu={setMenu}>
         {menu && <Modal title={menu === 'pause' ? '剧情已暂停' : '已得卡牌'} close={() => setMenu(null)}>
           {menu === 'collection' && <p>{selected.length ? selected.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
           <div className="actions"><Button primary onClick={() => setMenu(null)}>返回剧情</Button>

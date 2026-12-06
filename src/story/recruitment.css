@@ -1,0 +1,53 @@
+.story-recruitment {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  animation: story-recruitment-enter var(--recruitment-entrance) var(--recruitment-entrance-easing) both;
+}
+
+.story-card { position: absolute; inset: 0; pointer-events: none; }
+.story-card-axis { position: absolute; perspective: var(--recruitment-perspective); }
+.story-card-turn,
+.story-card-face { position: absolute; inset: 0; }
+
+.story-card-turn {
+  transform-style: preserve-3d;
+  animation: story-card-reveal var(--recruitment-flip) var(--recruitment-flip-easing) var(--recruitment-entrance) both;
+}
+
+.story-card-face { backface-visibility: hidden; }
+.story-card-back { transform: rotateY(180deg); }
+
+.story-card-price span {
+  position: absolute;
+  top: 14%;
+  left: 74%;
+  font-size: 19px;
+}
+
+.story-reply[data-moving] {
+  animation: story-reply-slide var(--recruitment-entrance) var(--recruitment-entrance-easing) both;
+}
+
+@keyframes story-recruitment-enter {
+  from { transform: translateY(calc(-1 * var(--recruitment-drop))); }
+  to { transform: translateY(0); }
+}
+
+@keyframes story-card-reveal {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
+
+@keyframes story-reply-slide {
+  from { transform: translateX(var(--recruitment-reply-shift)); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-recruitment, .story-card-turn, .story-reply[data-moving] {
+    animation-duration: 0ms;
+    animation-delay: 0ms;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { SceneConfig, DialogueLine } from './config';
 import { DialogueBox } from './DialogueBox';
 import { SpriteFrame } from './SpriteFrame';
@@ -6,12 +6,14 @@ import { DialoguePortrait } from './DialoguePortrait';
 import { useTypewriter } from './useTypewriter';
 import './scene.css';
 
-export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras }: {
+export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, replyMotion, style }: {
   scene: SceneConfig;
   paused: boolean;
   canAdvance?: (action: string) => boolean;
   onFinish: (path: string) => void;
-  renderExtras?: (line: DialogueLine, complete: boolean) => ReactNode;
+  renderExtras?: (line: DialogueLine, complete: boolean, index: number) => ReactNode;
+  replyMotion?: { before: SceneConfig['layout']['reply']; firstLineIndex: number };
+  style?: CSSProperties;
 }) {
   const sceneElement = useRef<HTMLElement>(null);
   useEffect(() => { sceneElement.current?.focus({ preventScroll: true }); }, []);
@@ -41,7 +43,9 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     else setIndex(index + 1);
   }
 
-  return <main className="story-scene" aria-label={scene.title} onKeyDown={event => {
+  const movingReply = replyMotion !== undefined && index >= replyMotion.firstLineIndex;
+
+  return <main className="story-scene" style={style} aria-label={scene.title} onKeyDown={event => {
     if (paused || (event.key !== ' ' && event.key !== 'Enter')) return;
     const target = event.target as HTMLElement;
     if (!event.repeat && target.closest('button:not([data-story-reply]):not(.story-dialogue)')) return;
@@ -50,9 +54,10 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
   }} tabIndex={-1} ref={sceneElement}>
     <SpriteFrame className="story-background" sprite={scene.background} at={scene.layout.background} />
     <DialoguePortrait sprite={speaker.portrait} at={scene.layout.portrait} motion={speaker.motion} paused={paused} />
-    {renderExtras?.(line, complete)}
+    {renderExtras?.(line, complete, index)}
     <DialogueBox speaker={speaker.name} text={visibleText} reply={line.reply} complete={complete}
       allowed={allowed} advance={advance} dialogueAt={scene.layout.dialogue}
-      nameAt={scene.layout.nameplate} replyAt={scene.layout.reply} />
+      nameAt={scene.layout.nameplate} replyAt={!movingReply && replyMotion ? replyMotion.before : scene.layout.reply}
+      movingReply={movingReply} />
   </main>;
 }

@@ -84,7 +84,14 @@
 .story-hit:disabled { cursor: default; }
 .story-hit:active:not(:disabled) > span { translate: 0 1px; }
 .story-hit:focus-visible { outline: 2px dashed currentColor; outline-offset: 4px; }
-.story-name, .story-dialogue, .story-reply { z-index: 3; }
+.story-hud, .story-dialogue-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.story-hud { z-index: 2; }
+.story-dialogue-layer { z-index: 3; }
+.story-name, .story-reply { z-index: 3; }
 .story-dialogue { z-index: 2; text-align: left; }
 .story-name strong, .story-reply span, .story-gold span, .story-card-choice span, .story-dialogue span {
   position: relative;
@@ -103,8 +110,6 @@
 .story-reply { display: grid; place-items: center; font-size: 30px; font-weight: 700; }
 .story-reply:disabled span { opacity: .52; }
 .story-gold span { position: absolute; left: 58%; top: 12%; font-size: 31px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.story-cards { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.story-card { position: absolute; inset: 0; pointer-events: none; }
 .story-card-choice::before {
   content: '';
   position: absolute;
