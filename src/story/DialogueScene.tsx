@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SceneConfig, DialogueLine } from './config';
 import { DialogueBox } from './DialogueBox';
 import { SpriteFrame } from './SpriteFrame';
+import { DialoguePortrait } from './DialoguePortrait';
 import { useTypewriter } from './useTypewriter';
 import './scene.css';
 
@@ -48,7 +49,7 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     if (!event.repeat) advance();
   }} tabIndex={-1} ref={sceneElement}>
     <SpriteFrame className="story-background" sprite={scene.background} at={scene.layout.background} />
-    <SpriteFrame className="story-portrait" sprite={speaker.portrait} at={scene.layout.portrait} />
+    <DialoguePortrait sprite={speaker.portrait} at={scene.layout.portrait} motion={speaker.motion} paused={paused} />
     {renderExtras?.(line, complete)}
     <DialogueBox speaker={speaker.name} text={visibleText} reply={line.reply} complete={complete}
       allowed={allowed} advance={advance} dialogueAt={scene.layout.dialogue}

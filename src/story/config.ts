@@ -3,7 +3,7 @@ import { actOneScript } from './actOneScript';
 import { artwork, type Sprite } from './art';
 import { storyLayout, type Placement } from './layout';
 
-type Speaker = { name: string; portrait: Sprite };
+type Speaker = { name: string; portrait: Sprite; motion?: 'former-director' };
 
 export type DialogueLine = {
   speaker: string;
@@ -26,7 +26,7 @@ export type SceneConfig = {
 export const actOne: SceneConfig = {
   title: '第一幕 · 新团长',
   background: artwork.curtain,
-  people: { formerDirector: { name: '老团长', portrait: artwork.formerDirector } },
+  people: { formerDirector: { name: '老团长', portrait: artwork.formerDirector, motion: 'former-director' } },
   lines: actOneScript,
   layout: storyLayout,
   millisecondsPerCharacter: 48,

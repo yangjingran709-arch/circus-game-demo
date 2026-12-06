@@ -1,6 +1,6 @@
 @font-face {
-  font-family: 'Act One WenKai';
-  src: url('../assets/story/fonts/wenkai-act-one.woff') format('woff');
+  font-family: 'Act One KuaiLe';
+  src: url('../assets/story/fonts/zcool-kuaile-act-one.woff') format('woff');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -13,7 +13,8 @@
   overflow: hidden;
   background: #e5eceb;
   color: #36322a;
-  font-family: 'Act One WenKai', KaiTi, STKaiti, 'Kaiti SC', 'AR PL UKai CN', 'Noto Serif CJK SC', serif;
+  font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  font-weight: 700;
   animation: story-enter 220ms ease-out both;
 }
 
@@ -42,6 +43,43 @@
 
 .story-background { z-index: -2; }
 .story-portrait { animation: story-enter 320ms ease-out both; }
+.story-portrait-motion { position: absolute; inset: 0; }
+.story-portrait-motion.former-director {
+  transform-origin: 50% 96%;
+  animation: story-breathe 4.2s ease-in-out infinite;
+}
+.story-portrait[data-paused] .story-portrait-motion,
+.story-portrait[data-paused] .story-eyelid { animation-play-state: paused; }
+
+.story-eyelid {
+  position: absolute;
+  display: block;
+  opacity: 0;
+  height: 2.15%;
+  background: #ffc6c3;
+  animation: story-blink 12s linear infinite;
+}
+.story-eyelid::after {
+  content: '';
+  position: absolute;
+  inset: 8% 8% 31%;
+  border-bottom: 1.25px solid #3d322e;
+  border-radius: 0 0 48% 56%;
+}
+
+/* Lid placement follows the visible bounds of the supplied portrait. */
+.story-eyelid.left { left: 29.9%; top: 32.5%; width: 6.15%; }
+.story-eyelid.right { left: 39.75%; top: 32.4%; width: 5%; }
+
+@keyframes story-breathe {
+  0%, 100% { transform: scale(1); }
+  45% { transform: translateY(-1px) scale(1.004, 1.009); }
+}
+
+@keyframes story-blink {
+  0%, 25%, 28%, 68%, 71%, 100% { opacity: 0; }
+  25.6%, 27.3%, 68.7%, 70.2% { opacity: 1; }
+}
 .story-hit { color: inherit; pointer-events: auto; cursor: pointer; font-family: inherit; }
 .story-hit:disabled { cursor: default; }
 .story-hit:active:not(:disabled) > span { translate: 0 1px; }
@@ -86,5 +124,5 @@
 .story-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @keyframes story-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .story-scene, .story-portrait { animation: none; }
+  .story-scene, .story-portrait, .story-portrait-motion.former-director, .story-eyelid { animation: none; }
 }
