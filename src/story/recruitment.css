@@ -26,10 +26,6 @@
   font-size: 19px;
 }
 
-.story-reply[data-moving] {
-  animation: story-reply-slide var(--recruitment-entrance) var(--recruitment-entrance-easing) both;
-}
-
 @keyframes story-recruitment-enter {
   from { transform: translateY(calc(-1 * var(--recruitment-drop))); }
   to { transform: translateY(0); }
@@ -40,13 +36,8 @@
   to { transform: rotateY(0deg); }
 }
 
-@keyframes story-reply-slide {
-  from { transform: translateX(var(--recruitment-reply-shift)); }
-  to { transform: translateX(0); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .story-recruitment, .story-card-turn, .story-reply[data-moving] {
+  .story-recruitment, .story-card-turn {
     animation-duration: 0ms;
     animation-delay: 0ms;
   }

@@ -2,9 +2,9 @@ import { artwork } from './art';
 import type { Placement } from './layout';
 import { SpriteFrame, SpriteImage, spriteStyle } from './SpriteFrame';
 
-export function DialogueBox({ speaker, text, reply, complete, allowed, advance, dialogueAt, nameAt, replyAt, movingReply }: {
+export function DialogueBox({ speaker, text, reply, complete, allowed, advance, dialogueAt, nameAt, replyAt }: {
   speaker: string; text: string; reply: string; complete: boolean; allowed: boolean; advance: () => void;
-  dialogueAt: Placement; nameAt: Placement; replyAt: Placement; movingReply: boolean;
+  dialogueAt: Placement; nameAt: Placement; replyAt: Placement;
 }) {
   return <div className="story-dialogue-layer">
     <SpriteFrame sprite={artwork.dialogue} at={dialogueAt} />
@@ -16,7 +16,7 @@ export function DialogueBox({ speaker, text, reply, complete, allowed, advance, 
       aria-label={complete ? text : '显示完整对话'}>
       <span>{text}</span>
     </button>
-    <button className="story-sprite story-hit story-reply" data-moving={movingReply || undefined} data-story-reply
+    <button className="story-sprite story-hit story-reply" data-story-reply
       style={spriteStyle(artwork.reply, replyAt)} disabled={complete && !allowed} onClick={event => { if (event.detail <= 1) advance(); }}
       aria-label={complete ? reply : '显示完整对话'}>
       <SpriteImage sprite={artwork.reply} /><span>{complete ? reply : ''}</span>

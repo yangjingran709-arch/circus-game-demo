@@ -6,13 +6,12 @@ import { DialoguePortrait } from './DialoguePortrait';
 import { useTypewriter } from './useTypewriter';
 import './scene.css';
 
-export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, replyMotion, style }: {
+export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, style }: {
   scene: SceneConfig;
   paused: boolean;
   canAdvance?: (action: string) => boolean;
   onFinish: (path: string) => void;
   renderExtras?: (line: DialogueLine, complete: boolean, index: number) => ReactNode;
-  replyMotion?: { before: SceneConfig['layout']['reply']; firstLineIndex: number };
   style?: CSSProperties;
 }) {
   const sceneElement = useRef<HTMLElement>(null);
@@ -43,8 +42,6 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     else setIndex(index + 1);
   }
 
-  const movingReply = replyMotion !== undefined && index >= replyMotion.firstLineIndex;
-
   return <main className="story-scene" style={style} aria-label={scene.title} onKeyDown={event => {
     if (paused || (event.key !== ' ' && event.key !== 'Enter')) return;
     const target = event.target as HTMLElement;
@@ -57,7 +54,6 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     {renderExtras?.(line, complete, index)}
     <DialogueBox speaker={speaker.name} text={visibleText} reply={line.reply} complete={complete}
       allowed={allowed} advance={advance} dialogueAt={scene.layout.dialogue}
-      nameAt={scene.layout.nameplate} replyAt={!movingReply && replyMotion ? replyMotion.before : scene.layout.reply}
-      movingReply={movingReply} />
+      nameAt={scene.layout.nameplate} replyAt={scene.layout.reply} />
   </main>;
 }

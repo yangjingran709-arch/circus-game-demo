@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import { referenceScale, storyLayout } from './layout';
 
 export const recruitmentMotion = {
   firstLineIndex: 3,
@@ -18,5 +17,4 @@ export const recruitmentMotionStyle = {
   '--recruitment-flip-easing': recruitmentMotion.flipEasing,
   '--recruitment-perspective': `${recruitmentMotion.perspective}px`,
   '--recruitment-drop': `${recruitmentMotion.dropDistance}px`,
-  '--recruitment-reply-shift': `${(storyLayout.replyBeforeRecruitment[0] - storyLayout.reply[0]) * referenceScale}px`,
 } as CSSProperties;
