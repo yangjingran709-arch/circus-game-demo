@@ -15,7 +15,7 @@ export function Home() {
       <div className="home-actions">
         {hasSave
           ? <Button primary onClick={() => setConfirm(true)}>开始游戏 <span aria-hidden="true">→</span></Button>
-          : <ActionLink primary to={paths.start}>开始游戏 <span aria-hidden="true">→</span></ActionLink>}
+          : <ActionLink primary to={paths.actOne}>开始游戏 <span aria-hidden="true">→</span></ActionLink>}
         {hasSave
           ? <ActionLink to={game.checkpoint}>继续游戏 <span>第 {game.night} 夜</span></ActionLink>
           : <Button disabled>继续游戏 <span>暂无存档</span></Button>}
@@ -27,7 +27,7 @@ export function Home() {
     </section>
     {confirm && <Modal title="开始新游戏？" close={() => setConfirm(false)}>
       <p>确认初始动物后，现有存档将被替换。</p>
-      <div className="actions"><ActionLink primary to={paths.start}>前往动物选择</ActionLink><Button onClick={() => setConfirm(false)}>取消</Button></div>
+      <div className="actions"><ActionLink primary to={paths.actOne}>进入第一幕</ActionLink><Button onClick={() => setConfirm(false)}>取消</Button></div>
     </Modal>}
   </main>;
 }

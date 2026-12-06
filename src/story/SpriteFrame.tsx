@@ -1,0 +1,27 @@
+import type { CSSProperties } from 'react';
+import type { Sprite } from './art';
+import { referenceScale, type Placement } from './layout';
+
+export function spriteStyle(sprite: Sprite, [x, y, width]: Placement): CSSProperties {
+  const [left, top, right, bottom] = sprite.ink;
+  const factor = (width * referenceScale) / (right - left);
+  return {
+    left: x * referenceScale,
+    top: y * referenceScale,
+    width: width * referenceScale,
+    height: (bottom - top) * factor,
+    '--sprite-left': `${-left * factor}px`,
+    '--sprite-top': `${-top * factor}px`,
+    '--sprite-width': `${sprite.size[0] * factor}px`,
+  } as CSSProperties;
+}
+
+export function SpriteImage({ sprite }: { sprite: Sprite }) {
+  return <img className="story-sprite-image" src={sprite.src} alt="" draggable={false} />;
+}
+
+export function SpriteFrame({ sprite, at, className = '' }: { sprite: Sprite; at: Placement; className?: string }) {
+  return <div className={`story-sprite ${className}`} style={spriteStyle(sprite, at)} aria-hidden="true">
+    <SpriteImage sprite={sprite} />
+  </div>;
+}

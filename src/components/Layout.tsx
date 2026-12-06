@@ -42,6 +42,7 @@ export function Layout() {
 
   return <div className="viewport" ref={viewport}>
     <div className="canvas" style={{ scale }}>
+      {pathname === paths.actOne ? <Outlet /> : <>
       <header className="topbar">
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
         <div className="top-controls">
@@ -55,6 +56,7 @@ export function Layout() {
         {!storageAvailable && <span role="status">浏览器本地存档不可用，进度仅保留在当前页面会话。</span>}
         <span>第一阶段 · 线框原型</span>
       </footer>
+      </>}
       {settings && <Modal title="设置" close={() => setSettings(false)}>
         <p>画布 1920 × 1080 · 16:9 等比例缩放</p>
         <div className="actions">

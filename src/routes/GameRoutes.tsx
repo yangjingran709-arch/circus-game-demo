@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from '../components/Layout';
 import { ritualNight } from '../data/levels';
+import { ActOne } from '../pages/ActOne';
 import { Animals } from '../pages/Animals';
 import { Briefing } from '../pages/Briefing';
 import { Final } from '../pages/Final';
@@ -35,6 +36,7 @@ function Guard({ children }: { children: ReactNode }) {
 export function GameRoutes() {
   return <HashRouter><Routes><Route element={<Layout />}>
     <Route path={paths.home} element={<Home />} />
+    <Route path={paths.actOne} element={<ActOne />} />
     <Route path={paths.start} element={<Starter />} />
     <Route path={paths.briefing} element={<Guard><Briefing /></Guard>} />
     <Route path={paths.animals} element={<Guard><Animals /></Guard>} />
