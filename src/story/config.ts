@@ -30,5 +30,5 @@ export const actOne: SceneConfig = {
   lines: actOneScript,
   layout: storyLayout,
   millisecondsPerCharacter: 48,
-  nextPath: paths.briefing,
+  nextPath: paths.map,
 };

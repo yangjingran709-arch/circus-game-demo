@@ -42,7 +42,7 @@ export function Layout() {
 
   return <div className="viewport" ref={viewport}>
     <div className="canvas" style={{ scale }}>
-      {pathname === paths.actOne ? <Outlet /> : <>
+      {pathname === paths.actOne || pathname === paths.map ? <Outlet /> : <>
       <header className="topbar">
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
         <div className="top-controls">

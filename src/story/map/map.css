@@ -1,0 +1,83 @@
+.act-two-map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  animation: act-two-map-enter 500ms ease-out both;
+}
+
+@keyframes act-two-map-enter {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-two-map { animation-duration: 0ms; }
+}
+
+.map-tutorial {
+  position: absolute;
+  z-index: 4;
+}
+
+.map-tutorial-reveal {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  overflow: hidden;
+  animation: map-tutorial-expand 300ms ease-out both;
+}
+
+@keyframes map-tutorial-expand { from { width: 136px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .map-tutorial-reveal { animation-duration: 0ms; }
+}
+
+.map-tutorial-reveal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-tutorial-text {
+  position: absolute;
+  inset: 20px 20px 12px 128px;
+  font-size: 24px;
+  line-height: 1.36;
+}
+
+.map-tutorial-hint {
+  margin: 0;
+  position: absolute;
+  top: 100%;
+  left: 112px;
+  right: 0;
+  text-align: center;
+  color: white;
+  font-size: 19px;
+  pointer-events: none;
+}
+
+.map-feature:not(:disabled):hover > img { filter: brightness(1.08); }
+.map-feature:not(:disabled):active > img { translate: 0 2px; }
+.map-current-location:disabled { pointer-events: none; }
+.map-current-location:not(:disabled):focus-visible { background: rgb(255 255 255 / 30%); }
+
+.map-progress p {
+  position: absolute;
+  left: 31%;
+  width: 51%;
+  margin: 0;
+  text-align: center;
+  font-size: 24px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.map-progress p:first-of-type { top: 29%; }
+.map-progress p:last-of-type { top: 59%; }

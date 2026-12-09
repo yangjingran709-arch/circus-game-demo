@@ -1,0 +1,19 @@
+.story-exit-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.story-exit-layer[data-exit] {
+  animation: 380ms cubic-bezier(.45, 0, .7, 1) both;
+}
+
+.story-exit-layer[data-exit="portrait"] { animation-name: story-exit-left; }
+.story-exit-layer[data-exit="recruitment"] { animation-name: story-exit-right; }
+
+@keyframes story-exit-left { to { transform: translateX(-100%); } }
+@keyframes story-exit-right { to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-exit-layer[data-exit] { animation-duration: 0ms; }
+}

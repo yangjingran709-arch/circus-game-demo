@@ -2,6 +2,8 @@ export const paths = {
   home: '/',
   start: '/start',
   actOne: '/act-one',
+  map: '/act-one/map',
+  selection: '/performer-selection',
   briefing: '/briefing',
   animals: '/animals',
   prep: '/prepare',

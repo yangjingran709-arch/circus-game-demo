@@ -4,7 +4,7 @@ import { startingGold } from '../data/economy';
 import type { Skill } from '../data/skills';
 import { paths } from '../routes/paths';
 
-export type Checkpoint = typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.recruit | typeof paths.final;
+export type Checkpoint = typeof paths.map | typeof paths.selection | typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.recruit | typeof paths.final;
 export interface Session {
   night: number;
   gold: number;
@@ -16,6 +16,7 @@ export interface Session {
   offers: string[];
   result: { success: boolean; income: number } | null;
   checkpoint: Checkpoint;
+  mapTutorialComplete?: boolean;
 }
 
 export function newSession(): Session {
@@ -28,7 +29,7 @@ export function newSession(): Session {
 
 const storageKey = 'circus-demo-v1';
 const resultCheckpoints = new Set<string>([paths.result, paths.recruit, paths.final]);
-const checkpoints = new Set<string>([paths.briefing, paths.prep, paths.result, paths.recruit, paths.final]);
+const checkpoints = new Set<string>([paths.map, paths.selection, paths.briefing, paths.prep, paths.result, paths.recruit, paths.final]);
 
 export function loadSession(): Session | null {
   try {

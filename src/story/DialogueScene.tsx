@@ -5,13 +5,18 @@ import { SpriteFrame } from './SpriteFrame';
 import { DialoguePortrait } from './DialoguePortrait';
 import { useTypewriter } from './useTypewriter';
 import './scene.css';
+import './transition.css';
 
-export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, style }: {
+export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, overlay, map, phase, onExitLayer, style }: {
   scene: SceneConfig;
   paused: boolean;
   canAdvance?: (action: string) => boolean;
   onFinish: (path: string) => void;
   renderExtras?: (line: DialogueLine, complete: boolean, index: number) => ReactNode;
+  overlay?: ReactNode;
+  map?: ReactNode;
+  phase: 'dialogue' | 'exiting' | 'map';
+  onExitLayer: (layer: 'portrait' | 'recruitment') => void;
   style?: CSSProperties;
 }) {
   const sceneElement = useRef<HTMLElement>(null);
@@ -20,7 +25,7 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
   const [index, setIndex] = useState(0);
   const line = scene.lines[index];
   const speaker = scene.people[line.speaker];
-  const { complete, finish, visibleText } = useTypewriter(index, line.text, scene.millisecondsPerCharacter, paused);
+  const { complete, finish, visibleText } = useTypewriter(index, line.text, scene.millisecondsPerCharacter, paused || phase !== 'dialogue');
   const allowed = !line.action || canAdvance?.(line.action) === true;
 
   useEffect(() => {
@@ -42,18 +47,28 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     else setIndex(index + 1);
   }
 
-  return <main className="story-scene" style={style} aria-label={scene.title} onKeyDown={event => {
-    if (paused || (event.key !== ' ' && event.key !== 'Enter')) return;
+  return <main className="story-scene" style={style} aria-label={phase === 'map' ? '第二幕 · 地图' : scene.title} onKeyDown={event => {
+    if (phase !== 'dialogue' || paused || (event.key !== ' ' && event.key !== 'Enter')) return;
     const target = event.target as HTMLElement;
     if (!event.repeat && target.closest('button:not([data-story-reply]):not(.story-dialogue)')) return;
     event.preventDefault();
     if (!event.repeat) advance();
   }} tabIndex={-1} ref={sceneElement}>
     <SpriteFrame className="story-background" sprite={scene.background} at={scene.layout.background} />
-    <DialoguePortrait sprite={speaker.portrait} at={scene.layout.portrait} motion={speaker.motion} paused={paused} />
-    {renderExtras?.(line, complete, index)}
-    <DialogueBox speaker={speaker.name} text={visibleText} reply={line.reply} complete={complete}
-      allowed={allowed} advance={advance} dialogueAt={scene.layout.dialogue}
-      nameAt={scene.layout.nameplate} replyAt={scene.layout.reply} />
+    {phase !== 'map' && <>
+      <div className="story-exit-layer" data-exit={phase === 'exiting' ? 'portrait' : undefined}
+        onAnimationEnd={event => { if (event.target === event.currentTarget) onExitLayer('portrait'); }}>
+        <DialoguePortrait sprite={speaker.portrait} at={scene.layout.portrait} motion={speaker.motion} paused={paused} />
+      </div>
+      <div className="story-exit-layer" data-exit={phase === 'exiting' ? 'recruitment' : undefined}
+        onAnimationEnd={event => { if (event.target === event.currentTarget) onExitLayer('recruitment'); }}>
+        {renderExtras?.(line, complete, index)}
+      </div>
+      {phase === 'dialogue' && <DialogueBox speaker={speaker.name} text={visibleText} reply={line.reply} complete={complete}
+        allowed={allowed} advance={advance} dialogueAt={scene.layout.dialogue}
+        nameAt={scene.layout.nameplate} replyAt={scene.layout.reply} />}
+    </>}
+    {phase === 'map' && map}
+    {overlay}
   </main>;
 }
