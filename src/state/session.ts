@@ -37,7 +37,15 @@ export function loadSession(): Session | null {
     if (!save || !Number.isInteger(save.night) || !levels[save.night - 1] ||
       !Number.isFinite(save.gold) || !checkpoints.has(save.checkpoint) ||
       ![save.owned, save.carried, save.stage, save.seats, save.popular, save.offers].every(Array.isArray) ||
-      save.owned.length < 3 || save.stage.length !== stageSize ||
+      save.stage.length !== stageSize) {
+      return null;
+    }
+    // Older saves can still contain the removed animal in a roster or shop.
+    save.owned = save.owned.filter(id => id !== 'gecko');
+    save.carried = save.carried.filter(id => id !== 'gecko');
+    save.offers = save.offers.filter(id => id !== 'gecko');
+    save.stage = save.stage.map(id => id === 'gecko' ? null : id);
+    if (save.owned.length < 3 ||
       ![...save.owned, ...save.carried, ...save.offers, ...save.stage.filter(id => id !== null)].every(id => Object.hasOwn(animalsById, id))) {
       return null;
     }
