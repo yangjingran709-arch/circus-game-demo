@@ -1,0 +1,42 @@
+.animal-art-card {
+  position: relative;
+  container-type: inline-size;
+  perspective: 900px;
+  max-width: 100%;
+  color: #1c2421;
+  font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+}
+
+.animal-art-turn,
+.animal-art-face { position: absolute; inset: 0; }
+
+.animal-art-turn {
+  transform-style: preserve-3d;
+  transition: transform 350ms ease-in-out;
+}
+
+.animal-art-turn[data-flipped="true"],
+.animal-art-back { transform: rotateY(180deg); }
+.animal-art-face { backface-visibility: hidden; }
+
+.animal-art-layer { position: absolute; }
+.animal-art-ink {
+  position: absolute;
+  left: var(--art-left);
+  top: var(--art-top);
+  width: var(--art-width);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.animal-art-quantity,
+.animal-art-skill-level,
+.animal-art-price { display: grid; place-items: center; line-height: 1; }
+.animal-art-quantity { font-size: 6cqw; }
+.animal-art-skill-level,
+.animal-art-price { font-size: 4.5cqw; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animal-art-turn { transition: none; }
+}

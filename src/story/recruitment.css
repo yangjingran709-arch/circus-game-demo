@@ -7,17 +7,14 @@
 }
 
 .story-card { position: absolute; inset: 0; pointer-events: none; }
-.story-card-axis { position: absolute; perspective: var(--recruitment-perspective); }
-.story-card-turn,
-.story-card-face { position: absolute; inset: 0; }
-
-.story-card-turn {
-  transform-style: preserve-3d;
-  animation: story-card-reveal var(--recruitment-flip) var(--recruitment-flip-easing) var(--recruitment-entrance) both;
+.animal-art-card.story-recruitment-card {
+  position: absolute;
+  perspective: var(--recruitment-perspective);
 }
 
-.story-card-face { backface-visibility: hidden; }
-.story-card-back { transform: rotateY(180deg); }
+.story-card-turn {
+  animation: story-card-reveal var(--recruitment-flip) var(--recruitment-flip-easing) var(--recruitment-entrance) both;
+}
 
 .story-card-price span {
   position: absolute;

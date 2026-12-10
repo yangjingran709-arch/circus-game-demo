@@ -107,7 +107,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .card-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .card-grid.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .animal-card { border: 1px solid var(--dark-line); background: var(--white); padding: 16px; display: grid; gap: 14px; }
-.animal-card > .placeholder { min-height: 212px; }
+.animal-card-illustration { display: grid; justify-items: center; }
 .card-details { display: grid; gap: 10px; }
 .card-title { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
 .card-title h3 { font-size: 29px; }

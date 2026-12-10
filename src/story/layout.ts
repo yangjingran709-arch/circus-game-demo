@@ -14,8 +14,6 @@ export const storyLayout = {
   pause: [1770, 69, 134],
   calendar: [1765, 186, 144],
   cardTop: 372,
-  cardFrameTop: 383,
-  cardFrameWidth: 305,
   cardWidth: 332,
   cardLeft: [862, 1101, 1338, 1575],
   tagTop: 805,

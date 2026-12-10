@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { AnimalCard } from '../components/cards/AnimalCard';
 import { starters } from '../data/animals';
 import { artwork } from './art';
-import { storyLayout as layout } from './layout';
+import { storyLayout as layout, referenceScale } from './layout';
 import { SpriteFrame, spriteStyle } from './SpriteFrame';
 import './recruitment.css';
 
@@ -18,17 +19,12 @@ export function RecruitmentArea({ choosing, selected, onSelect }: {
       const tagLeft = layout.tagLeft[index];
       const tagAt = [tagLeft, layout.tagTop, layout.tagWidth] as const;
       return <div className="story-card" key={animal.id} style={{ zIndex: starters.length - index }}>
-        <div className="story-card-axis"
-          style={spriteStyle(artwork.cardBack, [left, layout.cardFrameTop, layout.cardFrameWidth])}>
-          <div className="story-card-turn" onAnimationEnd={index === 0 ? () => setRevealed(true) : undefined}>
-            <div className="story-card-face story-card-front">
-              <SpriteFrame sprite={artwork.card} at={[0, layout.cardTop - layout.cardFrameTop, layout.cardWidth]} />
-            </div>
-            <div className="story-card-face story-card-back">
-              <SpriteFrame sprite={artwork.cardBack} at={[0, 0, layout.cardFrameWidth]} />
-            </div>
-          </div>
-        </div>
+        <AnimalCard animalId={animal.id} level={1} selected={active}
+          className="story-recruitment-card" turnClassName="story-card-turn"
+          style={{ left: left * referenceScale, top: layout.cardTop * referenceScale }}
+          onAnimationEnd={event => {
+            if (index === 0 && event.animationName === 'story-card-reveal') setRevealed(true);
+          }} />
         <SpriteFrame sprite={artwork.tag} at={tagAt} />
         <SpriteFrame sprite={artwork.coin} at={[tagLeft + 28, layout.tagTop + 14, 42]} />
         <div className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
