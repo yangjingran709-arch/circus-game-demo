@@ -14,6 +14,8 @@
   perspective: var(--recruitment-perspective);
 }
 
+.story-recruitment[data-revealed="true"] .story-recruitment-card { pointer-events: auto; }
+
 .story-card-turn {
   animation: story-card-reveal var(--recruitment-flip) var(--recruitment-flip-easing) var(--recruitment-entrance) both;
 }
@@ -38,7 +40,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-recruitment, .story-card-turn {
+  .story-recruitment, .story-recruitment[data-revealed="true"] .story-recruitment-card { pointer-events: auto; }
+
+.story-card-turn {
     animation-duration: 0ms;
     animation-delay: 0ms;
   }

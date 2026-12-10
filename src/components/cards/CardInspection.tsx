@@ -1,0 +1,128 @@
+import {
+  createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState,
+  type PointerEvent, type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
+import panelArt from '../../assets/animal-cards/inspection-panel.png';
+import { animalsById } from '../../data/animals';
+import { animalFear } from '../../data/animalFears';
+import './card-inspection.css';
+
+type Inspection = { animalId: string; anchor: HTMLElement };
+type InspectionControl = {
+  active: Inspection | null;
+  open: (entry: Inspection) => void;
+  keep: () => void;
+  closeSoon: (anchor: HTMLElement) => void;
+  dismiss: (anchor: HTMLElement) => void;
+};
+
+const CardInspectionContext = createContext<InspectionControl | null>(null);
+
+export function CardInspectionProvider({ children }: { children: ReactNode }) {
+  const [active, setActive] = useState<Inspection | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const keep = useCallback(() => window.clearTimeout(timer.current), []);
+  const open = useCallback((entry: Inspection) => {
+    keep();
+    setActive(current => current?.anchor === entry.anchor && current.animalId === entry.animalId ? current : entry);
+  }, [keep]);
+  const dismiss = useCallback((anchor: HTMLElement) => {
+    setActive(current => current?.anchor === anchor ? null : current);
+  }, []);
+  const closeSoon = useCallback((anchor: HTMLElement) => {
+    keep();
+    timer.current = window.setTimeout(() => dismiss(anchor), 115);
+  }, [dismiss, keep]);
+
+  useEffect(() => keep, [keep]);
+
+  return <CardInspectionContext.Provider value={{ active, open, keep, closeSoon, dismiss }}>
+    {children}
+    {active && createPortal(<InspectionPanel entry={active} keep={keep} closeSoon={closeSoon} dismiss={dismiss} />, document.body)}
+  </CardInspectionContext.Provider>;
+}
+
+export function useCardInspection(animalId: string, enabled = true) {
+  const control = useContext(CardInspectionContext);
+  const anchor = useRef<HTMLElement | null>(null);
+  const dismiss = control?.dismiss;
+
+  useEffect(() => {
+    if (!enabled && anchor.current) dismiss?.(anchor.current);
+    return () => {
+      if (anchor.current) dismiss?.(anchor.current);
+    };
+  }, [animalId, enabled, dismiss]);
+
+  return {
+    inspecting: enabled && control?.active?.animalId === animalId && control.active.anchor === anchor.current,
+    enter(event: PointerEvent<HTMLElement>, card = event.currentTarget) {
+      if (!enabled || event.pointerType !== 'mouse') return;
+      anchor.current = card;
+      control?.open({ animalId, anchor: card });
+    },
+    leave(event: PointerEvent<HTMLElement>) {
+      if (event.pointerType === 'mouse' && anchor.current) control?.closeSoon(anchor.current);
+    },
+  };
+}
+
+function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionControl, 'keep' | 'closeSoon' | 'dismiss'> & {
+  entry: Inspection;
+}) {
+  const animal = animalsById[entry.animalId];
+  const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
+  const { anchor } = entry;
+  useLayoutEffect(() => {
+    function place() {
+      if (!anchor.isConnected) {
+        dismiss(anchor);
+        return;
+      }
+
+      const rect = anchor.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= window.innerHeight || rect.right <= 0 || rect.left >= window.innerWidth) {
+        dismiss(anchor);
+        return;
+      }
+      const width = Math.min(Math.max(rect.width * .74, 168), 244, window.innerWidth - 16, (window.innerHeight - 16) * 619 / 630);
+      const height = width * 630 / 619;
+      const side = rect.right + width - 4 <= window.innerWidth - 8 ? rect.right - 4 : rect.left - width + 4;
+      const left = Math.min(Math.max(side, 8), window.innerWidth - width - 8);
+      const top = Math.min(Math.max(rect.top + rect.height * .068, 8), window.innerHeight - height - 8);
+      setPosition({ left, top, width });
+    }
+
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(anchor);
+    window.addEventListener('resize', place);
+    window.addEventListener('scroll', place, true);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, true);
+    };
+  }, [anchor, dismiss]);
+
+  if (!animal) return null;
+  return <aside className="card-inspection" style={position} role="tooltip"
+    onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}>
+    <div className="card-inspection-paper" key={entry.animalId}>
+      <img src={panelArt} alt="" draggable={false} />
+      <div className="card-inspection-details">
+        <strong>{animal.name}</strong>
+        <dl>
+          <dt>演出技能：</dt><dd>{animal.skill}</dd>
+          <dt>标签：</dt><dd>{animal.tags.map(tag => tag.includes('×') ? tag.replace('×', ' ×') : `${tag} ×1`).join('、')}</dd>
+        </dl>
+      </div>
+      <div className="card-inspection-fear">
+        <strong>动物的恐惧</strong>
+        <p>{animalFear(animal.id)}</p>
+      </div>
+    </div>
+  </aside>;
+}

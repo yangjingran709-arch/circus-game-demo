@@ -17,6 +17,7 @@ export interface Session {
   result: { success: boolean; income: number } | null;
   checkpoint: Checkpoint;
   mapTutorialComplete?: boolean;
+  mothBurn?: { injuries: number; lastBurnNight: number };
 }
 
 export function newSession(): Session {

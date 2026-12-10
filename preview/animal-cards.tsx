@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { CardInspectionProvider } from '../src/components/cards/CardInspection';
 import { AnimalCard } from '../src/components/cards/AnimalCard';
 import { getCardArtwork } from '../src/components/cards/cardArtwork';
 import { animals, tiers, type AnimalStatus, type Growth } from '../src/data/animals';
@@ -49,4 +50,4 @@ function Gallery() {
   </main>;
 }
 
-createRoot(document.getElementById('root')!).render(<Gallery />);
+createRoot(document.getElementById('root')!).render(<CardInspectionProvider><Gallery /></CardInspectionProvider>);
