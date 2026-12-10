@@ -27,7 +27,7 @@ export function RecruitmentArea({ choosing, selected, onSelect }: {
             if (index === 0 && event.animationName === 'story-card-reveal') setRevealed(true);
           }} />
         <SpriteFrame sprite={artwork.tag} at={tagAt} />
-        <SpriteFrame sprite={artwork.coin} at={[tagLeft + 28, layout.tagTop + 14, 42]} />
+        <SpriteFrame sprite={artwork.coin} at={[tagLeft + 28, layout.tagTop + layout.tagCoinTopOffset, 42]} />
         <div className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
           <span>0</span>
         </div>

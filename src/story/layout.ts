@@ -16,7 +16,8 @@ export const storyLayout = {
   cardTop: 372,
   cardWidth: 332,
   cardLeft: [862, 1101, 1338, 1575],
-  tagTop: 805,
+  tagTop: 791,
+  tagCoinTopOffset: 20,
   tagLeft: [1041, 1282, 1519, 1760],
   tagWidth: 105,
 } as const;
