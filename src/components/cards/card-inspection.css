@@ -29,8 +29,8 @@
 .card-inspection-details > strong { display: block; margin-bottom: 6%; font-size: 10cqw; }
 .card-inspection-details dl, .card-inspection-details dd { margin: 0; }
 .card-inspection-details dt:not(:first-child) { margin-top: 5%; }
-.card-inspection-fear { top: 73%; bottom: 4%; font-size: 6.5cqw; line-height: 1.15; }
-.card-inspection-fear p { margin: 3% 0 0; }
+.card-inspection-fear { top: 72%; bottom: 4%; display: grid; align-content: center; font-size: 7.2cqw; line-height: 1.15; }
+.card-inspection-fear p { margin: 0; }
 
 @keyframes card-inspection-in {
   from { opacity: 0; transform: translateY(3px); }

@@ -120,7 +120,6 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         </dl>
       </div>
       <div className="card-inspection-fear">
-        <strong>动物的恐惧</strong>
         <p>{animalFear(animal.id)}</p>
       </div>
     </div>
