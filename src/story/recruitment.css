@@ -6,15 +6,19 @@
   animation: story-recruitment-enter var(--recruitment-entrance) var(--recruitment-entrance-easing) both;
 }
 
-.story-card { position: absolute; inset: 0; pointer-events: none; }
+.story-card { position: absolute; pointer-events: none; }
 .animal-art-card.story-recruitment-card {
   position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
   perspective: var(--recruitment-perspective);
 }
 
 .story-card-turn {
   animation: story-card-reveal var(--recruitment-flip) var(--recruitment-flip-easing) var(--recruitment-entrance) both;
 }
+
+.story-card .story-card-choice { z-index: 2; }
 
 .story-card-price span {
   position: absolute;
