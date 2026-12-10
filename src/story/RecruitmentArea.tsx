@@ -15,13 +15,14 @@ export function RecruitmentArea({ choosing, selected, onSelect }: {
     <SpriteFrame sprite={artwork.rack} at={layout.rack} />
     {starters.map((animal, index) => {
       const active = selected.includes(animal.id);
+      const cardLayer = starters.length - index;
       const left = layout.cardLeft[index];
       const tagLeft = layout.tagLeft[index];
       const tagAt = [tagLeft, layout.tagTop, layout.tagWidth] as const;
-      return <div className="story-card" key={animal.id} style={{ zIndex: starters.length - index }}>
+      return <div className="story-card" key={animal.id}>
         <AnimalCard animalId={animal.id} level={1} selected={active}
           className="story-recruitment-card" turnClassName="story-card-turn"
-          style={{ left: left * referenceScale, top: layout.cardTop * referenceScale }}
+          style={{ left: left * referenceScale, top: layout.cardTop * referenceScale, zIndex: cardLayer }}
           onAnimationEnd={event => {
             if (index === 0 && event.animationName === 'story-card-reveal') setRevealed(true);
           }} />
@@ -31,7 +32,7 @@ export function RecruitmentArea({ choosing, selected, onSelect }: {
           <span>0</span>
         </div>
         {choosing && revealed && <button className="story-sprite story-hit story-card-choice"
-          style={spriteStyle(artwork.tag, tagAt)}
+          style={{ ...spriteStyle(artwork.tag, tagAt), zIndex: cardLayer + starters.length }}
           aria-label={animal.name} aria-pressed={active} disabled={!active && selected.length >= 3}
           onClick={() => onSelect(animal.id)}>
           <span>{animal.name}{active && <small>已选</small>}</span>
