@@ -10,7 +10,7 @@ import { SelectionCardList } from './SelectionCardList';
 import { selectionLayout, selectionMotion } from './layout';
 import './selection.css';
 
-export function SelectionScene({ game, start }: { game: Session; start: boolean }) {
+export function SelectionScene({ game, start, paused }: { game: Session; start: boolean; paused: boolean }) {
   const [arrived, setArrived] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const cards = game.owned.map(id => {
@@ -32,7 +32,7 @@ export function SelectionScene({ game, start }: { game: Session; start: boolean 
     } as CSSProperties}>
     <SpriteFrame className="story-background" sprite={selectionArt.background} at={selectionLayout.background} />
     {start && <>
-      <div className="selection-vendor-layer" data-panel="vendor" onAnimationEnd={onPanelEnd}><IntelVendorPanel /></div>
+      <div className="selection-vendor-layer" data-panel="vendor" onAnimationEnd={onPanelEnd}><IntelVendorPanel paused={paused || !arrived.includes('vendor')} /></div>
       <div className="selection-program-layer" data-panel="program" onAnimationEnd={onPanelEnd}><ProgramBoard /></div>
       {arrived.length === 2 && <SelectionCardList cards={cards} ready={ready} onArrive={() => setReady(true)} />}
     </>}
