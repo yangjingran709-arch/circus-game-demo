@@ -1,8 +1,7 @@
 import { useReducer } from 'react';
 import { CardFan } from '../../components/cards/CardFan';
 import { mothSelfBurn } from '../../data/animalFears';
-import { animalPortraits } from '../../data/animalPortraits';
-import { animalsById, type AnimalStatus } from '../../data/animals';
+import type { AnimalStatus } from '../../data/animals';
 import { levels, seatCount } from '../../data/levels';
 import type { NightAudience } from '../../mechanics/nightAudience';
 import type { Session } from '../../state/session';
@@ -17,12 +16,13 @@ const stageRows = [71, 377, 685];
 const seatColumns = [1168, 1429];
 const seatRows = [76, 297, 517, 738];
 const badges = [
-  { tag: '强力', sprite: art.power, at: [76, 199, 98] },
-  { tag: '神技', sprite: art.divine, at: [73, 300, 89] },
-  { tag: '炫目', sprite: art.dazzling, at: [62, 393, 115] },
-  { tag: '势众', sprite: art.crowd, at: [74, 510, 95] },
-  { tag: '怪诞', sprite: art.oddity, at: [60, 611, 112] },
+  { tag: '强力', sprite: art.power },
+  { tag: '神技', sprite: art.divine },
+  { tag: '炫目', sprite: art.dazzling },
+  { tag: '势众', sprite: art.crowd },
+  { tag: '怪诞', sprite: art.oddity },
 ] as const;
+const handCurve = { spread: 1.45, arc: 19, angle: 10 };
 
 export function PerformanceScene({ game, audience, interactive }: { game: Session; audience: NightAudience; interactive: boolean }) {
   const [performance] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
@@ -37,20 +37,24 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
   return <div className="performance-scene" data-performance-phase={performance.phase}>
     <SpriteFrame className="story-background" sprite={art.background} at={[0, 0, 2048]} />
     <section aria-label="携带动物的辅助特长">
-      {badges.map(({ tag, sprite, at }) => <div key={tag} className="story-sprite performance-badge"
-        style={spriteStyle(sprite, at)} aria-label={`${tag} ×${totals[tag]}`}>
-        <SpriteImage sprite={sprite} /><span aria-hidden="true">×{totals[tag]}</span>
-      </div>)}
+      {badges.map(({ tag, sprite }, index) => {
+        const width = 96;
+        const [left, top, right, bottom] = sprite.ink;
+        const height = width * (bottom - top) / (right - left);
+        return <div key={tag} className="story-sprite performance-badge"
+          style={spriteStyle(sprite, [72, 245 + index * 103 - height / 2, width])} aria-label={`${tag} ×${totals[tag]}`}>
+          <SpriteImage sprite={sprite} /><span aria-hidden="true">×{totals[tag]}</span>
+        </div>;
+      })}
     </section>
     <section aria-label="演出位置">
-      {game.stage.map((id, index) => {
+      {game.stage.map((_, index) => {
         const x = stageColumns[index % 2];
         const y = stageRows[Math.floor(index / 2)];
         return <div key={index} className="story-sprite performance-stage-slot" data-stage-slot={index}
           style={spriteStyle(art.stageSlot, [x, y, 212])}
-          aria-label={`演出位 ${index + 1}${id ? ` · ${animalsById[id].name}` : ''}`}>
+          aria-label={`演出位 ${index + 1}`}>
           <SpriteImage sprite={art.stageSlot} />
-          {id && animalPortraits[id] && <img className="performance-stage-avatar" src={animalPortraits[id]} alt={animalsById[id].name} draggable={false} />}
         </div>;
       })}
     </section>
@@ -73,7 +77,7 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
       <SpriteFrame sprite={art.panel} at={[1709, 161, 264]} />
     </section>
     <div className="performance-hand" inert={!interactive}>
-      <CardFan animals={cards} />
+      <CardFan animals={cards} height={246} curve={handCurve} />
     </div>
   </div>;
 }

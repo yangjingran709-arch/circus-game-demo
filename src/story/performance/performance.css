@@ -8,27 +8,38 @@
   position: absolute;
   top: 50%;
   left: 100%;
-  margin-left: 8px;
+  margin-left: 6px;
   translate: 0 -50%;
-  font-size: 22px;
+  font-size: 26px;
+  line-height: 1;
   white-space: nowrap;
 }
 
-.performance-stage-avatar {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 65%;
-  height: auto;
+.performance-seat > .story-sprite {
+  z-index: 1;
 }
 
 .performance-hand {
   position: absolute;
-  left: 19%;
-  right: 19%;
-  top: 73%;
+  left: 12%;
+  right: 12%;
+  top: 70.5%;
+  isolation: isolate;
 }
 
 .performance-hand .animal-card-fan {
-  height: 260px;
+  height: 318px;
+}
+
+.performance-hand .animal-card-fan > .animal-art-card {
+  transition: left 245ms ease-out, top 245ms ease-out;
+}
+
+.performance-hand .card-layout-pose {
+  transition: rotate 245ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-hand .animal-card-fan > .animal-art-card,
+  .performance-hand .card-layout-pose { transition: none; }
 }

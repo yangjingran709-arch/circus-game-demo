@@ -27,9 +27,9 @@ export function useMapTransition() {
   return { phase, start, finish };
 }
 
-export function MapTransition({ phase, onFinish }: { phase: Fade; onFinish: () => void }) {
+export function MapTransition({ phase, onFinish, timing = selectionMotion }: { phase: Fade; onFinish: () => void; timing?: { fadeOut: number; fadeIn: number } }) {
   if (phase === 'clear') return null;
   return <div className="selection-blackout" data-fade={phase} aria-hidden="true"
-    style={{ animationDuration: `${phase === 'out' ? selectionMotion.fadeOut : selectionMotion.fadeIn}ms` }}
+    style={{ animationDuration: `${phase === 'out' ? timing.fadeOut : timing.fadeIn}ms` }}
     onAnimationEnd={event => { if (event.target === event.currentTarget) onFinish(); }} />;
 }

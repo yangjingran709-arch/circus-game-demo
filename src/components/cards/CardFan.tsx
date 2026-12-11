@@ -4,13 +4,15 @@ import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
-const handCardHeight = cardPresentation.cardHeight;
-const handScale = handCardHeight / animalCardSize.height;
-const handCardWidth = animalCardSize.width * handScale;
-
-export function CardFan({ animals }: { animals: Array<{ id: string; status?: AnimalStatus }> }) {
+export function CardFan({ animals, height = cardPresentation.cardHeight, curve }: {
+  animals: Array<{ id: string; status?: AnimalStatus }>;
+  height?: number;
+  curve?: Parameters<typeof fanLayout>[3];
+}) {
+  const handScale = height / animalCardSize.height;
+  const handCardWidth = animalCardSize.width * handScale;
   const area = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [width, setWidth] = useState<number | null>(null);
   useLayoutEffect(() => {
     const element = area.current;
     if (!element) return;
@@ -20,10 +22,10 @@ export function CardFan({ animals }: { animals: Array<{ id: string; status?: Ani
     return () => observer.disconnect();
   }, []);
 
-  const positions = fanLayout(animals.length, handCardWidth, width);
+  const positions = width === null ? [] : fanLayout(animals.length, handCardWidth, width, curve);
   return <div ref={area} className="animal-card-fan" data-layout="fan" role="group" aria-label="携带动物"
-    style={{ '--hand-card-height': `${handCardHeight}px` } as CSSProperties}>
-    {animals.map(({ id, status }, index) => {
+    style={{ '--hand-card-height': `${height}px` } as CSSProperties}>
+    {width !== null && animals.map(({ id, status }, index) => {
       const { x, y, angle } = positions[index];
       return <AnimalCard key={id} animalId={id} level={1} status={status} scale={handScale} liftOnHover
         style={{

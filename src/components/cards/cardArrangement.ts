@@ -36,12 +36,12 @@ export function rowGap(count: number) {
   return 5;
 }
 
-export function fanLayout(count: number, width: number, available: number) {
+export function fanLayout(count: number, width: number, available: number, { spread = 1, arc = 23, angle = 8 } = {}) {
   const exposure = fanExposure[count] ?? 3.2 / count;
-  const step = Math.max(0, Math.min(width * exposure, (available - width * 1.3) / Math.max(1, count - 1)));
+  const step = Math.max(0, Math.min(width * Math.min(.9, exposure * spread), (available - width * 1.3) / Math.max(1, count - 1)));
   return Array.from({ length: count }, (_, index) => {
     const offset = index - (count - 1) / 2;
     const fraction = offset / Math.max(2, (count - 1) / 2);
-    return { x: offset * step, y: fraction ** 2 * 23, angle: fraction * 8 };
+    return { x: offset * step, y: fraction ** 2 * arc, angle: fraction * angle };
   });
 }

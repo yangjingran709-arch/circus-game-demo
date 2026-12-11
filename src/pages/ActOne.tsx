@@ -19,6 +19,9 @@ import { createStarterSession } from '../story/createStarterSession';
 import { DialogueScene } from '../story/DialogueScene';
 import { recruitmentMotion, recruitmentMotionStyle } from '../story/recruitmentMotion';
 
+const performanceTransition = { fadeOut: 400, hold: 1500, fadeIn: 600 };
+const afterPaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
 export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
   const [leavingSelection, setLeavingSelection] = useState(false);
@@ -61,12 +64,14 @@ export function ActOne() {
     const assetsReady = preloadPerformanceArt();
     setLeavingSelection(true);
     mapTransition.start(async () => {
-      await assetsReady;
-      // Ensure the completed fade is painted before changing the route.
-      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+      const blackHold = new Promise<void>(resolve => setTimeout(resolve, performanceTransition.hold));
+      await Promise.all([assetsReady, afterPaint()]);
       const stage = game.stage.map((_, index) => carried[level.stage.indexOf(index)] ?? null);
       update({ ...game, carried, stage, checkpoint: paths.performance });
       navigate(paths.performance);
+      await afterPaint();
+      const images = document.querySelectorAll<HTMLImageElement>('.performance-scene img');
+      await Promise.all([blackHold, document.fonts.ready, ...Array.from(images, image => image.decode().catch(() => {}))]);
       setLeavingSelection(false);
     });
   }
@@ -95,7 +100,8 @@ export function ActOne() {
       <StoryHud gold={onMap ? game.gold : startingGold} onMenu={next => {
         if (mapTransition.phase === 'clear') setMenu(next);
       }} />
-      <MapTransition phase={mapTransition.phase} onFinish={mapTransition.finish} />
+      <MapTransition phase={mapTransition.phase} onFinish={mapTransition.finish}
+        timing={leavingSelection || directPerformance ? performanceTransition : undefined} />
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : '返回剧情'}</Button>
