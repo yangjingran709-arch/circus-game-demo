@@ -1,9 +1,11 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createNightAudience, type NightAudience } from '../mechanics/nightAudience';
 import { levels } from '../data/levels';
 import { loadSession, newSession, saveSession, type Session } from './session';
 
 type GameContextValue = {
   game: Session;
+  audience: NightAudience;
   hasSave: boolean;
   storageAvailable: boolean;
   update: (session: Session) => void;
@@ -15,8 +17,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState(loadSession);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [blank] = useState(newSession);
+  const game = saved ?? blank;
+  const { night, popular, owned, audienceSeed, mothBurn } = game;
+  const audience = useMemo(() => createNightAudience({ night, popular, owned, audienceSeed, mothBurn }),
+    [night, popular, owned, audienceSeed, mothBurn]);
   return <GameContext.Provider value={{
-    game: saved ?? blank,
+    game,
+    audience,
     hasSave: saved !== null,
     storageAvailable,
     update(session) {

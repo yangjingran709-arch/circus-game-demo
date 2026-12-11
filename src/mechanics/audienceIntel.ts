@@ -1,6 +1,5 @@
 import { audienceIntel as lines } from '../data/audienceIntel';
 import type { AudienceProfile } from '../data/audienceProfiles';
-import { skills } from '../data/skills';
 import type { NightAudience } from './nightAudience';
 
 type Topic = 'overall' | 'skills' | 'special' | 'patience' | 'gold';
@@ -38,7 +37,7 @@ export function generateAudienceIntel({ night, members, popular }: NightAudience
     hints.push({ text, topics, priority });
   }
 
-  const rankedSkills = skills.map(skill => ({
+  const rankedSkills = (Object.keys(lines.B) as (keyof typeof lines.B)[]).map(skill => ({
     skill,
     preference: share(profile => profile.preferences.includes(skill)),
   })).sort((a, b) => b.preference - a.preference || Number(popular.includes(b.skill)) - Number(popular.includes(a.skill)));
@@ -48,7 +47,7 @@ export function generateAudienceIntel({ night, members, popular }: NightAudience
   else for (const item of rankedSkills.slice(0, night >= 11 ? 1 : 2)) {
     if (item.preference >= (night >= 11 ? .42 : .32)) {
       // One topic per revealed skill lets a clear early-night profile supply two distinct hints.
-      hints.push({ text: lines.B[item.skill], topics: [], priority: 62 + item.preference * 24 });
+      hints.push({ text: lines.B[item.skill], topics: [], priority: 62 + item.preference * 45 });
     }
   }
 

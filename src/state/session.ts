@@ -7,6 +7,7 @@ import { paths } from '../routes/paths';
 export type Checkpoint = typeof paths.map | typeof paths.selection | typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.recruit | typeof paths.final;
 export interface Session {
   night: number;
+  audienceSeed?: number;
   gold: number;
   owned: string[];
   carried: string[];
@@ -22,7 +23,7 @@ export interface Session {
 
 export function newSession(): Session {
   return {
-    night: 1, gold: startingGold, owned: [], carried: [],
+    night: 1, audienceSeed: Math.floor(Math.random() * 4294967296), gold: startingGold, owned: [], carried: [],
     stage: Array.from({ length: stageSize }, () => null), seats: [],
     popular: [], offers: [], result: null, checkpoint: paths.briefing,
   };

@@ -13,7 +13,7 @@ import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 
 export function Show() {
-  const { game, level, update } = useGame();
+  const { game, level, audience, update } = useGame();
   const { settings } = useOutletContext<{ settings: boolean }>();
   const [paused, setPaused] = useState(false);
   const { secondsLeft, progress } = useShowClock(level.seconds, paused || settings);
@@ -42,7 +42,7 @@ export function Show() {
     navigate(paths.result, { replace: true });
   }
 
-  return <Screen title={`第 ${level.night} 夜 · 正式演出`} subtitle="演出界面样例 · 计时可用，耐心与收入为占位。"
+  return <Screen title={`第 ${level.night} 夜 · 正式演出`} subtitle="演出界面样例 · 计时可用，耐心变化与收入为占位。"
     footer={<><Button onClick={() => setPaused(true)}>暂停</Button><Button onClick={() => finish(false)}>演示失败</Button>
       <Button primary onClick={() => finish(true)}>演示成功 →</Button></>}>
     <div className="show-grid">
@@ -68,10 +68,20 @@ export function Show() {
         <div className="reserve-list">{reserves.length ? reserves.map(id => <span key={id}>{animalsById[id].name}</span>) : '暂无替补动物'}</div>
       </Panel>
       <Panel title="观众席" className="audience-panel">
-        <div className="seats">{Array.from({ length: seatCount }, (_, index) => <div className={index < level.seats ? 'seat' : 'seat locked'} key={index}>
-          <strong>{index + 1} 号席{game.seats.includes(index) ? ' · 已升级' : ''}</strong>
-          {index < level.seats ? <><Placeholder label="观众立绘" /><div role="meter" aria-label={`${index + 1} 号席耐心占位`} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={0} className="patience" /></> : <span>未解锁</span>}
-        </div>)}</div>
+        <div className="seats">{Array.from({ length: seatCount }, (_, index) => {
+          const profile = audience.members[index]?.profile;
+          const open = index < level.seats;
+          return <div className={open ? 'seat' : 'seat locked'} key={index}>
+            <strong>{index + 1} 号席{game.seats.includes(index) ? ' · 已升级' : ''}</strong>
+            {profile ? <>
+              <Placeholder label={profile.name} />
+              <small>偏好 {profile.preferences.join('、')}</small>
+              {profile.tagRequirements.length > 0 && <small>标签 {profile.tagRequirements.map(({ tag, count }) => `${tag}×${count}`).join('、')}</small>}
+              <div role="meter" aria-label={`${index + 1} 号席初始耐心`} aria-valuemin={-100} aria-valuemax={100}
+                aria-valuenow={profile.patience} className="patience" />
+            </> : <span>{open ? '空席' : '未解锁'}</span>}
+          </div>;
+        })}</div>
       </Panel>
     </div>
     {paused && <Modal title="演出已暂停" close={() => setPaused(false)}>
