@@ -80,3 +80,5 @@
   text-align: center;
   font-weight: 650;
 }
+
+.starter-card-claimed .animal-art-card { visibility: hidden; }

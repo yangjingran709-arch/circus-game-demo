@@ -20,6 +20,9 @@
   animation: story-card-reveal var(--recruitment-flip) var(--recruitment-flip-easing) var(--recruitment-entrance) both;
 }
 
+.story-recruitment[data-revealed="true"] .story-card[data-claimed="true"] { pointer-events: none; }
+.story-card[data-claimed="true"] .story-recruitment-card { visibility: hidden; }
+
 .story-card .story-card-choice { z-index: 2; }
 
 .story-card-price span {

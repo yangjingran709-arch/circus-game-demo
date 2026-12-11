@@ -3,6 +3,7 @@ import { AnimalCard } from '../components/cards/AnimalCard';
 import { animalCardSize } from '../components/cards/cardLayout';
 import { cardMotionStyle } from '../components/cards/cardArrangement';
 import { useCardInspection } from '../components/cards/CardInspection';
+import { useCardSelectionFlight } from '../components/cards/useCardSelectionFlight';
 import { useCardDisplay } from '../components/cards/useCardDisplay';
 import { starters, type Animal } from '../data/animals';
 import { artwork } from './art';
@@ -30,11 +31,19 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
   animal: Animal; index: number; choosing: boolean; revealed: boolean; selected: string[];
   onSelect: (id: string) => void; onReveal: () => void;
 }) {
-  const inspection = useCardInspection(animal.id, revealed, true);
-  const display = useCardDisplay(inspection.inspecting);
+  const { flying, launch } = useCardSelectionFlight();
   const active = selected.includes(animal.id);
-  return <div className="story-card" data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
+  const moving = flying.includes(animal.id);
+  const inspection = useCardInspection(animal.id, revealed && !active, true);
+  const display = useCardDisplay(inspection.inspecting);
+  return <div className="story-card" data-claimed={active || undefined} data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
     onPointerEnter={event => inspection.enter(event, scale => <AnimalCard animalId={animal.id} level={1} selected={active} scale={scale} inspectable={false} />)} onPointerLeave={inspection.leave}
+    onClick={event => {
+      if (!choosing || !revealed || moving || (!active && selected.length >= 3)) return;
+      if (active && !(event.target instanceof Element && event.target.closest('.story-card-choice'))) return;
+      if (!active) launch(animal.id, event.currentTarget);
+      onSelect(animal.id);
+    }}
     style={{
       ...cardMotionStyle,
       left: layout.cardLeft[index] * referenceScale,
@@ -57,8 +66,7 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
       </div>
       {choosing && revealed && <button className="story-sprite story-hit story-card-choice"
         style={spriteStyle(artwork.tag, tagAt)}
-        aria-label={animal.name} aria-pressed={active} disabled={!active && selected.length >= 3}
-        onClick={() => onSelect(animal.id)}>
+        aria-label={animal.name} aria-pressed={active} disabled={moving || (!active && selected.length >= 3)}>
         <span>{animal.name}{active && <small>已选</small>}</span>
       </button>}
     </div>

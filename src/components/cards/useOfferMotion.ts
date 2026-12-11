@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { cardPresentation } from './cardArrangement';
+import { playCardFlight } from './cardFlight';
 
 type Point = { x: number; y: number };
 
@@ -129,26 +130,8 @@ export function useOfferMotion() {
 
   function fly(card: HTMLElement, group: HTMLElement, overlay: HTMLElement, onExit?: () => void) {
     const id = card.dataset.animalId!;
-    const shifted = overlay.getBoundingClientRect();
-    // Pin the viewport snapshot first, then animate only its vertical offset.
-    // Hover translation stays frozen on the cloned artwork inside this layer.
-    const scale = overlay.style.scale;
-    const rest = `translateY(0px) scale(${scale})`;
-    const exit = `translateY(${-(Math.max(0, shifted.bottom) + 24)}px) scale(${scale})`;
-    overlay.dataset.purchasing = 'true';
-    overlay.style.left = `${shifted.left}px`;
-    overlay.style.top = `${shifted.top}px`;
-    overlay.style.translate = 'none';
-    overlay.style.scale = 'none';
-    overlay.style.transform = rest;
     setLeaving(id);
-    const animation = overlay.animate([{ transform: rest }, { transform: exit }], {
-      duration: matchMedia('(prefers-reduced-motion: reduce)').matches
-        ? cardPresentation.reducedPurchaseExitMs : cardPresentation.purchaseExitMs,
-      easing: cardPresentation.purchaseExitEasing,
-      fill: 'forwards',
-    });
-    finishMotion(overlay, animation, () => {
+    finishMotion(overlay, playCardFlight(overlay), () => {
       previous.current = offerPositions(group, id);
       onExit?.();
     });

@@ -6,10 +6,10 @@ import { cardPresentation } from './cards/cardArrangement';
 
 const illustrationHeight = cardPresentation.cardHeight;
 
-export function AnimalCard({ animal, level = 1, status = '健康', liftOnHover = false, leaving = false, inspectable = true, children, ...events }: HTMLAttributes<HTMLElement> & {
+export function AnimalCard({ animal, level = 1, status = '健康', liftOnHover = false, leaving = false, inspectable = true, className, children, ...events }: HTMLAttributes<HTMLElement> & {
   animal: Animal; level?: Growth; status?: AnimalStatus; liftOnHover?: boolean; leaving?: boolean; inspectable?: boolean; children?: ReactNode;
 }) {
-  return <article {...events} className="animal-card" data-animal-id={animal.id} data-offer-leaving={leaving || undefined}>
+  return <article {...events} className={className ? `animal-card ${className}` : 'animal-card'} data-animal-id={animal.id} data-offer-leaving={leaving || undefined}>
     <div className="animal-card-illustration" style={{ height: illustrationHeight }}>
       <AnimalCardArt animalId={animal.id} level={level} status={status} liftOnHover={liftOnHover} inspectable={inspectable && !leaving}
         scale={illustrationHeight / animalCardSize.height} />
