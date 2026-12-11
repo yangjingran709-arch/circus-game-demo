@@ -10,6 +10,7 @@ export const cardPresentation = {
   riseMs: 250,
   returnMs: 220,
   purchaseExitMs: 330,
+  reducedPurchaseExitMs: 170,
   dragThreshold: 8,
   purchaseExitEasing: 'cubic-bezier(.42,0,.62,1)',
   purchaseReflowMs: 240,
