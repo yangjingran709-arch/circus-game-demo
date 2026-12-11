@@ -82,6 +82,8 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
   const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
   const { anchor } = entry;
   useLayoutEffect(() => {
+    let frame = 0;
+    let last: typeof position | undefined;
     function place() {
       if (!anchor.isConnected) {
         dismiss(anchor);
@@ -99,19 +101,16 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
       const liftOffset = entry.lift ? rect.height * cardPresentation.lift + height * cardPresentation.panelOffsetY : 0;
       const preferredTop = rect.top + rect.height * .068 - liftOffset;
       const top = Math.min(Math.max(preferredTop, 8), window.innerHeight - height - 8);
-      setPosition({ left, top, width });
+      if (!last || last.left !== left || last.top !== top || last.width !== width) {
+        last = { left, top, width };
+        setPosition(last);
+      }
+      // The anchor stays in its hover slot, but a shop reflow can translate that slot.
+      frame = requestAnimationFrame(place);
     }
 
     place();
-    const observer = new ResizeObserver(place);
-    observer.observe(anchor);
-    window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
-    };
+    return () => cancelAnimationFrame(frame);
   }, [anchor, dismiss, entry.lift]);
 
   if (!animal) return null;

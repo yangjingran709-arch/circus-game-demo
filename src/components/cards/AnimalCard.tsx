@@ -50,28 +50,32 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
     data-card-lift={liftOnHover ? inspection.inspecting : undefined}
     className={`animal-art-card ${className}`}
     style={{ ...(liftOnHover ? cardMotionStyle : undefined), ...style, width: animalCardSize.width * scale, aspectRatio: animalCardSize.width / animalCardSize.height }}>
-    {art && <div className={`animal-art-turn ${liftOnHover ? 'card-lift-motion' : ''} ${turnClassName}`} data-flipped={flipped}>
-      <div className="animal-art-face" aria-hidden={flipped}>
-        <Art art={art.tier.frame} {...layout.frame} />
-        {art.portrait && <Art art={art.portrait} box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}
-        <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
-        <Art art={art.tier.skillPlate} {...layout.skillPlate} />
-        <Art art={art.skill} {...layout.skill} />
-        {skillLevel !== undefined && <span className="animal-art-layer animal-art-skill-level" style={boxStyle(layout.skillLevel.box, layout.skillLevel.layer)}>{skillLevel}</span>}
-        {art.attributes.slice(0, layout.tagRows.length).map(({ tag, count, art: icon }, i) => {
-          const [x, y, w, h] = layout.tagRows[i];
-          const [ix, iy, iw, ih] = layout.tagIcon;
-          const [tx, ty, tw, th] = layout.tagCount;
-          return <div key={tag}>
-            <Art art={tagArtwork} box={[x, y, w, h]} layer={layout.tagLayer} />
-            {icon && <Art art={icon} box={[x + ix, y + iy, iw, ih]} layer={layout.tagLayer} />}
-            <span className="animal-art-layer animal-art-quantity" style={boxStyle([x + tx, y + ty, tw, th], layout.tagLayer)}>×{count}</span>
-          </div>;
-        })}
-        {price !== undefined && <span className="animal-art-layer animal-art-price" style={boxStyle(layout.price.box, layout.price.layer)}>{price} 金币</span>}
-      </div>
-      <div className="animal-art-face animal-art-back" aria-hidden={!flipped}>
-        <Art art={art.tier.back} {...layout.back} />
+    {art && <div className={liftOnHover ? 'card-lift-motion' : 'card-face-wrapper'}>
+      <div className="card-layout-pose">
+        <div className={`animal-art-turn ${turnClassName}`} data-flipped={flipped}>
+          <div className="animal-art-face" aria-hidden={flipped}>
+            <Art art={art.tier.frame} {...layout.frame} />
+            {art.portrait && <Art art={art.portrait} box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}
+            <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
+            <Art art={art.tier.skillPlate} {...layout.skillPlate} />
+            <Art art={art.skill} {...layout.skill} />
+            {skillLevel !== undefined && <span className="animal-art-layer animal-art-skill-level" style={boxStyle(layout.skillLevel.box, layout.skillLevel.layer)}>{skillLevel}</span>}
+            {art.attributes.slice(0, layout.tagRows.length).map(({ tag, count, art: icon }, i) => {
+              const [x, y, w, h] = layout.tagRows[i];
+              const [ix, iy, iw, ih] = layout.tagIcon;
+              const [tx, ty, tw, th] = layout.tagCount;
+              return <div key={tag}>
+                <Art art={tagArtwork} box={[x, y, w, h]} layer={layout.tagLayer} />
+                {icon && <Art art={icon} box={[x + ix, y + iy, iw, ih]} layer={layout.tagLayer} />}
+                <span className="animal-art-layer animal-art-quantity" style={boxStyle([x + tx, y + ty, tw, th], layout.tagLayer)}>×{count}</span>
+              </div>;
+            })}
+            {price !== undefined && <span className="animal-art-layer animal-art-price" style={boxStyle(layout.price.box, layout.price.layer)}>{price} 金币</span>}
+          </div>
+          <div className="animal-art-face animal-art-back" aria-hidden={!flipped}>
+            <Art art={art.tier.back} {...layout.back} />
+          </div>
+        </div>
       </div>
     </div>}
   </article>;

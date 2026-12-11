@@ -1,14 +1,12 @@
 [data-card-lift] {
   --card-lift-offset: 0%;
   --card-motion-duration: var(--card-return);
-  --card-fan-angle: var(--card-rest-angle, 0deg);
   z-index: var(--card-rest-layer, 0);
 }
 
 [data-card-lift="true"] {
   --card-lift-offset: var(--card-rise-offset);
   --card-motion-duration: var(--card-rise);
-  --card-fan-angle: 0deg;
 }
 
 [data-card-display="raised"] { z-index: calc(var(--card-display-layer, 2) + 1); }
@@ -18,10 +16,11 @@
   position: absolute;
   inset: 0;
   translate: 0 var(--card-lift-offset);
-  rotate: var(--card-fan-angle);
-  transition: translate var(--card-motion-duration) var(--card-motion-easing),
-    rotate var(--card-motion-duration) var(--card-motion-easing);
+  transition: translate var(--card-motion-duration) var(--card-motion-easing);
 }
+
+.card-face-wrapper, .card-layout-pose { position: absolute; inset: 0; }
+.card-layout-pose { rotate: var(--card-rest-angle, none); }
 
 .animal-card-row {
   display: flex;
@@ -48,3 +47,9 @@
 }
 
 .animal-card-fan > .animal-art-card { position: absolute; }
+
+.animal-card-row > [data-offer-leaving="true"] {
+  position: relative;
+  z-index: 5;
+  pointer-events: none;
+}

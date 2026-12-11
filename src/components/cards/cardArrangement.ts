@@ -10,6 +10,8 @@ export const cardPresentation = {
   panelOffsetY: 0.74,
   riseMs: 250,
   returnMs: 220,
+  purchaseExitMs: 280,
+  purchaseReflowMs: 240,
   raiseDelayMs: 55,
   lowerDelayMs: 185,
   easing: 'cubic-bezier(.28,.08,.24,1)',
