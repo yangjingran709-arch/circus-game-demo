@@ -104,7 +104,8 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         return;
       }
       const { left, width, height } = rect;
-      const top = entry.lift ? Math.min(rect.top, Math.max(viewportInset, rect.top - height * cardPresentation.lift)) : rect.top;
+      const liftedTop = entry.lift ? Math.min(rect.top, Math.max(viewportInset, rect.top - height * cardPresentation.lift)) : rect.top;
+      const top = Math.min(liftedTop, window.innerHeight - height);
       const angle = getComputedStyle(anchor).getPropertyValue('--card-rest-angle').trim() || '0deg';
       const paperOffset = width * animalCardFrameRight + frameGap;
       const paperWidth = Math.max(0, Math.min(
