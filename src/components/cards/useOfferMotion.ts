@@ -61,24 +61,50 @@ export function useOfferMotion() {
     if (!group || flight.current) return;
     const bounds = card.getBoundingClientRect();
     const scale = group.getBoundingClientRect().width / group.offsetWidth;
-    // A card may be bought while it is still moving into a vacated slot.
-    reflows.current.get(card)?.cancel();
-    const rest = card.getBoundingClientRect();
-    const x = (bounds.x - rest.x) / scale;
-    const y = (bounds.y - rest.y) / scale;
-    const exitY = y - (Math.max(0, bounds.bottom) + 24) / scale;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const animation = card.animate([{ translate: `${x}px ${y}px` }, { translate: `${x}px ${exitY}px` }], {
-      duration: reduced ? 0 : cardPresentation.purchaseExitMs, easing: cardPresentation.easing, fill: 'forwards',
+
+    // Render a visual copy above the scroll container while its original slot stays in place.
+    const overlay = document.createElement('div');
+    overlay.className = 'animal-card-row offer-flight';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.inert = true;
+    overlay.style.left = `${bounds.x}px`;
+    overlay.style.top = `${bounds.y}px`;
+    overlay.style.width = `${bounds.width / scale}px`;
+    overlay.style.height = `${bounds.height / scale}px`;
+    overlay.style.scale = String(scale);
+    overlay.style.setProperty('--card-row-width', overlay.style.width);
+    overlay.style.setProperty('--card-lift-room', getComputedStyle(card).getPropertyValue('--card-lift-room'));
+    const copy = card.cloneNode(true) as HTMLElement;
+    const liveMotion = card.querySelector<HTMLElement>('.card-lift-motion');
+    const copiedMotion = copy.querySelector<HTMLElement>('.card-lift-motion');
+    if (liveMotion && copiedMotion) {
+      copiedMotion.style.translate = getComputedStyle(liveMotion).translate;
+      copiedMotion.style.transition = 'none';
+    }
+    copy.removeAttribute('data-animal-id');
+    overlay.append(copy);
+    document.body.append(overlay);
+    reflows.current.get(card)?.cancel();
+
+    const animation = overlay.animate([
+      { translate: '0px 0px' },
+      { translate: `0px ${-(Math.max(0, bounds.bottom) + 24)}px` },
+    ], {
+      duration: reduced ? 0 : cardPresentation.purchaseExitMs,
+      easing: cardPresentation.purchaseExitEasing,
+      fill: 'forwards',
     });
     flight.current = animation;
     setLeaving(id);
     commit();
     animation.finished.then(() => {
+      overlay.remove();
       previous.current = offerPositions(group, id);
       flight.current = null;
       setLeaving(null);
     }, () => {
+      overlay.remove();
       flight.current = null;
     });
   }

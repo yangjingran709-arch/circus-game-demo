@@ -48,8 +48,12 @@
 
 .animal-card-fan > .animal-art-card { position: absolute; }
 
-.animal-card-row > [data-offer-leaving="true"] {
-  position: relative;
-  z-index: 5;
+.animal-card-row > [data-offer-leaving="true"] { visibility: hidden; }
+
+.offer-flight {
+  position: fixed;
+  z-index: 999;
+  transform-origin: top left;
+  padding: 0;
   pointer-events: none;
 }
