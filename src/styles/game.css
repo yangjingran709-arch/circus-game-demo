@@ -44,6 +44,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .top-controls, .hud, .actions { display: flex; align-items: center; gap: 18px; }
 .hud { gap: 28px; margin-right: 14px; font-variant-numeric: tabular-nums; }
 .hud span { border-left: 1px solid var(--line); padding-left: 28px; }
+.top-settings { translate: 0 -15px; }
 
 .button {
   min-height: 54px;

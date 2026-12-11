@@ -73,12 +73,12 @@
 .story-hit:disabled { cursor: default; }
 .story-hit:active:not(:disabled) > span { translate: 0 1px; }
 .story-hit:focus-visible { outline: 2px dashed currentColor; outline-offset: 4px; }
-.story-hud, .story-dialogue-layer {
+.game-header-menu, .story-hud, .story-dialogue-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.story-hud { z-index: 2; }
+.game-header-menu, .story-hud { z-index: 2; }
 .story-dialogue-layer { z-index: 3; }
 .story-name, .story-reply { z-index: 3; }
 .story-dialogue { z-index: 2; text-align: left; }

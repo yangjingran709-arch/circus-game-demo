@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { animalsById } from '../data/animals';
+import { GameHeaderMenu, type StoryMenu } from '../story/StoryHud';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
@@ -8,11 +10,14 @@ import { Button, Modal } from './UI';
 export function Layout() {
   const viewport = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [openMenu, setOpenMenu] = useState<{ path: string; menu: StoryMenu } | null>(null);
   const [settings, setSettings] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [message, setMessage] = useState('');
   const { game, storageAvailable } = useGame();
   const { pathname } = useLocation();
+  const menu = openMenu?.path === pathname ? openMenu.menu : null;
+  const closeMenu = () => setOpenMenu(null);
   const showStatus = pathname !== paths.home && pathname !== paths.start;
 
   useEffect(() => {
@@ -47,10 +52,19 @@ export function Layout() {
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
         <div className="top-controls">
           {showStatus && <span className="hud">第 {game.night} / {levels.length} 夜 <span>金币 {game.gold.toLocaleString('zh-CN')}</span></span>}
-          <Button onClick={() => { setMessage(''); setSettings(true); }}>设置</Button>
+          <Button className="top-settings" onClick={() => { setMessage(''); setSettings(true); }}>设置</Button>
         </div>
       </header>
-      <Outlet context={{ settings }} />
+      <Outlet context={{ settings, menuPaused: menu === 'pause', closeMenu }} />
+      <GameHeaderMenu onMenu={next => setOpenMenu({ path: pathname, menu: next })} />
+      {menu === 'collection' && <Modal title="已得卡牌" close={closeMenu}>
+        <p>{game.owned.length ? game.owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>
+        <Button onClick={closeMenu}>关闭</Button>
+      </Modal>}
+      {menu === 'pause' && pathname !== paths.show && <Modal title="游戏已暂停" close={closeMenu}>
+        <div className="actions"><Button primary onClick={closeMenu}>继续游戏</Button>
+          <Link className="button" to={paths.home} onClick={closeMenu}>返回主页</Link></div>
+      </Modal>}
       <footer className="statusbar">
         <span>马戏团经营 Demo</span>
         {!storageAvailable && <span role="status">浏览器本地存档不可用，进度仅保留在当前页面会话。</span>}

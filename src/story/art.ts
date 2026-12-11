@@ -4,7 +4,6 @@ import nameplate from '../assets/story/ui/nameplate.png';
 import pause from '../assets/story/ui/pause.png';
 import gold from '../assets/story/ui/gold-banner.png';
 import dialogue from '../assets/story/ui/dialogue.png';
-import calendar from '../assets/story/ui/calendar.png';
 import reply from '../assets/story/ui/reply.png';
 import rack from '../assets/story/ui/rack.png';
 import coin from '../assets/story/ui/coin.png';
@@ -26,7 +25,6 @@ export const artwork = {
   pause: { src: pause, size: [660, 534], ink: [63, 122, 528, 391] },
   gold: { src: gold, size: [1110, 436], ink: [136, 70, 965, 382] },
   dialogue: { src: dialogue, size: [1835, 1073], ink: [239, 132, 1657, 938] },
-  calendar: { src: calendar, size: [683, 572], ink: [89, 105, 571, 467] },
   reply: { src: reply, size: [1062, 582], ink: [112, 142, 967, 423] },
   rack: { src: rack, size: [4974, 1522], ink: [329, 99, 4805, 1237] },
   coin: { src: coin, size: [350, 302], ink: [65, 61, 242, 229] },

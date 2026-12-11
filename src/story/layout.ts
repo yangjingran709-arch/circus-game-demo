@@ -12,7 +12,6 @@ export const storyLayout = {
   goldCoin: [146, 80, 50],
   collection: [1711, 71, 121],
   pause: [1861, 71, 120],
-  calendar: [1838, 186, 144],
   cardTop: 372,
   cardWidth: 332,
   cardLeft: [862, 1101, 1338, 1575],

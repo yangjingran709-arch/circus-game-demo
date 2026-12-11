@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { CardFan } from '../components/cards/CardFan';
 import { Screen } from '../components/Layout';
-import { ActionLink, Button, Modal, Panel, Placeholder } from '../components/UI';
+import { Button, Modal, Panel, Placeholder } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { mothSelfBurn } from '../data/animalFears';
 import { applyMothStageExposure } from '../mechanics/mothBurn';
@@ -14,9 +14,13 @@ import { useGame } from '../state/GameContext';
 
 export function Show() {
   const { game, level, audience, update } = useGame();
-  const { settings } = useOutletContext<{ settings: boolean }>();
+  const { settings, menuPaused, closeMenu } = useOutletContext<{ settings: boolean; menuPaused: boolean; closeMenu: () => void }>();
   const [paused, setPaused] = useState(false);
-  const { secondsLeft, progress } = useShowClock(level.seconds, paused || settings);
+  const { secondsLeft, progress } = useShowClock(level.seconds, paused || menuPaused || settings);
+  function resume() {
+    setPaused(false);
+    closeMenu();
+  }
   const navigate = useNavigate();
   const reserves = game.carried.filter(id => !game.stage.includes(id));
 
@@ -84,9 +88,9 @@ export function Show() {
         })}</div>
       </Panel>
     </div>
-    {paused && <Modal title="演出已暂停" close={() => setPaused(false)}>
-      <div className="actions"><Button primary onClick={() => setPaused(false)}>继续演出</Button>
-        <ActionLink to={paths.prep}>返回准备</ActionLink><ActionLink to={paths.home}>返回主页</ActionLink></div>
+    {(paused || menuPaused) && <Modal title="演出已暂停" close={resume}>
+      <div className="actions"><Button primary onClick={resume}>继续演出</Button>
+        <Link className="button" to={paths.prep} onClick={resume}>返回准备</Link><Link className="button" to={paths.home} onClick={resume}>返回主页</Link></div>
     </Modal>}
   </Screen>;
 }
