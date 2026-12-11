@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { tiers, type Animal, type AnimalStatus, type Growth } from '../data/animals';
 import { AnimalCard as AnimalCardArt } from './cards/AnimalCard';
 import { animalCardSize } from './cards/cardLayout';
@@ -6,12 +6,12 @@ import { cardPresentation } from './cards/cardArrangement';
 
 const illustrationHeight = cardPresentation.cardHeight;
 
-export function AnimalCard({ animal, level = 1, status = '健康', liftOnHover = false, leaving = false, children }: {
-  animal: Animal; level?: Growth; status?: AnimalStatus; liftOnHover?: boolean; leaving?: boolean; children?: ReactNode;
+export function AnimalCard({ animal, level = 1, status = '健康', liftOnHover = false, leaving = false, inspectable = true, children, ...events }: HTMLAttributes<HTMLElement> & {
+  animal: Animal; level?: Growth; status?: AnimalStatus; liftOnHover?: boolean; leaving?: boolean; inspectable?: boolean; children?: ReactNode;
 }) {
-  return <article className="animal-card" data-animal-id={animal.id} data-offer-leaving={leaving || undefined}>
+  return <article {...events} className="animal-card" data-animal-id={animal.id} data-offer-leaving={leaving || undefined}>
     <div className="animal-card-illustration" style={{ height: illustrationHeight }}>
-      <AnimalCardArt animalId={animal.id} level={level} status={status} liftOnHover={liftOnHover} inspectable={!leaving}
+      <AnimalCardArt animalId={animal.id} level={level} status={status} liftOnHover={liftOnHover} inspectable={inspectable && !leaving}
         scale={illustrationHeight / animalCardSize.height} />
     </div>
     <div className="card-details">

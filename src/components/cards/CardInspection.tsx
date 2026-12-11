@@ -56,6 +56,10 @@ export function CardInspectionProvider({ children }: { children: ReactNode }) {
   </CardInspectionContext.Provider>;
 }
 
+export function useDismissCardInspection() {
+  return useContext(CardInspectionContext)?.dismiss;
+}
+
 export function useCardInspection(animalId: string, enabled = true, lift = false) {
   const control = useContext(CardInspectionContext);
   const anchor = useRef<HTMLElement | null>(null);

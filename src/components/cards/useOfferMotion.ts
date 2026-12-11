@@ -34,7 +34,11 @@ function offerOverlay(card: HTMLElement, group: HTMLElement) {
   const liveMotion = card.querySelector<HTMLElement>('.card-lift-motion');
   const copiedMotion = copy.querySelector<HTMLElement>('.card-lift-motion');
   if (liveMotion && copiedMotion) {
-    copiedMotion.style.translate = getComputedStyle(liveMotion).translate;
+    const preview = card.querySelector('[data-inspection-source]') && document.querySelector('.card-inspection .animal-art-card');
+    const slotY = liveMotion.parentElement!.getBoundingClientRect().y;
+    copiedMotion.style.translate = preview
+      ? `0 ${(preview.getBoundingClientRect().y - slotY) / scale}px`
+      : getComputedStyle(liveMotion).translate;
     copiedMotion.style.transition = 'none';
   }
   copy.removeAttribute('data-animal-id');
@@ -66,9 +70,11 @@ export function useOfferMotion() {
   const root = useRef<HTMLDivElement>(null);
   const flight = useRef<Animation | null>(null);
   const drag = useRef<Drag | null>(null);
+  const dragged = useRef(false);
   const reflows = useRef(new Map<HTMLElement, Animation>());
   const previous = useRef<Map<string, Point> | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
+  const [reflowing, setReflowing] = useState(false);
 
   useEffect(() => {
     const animations = reflows.current;
@@ -99,8 +105,10 @@ export function useOfferMotion() {
         duration: cardPresentation.purchaseReflowMs, easing: cardPresentation.easing,
       });
       reflows.current.set(card, animation);
+      setReflowing(true);
       const clear = () => {
         if (reflows.current.get(card) === animation) reflows.current.delete(card);
+        if (reflows.current.size === 0) setReflowing(false);
       };
       animation.finished.then(clear, clear);
     }
@@ -119,7 +127,7 @@ export function useOfferMotion() {
     });
   }
 
-  function fly(card: HTMLElement, group: HTMLElement, overlay: HTMLElement, commit: () => void) {
+  function fly(card: HTMLElement, group: HTMLElement, overlay: HTMLElement, onExit?: () => void) {
     const id = card.dataset.animalId!;
     const shifted = overlay.getBoundingClientRect();
     // Keep the drop point's horizontal coordinate throughout the exit.
@@ -132,26 +140,26 @@ export function useOfferMotion() {
     );
     finishMotion(overlay, animation, () => {
       previous.current = offerPositions(group, id);
-      commit();
+      onExit?.();
     });
   }
 
-  function purchase(card: HTMLElement, commit: () => void) {
+  function purchase(card: HTMLElement, commit: () => void, fromPointer: boolean) {
     const group = root.current;
-    if (!group || flight.current || drag.current) return;
+    if (!group || flight.current || drag.current || reflows.current.size || (fromPointer && dragged.current)) return;
     const overlay = offerOverlay(card, group);
-    reflows.current.get(card)?.cancel();
-    fly(card, group, overlay, commit);
+    fly(card, group, overlay);
+    commit();
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || flight.current || drag.current || !(event.target instanceof Element)
+    if (event.button !== 0 || flight.current || drag.current || reflows.current.size || !(event.target instanceof Element)
       || event.target.closest('button')) return;
     const card = event.target.closest<HTMLElement>('[data-animal-id]');
     if (!card) return;
-    event.preventDefault();
+    dragged.current = false;
     drag.current = { pointer: event.pointerId, card, start: { x: event.clientX, y: event.clientY } };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    card.setPointerCapture(event.pointerId);
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
@@ -162,6 +170,7 @@ export function useOfferMotion() {
     const y = event.clientY - current.start.y;
     if (!current.overlay) {
       if (Math.hypot(x, y) < cardPresentation.dragThreshold) return;
+      dragged.current = true;
       current.overlay = offerOverlay(current.card, group);
       reflows.current.get(current.card)?.cancel();
       setLeaving(current.card.dataset.animalId!);
@@ -174,8 +183,8 @@ export function useOfferMotion() {
     const group = root.current;
     if (!current || !group || current.pointer !== event.pointerId) return;
     drag.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     const { overlay, card } = current;
+    if (card.hasPointerCapture(event.pointerId)) card.releasePointerCapture(event.pointerId);
     if (!overlay) return;
     const point = { x: event.clientX, y: event.clientY };
     if (remove && outsideOfferArea(group, point)) {
@@ -197,5 +206,5 @@ export function useOfferMotion() {
     finishMotion(overlay, animation);
   }
 
-  return { root, leaving, purchase, startDrag, moveDrag, endDrag };
+  return { root, leaving, busy: leaving !== null || reflowing, purchase, startDrag, moveDrag, endDrag };
 }

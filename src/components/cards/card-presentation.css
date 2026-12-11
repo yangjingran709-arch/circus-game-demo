@@ -66,3 +66,15 @@
 .recruit-offers .animal-card-illustration {
   cursor: grab;
 }
+
+.recruit-offers [role="button"][aria-disabled="false"] { cursor: pointer; }
+
+.card-details .offer-price {
+  display: grid;
+  place-items: center;
+  min-height: 54px;
+  margin-top: 8px;
+  padding: 11px 10px;
+  text-align: center;
+  font-weight: 650;
+}
