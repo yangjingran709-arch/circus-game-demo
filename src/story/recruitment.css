@@ -6,7 +6,11 @@
   animation: story-recruitment-enter var(--recruitment-entrance) var(--recruitment-entrance-easing) both;
 }
 
-.story-card { position: absolute; pointer-events: none; }
+.story-card {
+  position: absolute;
+  pointer-events: none;
+  transition: left var(--gift-reflow-duration) var(--gift-reflow-easing);
+}
 .animal-art-card.story-recruitment-card {
   position: absolute;
   inset: 0 auto auto 0;
@@ -31,7 +35,7 @@
   left: 0;
   width: 100%;
   text-align: center;
-  font-size: 19px;
+  font-size: 26px;
   font-weight: 700;
   font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
   color: #36322a;
@@ -48,6 +52,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .story-card { transition: none; }
   .story-card-turn {
     animation-duration: 0ms;
     animation-delay: 0ms;

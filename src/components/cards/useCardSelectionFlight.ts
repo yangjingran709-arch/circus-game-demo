@@ -12,7 +12,7 @@ export function useCardSelectionFlight() {
     };
   }, []);
 
-  function launch(id: string, anchor: HTMLElement, attachment?: { group: HTMLElement; tail: HTMLElement }) {
+  function launch(id: string, anchor: HTMLElement, attachment?: { group: HTMLElement; tail: HTMLElement; onExit: () => void }) {
     if (flights.current.has(id)) return;
     const original = anchor.querySelector<HTMLElement>('.animal-art-card');
     if (!original) return;
@@ -58,6 +58,7 @@ export function useCardSelectionFlight() {
       overlay.remove();
       flights.current.delete(id);
       setFlying(ids => ids.filter(item => item !== id));
+      attachment?.onExit();
     }, () => {
       overlay.remove();
       flights.current.delete(id);

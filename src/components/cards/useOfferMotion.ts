@@ -103,7 +103,7 @@ export function useOfferMotion() {
     for (const { card, x, y } of moves) {
       if (Math.abs(x) < .5 && Math.abs(y) < .5) continue;
       const animation = card.animate([{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], {
-        duration: cardPresentation.purchaseReflowMs, easing: cardPresentation.easing,
+        duration: cardPresentation.purchaseReflowMs, easing: cardPresentation.purchaseReflowEasing,
       });
       reflows.current.set(card, animation);
       setReflowing(true);
