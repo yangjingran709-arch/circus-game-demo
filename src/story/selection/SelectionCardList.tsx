@@ -1,20 +1,25 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, PointerEvent } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { animalCardSize } from '../../components/cards/cardLayout';
-import type { AnimalStatus } from '../../data/animals';
+import type { SelectionCard } from './programSelection';
 import { referenceScale } from '../layout';
 import { selectionCardLeft, selectionLayout } from './layout';
 
-export function SelectionCardList({ cards, carryLimit, ready, onArrive }: {
-  cards: { id: string; status: AnimalStatus }[];
+export function SelectionCardList({ cards, carryLimit, ready, dragging, onGrab, onArrive }: {
+  cards: SelectionCard[];
+  dragging?: string;
+  onGrab: (event: PointerEvent<HTMLElement>, card: SelectionCard) => void;
   carryLimit: number;
   ready: boolean;
   onArrive: () => void;
 }) {
   return <section className="selection-card-queue" aria-label="可选动物" data-carry-limit={carryLimit} data-ready={ready}
     onAnimationEnd={event => { if (event.target === event.currentTarget) onArrive(); }}>
-    {cards.map(({ id, status }, index) =>
-      <AnimalCard key={id} animalId={id} level={1} status={status} liftOnHover inspectable={ready}
+    {cards.map((card, index) =>
+      <AnimalCard key={card.id} animalId={card.id} level={card.level} status={card.status}
+        liftOnHover inspectable={ready && !dragging}
+        data-selection-card={card.id} data-dragging={dragging === card.id || undefined}
+        onPointerDown={event => onGrab(event, card)}
         data-inspection-canvas-inset={selectionLayout.cards.inset}
         scale={selectionLayout.cards.width * referenceScale / animalCardSize.width}
         style={{

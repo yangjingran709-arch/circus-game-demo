@@ -7,7 +7,7 @@ import { cardMotionStyle } from './cardArrangement';
 import { useCardDisplay } from './useCardDisplay';
 import './animal-card-art.css';
 
-function Art({ art, box, layer, growth, className = '' }: { art: CardArt; box: Box; layer?: number; growth?: Growth; className?: string }) {
+export function Art({ art, box, layer, growth, className = '', basis }: { art: CardArt; box: Box; layer?: number; growth?: Growth; className?: string; basis?: [number, number] }) {
   const [left, top, right, bottom] = art.ink;
   const fit = Math.min(box[2] / (right - left), box[3] / (bottom - top));
   const width = fit * (right - left);
@@ -17,7 +17,7 @@ function Art({ art, box, layer, growth, className = '' }: { art: CardArt; box: B
     '--art-top': `calc(50% - ${(height / 2 + top * fit) * 100 / box[3]}%)`,
     '--art-width': `${art.canvas[0] * fit * 100 / box[2]}%`,
   } as CSSProperties;
-  return <div className={`animal-art-layer ${className}`} style={{ ...boxStyle(box, layer), ...style }} data-growth={growth}>
+  return <div className={`animal-art-layer ${className}`} style={{ ...boxStyle(box, layer, basis), ...style }} data-growth={growth}>
     <img className="animal-art-ink" src={art.src} alt="" draggable={false} />
   </div>;
 }

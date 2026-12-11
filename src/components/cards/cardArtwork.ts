@@ -128,7 +128,7 @@ const skills: Record<Skill, CardArt> = {
   可爱: { src: cute, canvas: [396, 370], ink: [70, 102, 318, 279] },
 };
 
-const tags: Record<Tag, CardArt> = {
+export const tagIcons: Record<Tag, CardArt> = {
   势众: { src: crowd, canvas: [746, 672], ink: [144, 152, 607, 535] },
   神技: { src: divine, canvas: [720, 625], ink: [141, 105, 557, 508] },
   强力: { src: power, canvas: [860, 685], ink: [203, 114, 651, 542] },
@@ -153,7 +153,7 @@ export function getCardArtwork(animalId: string, status: AnimalStatus) {
 
   const attributes = animal.tags.map(value => {
     const [tag, count] = value.split('×') as [Tag, string?];
-    return { tag, count: Number(count ?? 1), art: tags[tag] };
+    return { tag, count: Number(count ?? 1), art: tagIcons[tag] };
   });
   return { animal, portrait: portrait?.[status] ?? portrait?.健康, tier, skill, attributes };
 }
