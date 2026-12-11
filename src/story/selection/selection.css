@@ -1,0 +1,47 @@
+.selection-scene, .selection-panel, .selection-vendor-layer, .selection-program-layer, .selection-card-queue {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.selection-scene { isolation: isolate; }
+.selection-program-layer { z-index: 1; }
+.selection-vendor-layer { z-index: 2; }
+.selection-card-queue { z-index: 3; isolation: isolate; }
+.selection-panel { animation: selection-panels-in var(--selection-panel-duration) cubic-bezier(.2,.65,.35,1) both; }
+.selection-card-queue { animation: selection-cards-in var(--selection-card-duration) cubic-bezier(.2,.65,.35,1) both; }
+.selection-card-queue > .animal-art-card { position: absolute; }
+.selection-card-queue[data-ready="true"] > .animal-art-card { pointer-events: auto; }
+
+.selection-vendor-dialogue p {
+  position: relative;
+  margin: 32px 21px 0;
+  font-size: 22px;
+  text-wrap: balance;
+  line-height: 1.45;
+}
+
+.selection-vendor-name { z-index: 1; }
+.selection-finish { pointer-events: auto; }
+.selection-finish:disabled { cursor: default; }
+
+.selection-blackout {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  background: #000;
+  animation-fill-mode: both;
+  animation-timing-function: ease-in-out;
+}
+
+.selection-blackout[data-fade="out"] { animation-name: selection-darken; }
+.selection-blackout[data-fade="in"] { animation-name: selection-lighten; }
+
+@keyframes selection-darken { from { opacity: 0; } to { opacity: 1; } }
+@keyframes selection-lighten { from { opacity: 1; } to { opacity: 0; } }
+@keyframes selection-panels-in { from { transform: translateX(-1920px); } to { transform: translateX(0); } }
+@keyframes selection-cards-in { from { transform: translateX(1920px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-blackout, .selection-panel, .selection-card-queue { animation-duration: 1ms !important; }
+}

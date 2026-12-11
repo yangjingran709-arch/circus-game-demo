@@ -7,7 +7,6 @@ import { Animals } from '../pages/Animals';
 import { Briefing } from '../pages/Briefing';
 import { Final } from '../pages/Final';
 import { Home } from '../pages/Home';
-import { PerformerSelection } from '../pages/PerformerSelection';
 import { Prepare } from '../pages/Prepare';
 import { Recruit } from '../pages/Recruit';
 import { Result } from '../pages/Result';
@@ -37,8 +36,10 @@ function Guard({ children }: { children: ReactNode }) {
 export function GameRoutes() {
   return <HashRouter><Routes><Route element={<Layout />}>
     <Route path={paths.home} element={<Home />} />
-    <Route path={`${paths.actOne}/:scene?`} element={<ActOne />} />
-    <Route path={paths.selection} element={<Guard><PerformerSelection /></Guard>} />
+    <Route element={<ActOne />}>
+      <Route path={`${paths.actOne}/:scene?`} element={<></>} />
+      <Route path={paths.selection} element={<></>} />
+    </Route>
     <Route path={paths.start} element={<Starter />} />
     <Route path={paths.briefing} element={<Guard><Briefing /></Guard>} />
     <Route path={paths.animals} element={<Guard><Animals /></Guard>} />

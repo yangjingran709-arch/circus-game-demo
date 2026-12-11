@@ -1,0 +1,35 @@
+import { useRef, useState } from 'react';
+import { selectionMotion } from './layout';
+
+type Fade = 'out' | 'black' | 'in' | 'clear';
+
+export function useMapTransition() {
+  const [phase, setPhase] = useState<Fade>('clear');
+  const pending = useRef<(() => Promise<void>) | null>(null);
+
+  function start(switchScene: () => Promise<void>) {
+    if (pending.current) return;
+    pending.current = switchScene;
+    setPhase('out');
+  }
+
+  async function finish() {
+    if (phase === 'out' && pending.current) {
+      setPhase('black');
+      await pending.current();
+      setPhase('in');
+    } else if (phase === 'in') {
+      pending.current = null;
+      setPhase('clear');
+    }
+  }
+
+  return { phase, start, finish };
+}
+
+export function MapTransition({ phase, onFinish }: { phase: Fade; onFinish: () => void }) {
+  if (phase === 'clear') return null;
+  return <div className="selection-blackout" data-fade={phase} aria-hidden="true"
+    style={{ animationDuration: `${phase === 'out' ? selectionMotion.fadeOut : selectionMotion.fadeIn}ms` }}
+    onAnimationEnd={event => { if (event.target === event.currentTarget) onFinish(); }} />;
+}

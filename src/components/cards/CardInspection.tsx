@@ -111,10 +111,14 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
       const liftedTop = entry.lift ? Math.min(rect.top, Math.max(viewportInset, rect.top - height * cardPresentation.lift)) : rect.top;
       const top = Math.min(liftedTop, window.innerHeight - height);
       const angle = getComputedStyle(anchor).getPropertyValue('--card-rest-angle').trim() || '0deg';
-      const paperOffset = width * animalCardFrameRight + frameGap;
+      const canvasInset = Number(anchor.dataset.inspectionCanvasInset);
+      const canvas = canvasInset > 0 ? anchor.closest('.canvas')?.getBoundingClientRect() : undefined;
+      const canvasScale = canvas ? canvas.width / 1920 : 1;
+      const paperOffset = width * animalCardFrameRight + frameGap * canvasScale;
+      const rightEdge = canvas ? canvas.right - canvasInset * canvasScale : window.innerWidth - viewportInset;
       const paperWidth = Math.max(0, Math.min(
         Math.max(width * 1.18, 205) * panelWidthRatio, 415 * panelWidthRatio,
-        window.innerWidth - viewportInset - left - paperOffset,
+        rightEdge - left - paperOffset,
         (window.innerHeight - viewportInset - top - height * .069) * panelAspectRatio,
       ));
       const next = { left, top, width, height, paperOffset, paperWidth, rise: rect.top - top, angle };

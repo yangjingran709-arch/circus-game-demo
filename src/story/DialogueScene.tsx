@@ -7,7 +7,7 @@ import { useTypewriter } from './useTypewriter';
 import './scene.css';
 import './transition.css';
 
-export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, overlay, map, phase, onExitLayer, style }: {
+export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtras, overlay, map, selection, phase, onExitLayer, style }: {
   scene: SceneConfig;
   paused: boolean;
   canAdvance?: (action: string) => boolean;
@@ -15,7 +15,8 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
   renderExtras?: (line: DialogueLine, complete: boolean, index: number) => ReactNode;
   overlay?: ReactNode;
   map?: ReactNode;
-  phase: 'dialogue' | 'exiting' | 'map';
+  selection?: ReactNode;
+  phase: 'dialogue' | 'exiting' | 'map' | 'selection';
   onExitLayer: (layer: 'portrait' | 'recruitment') => void;
   style?: CSSProperties;
 }) {
@@ -47,15 +48,15 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     else setIndex(index + 1);
   }
 
-  return <main className="story-scene" style={style} aria-label={phase === 'map' ? '第二幕 · 地图' : scene.title} onKeyDown={event => {
+  return <main className="story-scene" style={style} aria-label={phase === 'selection' ? '选人界面' : phase === 'map' ? '第二幕 · 地图' : scene.title} onKeyDown={event => {
     if (phase !== 'dialogue' || paused || (event.key !== ' ' && event.key !== 'Enter')) return;
     const target = event.target as HTMLElement;
     if (!event.repeat && target.closest('button:not([data-story-reply]):not(.story-dialogue)')) return;
     event.preventDefault();
     if (!event.repeat) advance();
   }} tabIndex={-1} ref={sceneElement}>
-    <SpriteFrame className="story-background" sprite={scene.background} at={scene.layout.background} />
-    {phase !== 'map' && <>
+    {phase !== 'selection' && <SpriteFrame className="story-background" sprite={scene.background} at={scene.layout.background} />}
+    {(phase === 'dialogue' || phase === 'exiting') && <>
       <div className="story-exit-layer" data-exit={phase === 'exiting' ? 'portrait' : undefined}
         onAnimationEnd={event => { if (event.target === event.currentTarget) onExitLayer('portrait'); }}>
         <DialoguePortrait sprite={speaker.portrait} at={scene.layout.portrait} motion={speaker.motion} paused={paused} />
@@ -69,6 +70,7 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
         nameAt={scene.layout.nameplate} replyAt={scene.layout.reply} />}
     </>}
     {phase === 'map' && map}
+    {phase === 'selection' && selection}
     {overlay}
   </main>;
 }
