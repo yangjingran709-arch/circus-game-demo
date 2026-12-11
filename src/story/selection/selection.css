@@ -101,23 +101,25 @@
 .program-tag-totals {
   position: absolute;
   left: 1490px;
-  top: 399px;
+  top: 514px;
+  transform: translateY(-50%);
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 5px;
+  gap: 12px;
 }
 
 .program-tag-totals li {
   display: grid;
-  grid-template-columns: 43px 60px;
+  grid-template-columns: 39px 60px;
   align-items: center;
-  gap: 15px;
+  gap: 19px;
   font-size: 26px;
 }
 
-.program-tag-icon { position: relative; height: 42px; }
+.program-tag-icon { position: relative; height: 39px; }
+.program-tag-totals li > :last-child { text-align: right; }
 
 @keyframes program-portrait-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes program-portrait-out { from { opacity: 1; } to { opacity: 0; } }
