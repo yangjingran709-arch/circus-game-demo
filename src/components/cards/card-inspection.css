@@ -1,7 +1,6 @@
 .card-inspection {
   position: fixed;
   z-index: 1000;
-  aspect-ratio: 619 / 630;
   container-type: inline-size;
   font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   color: #191612;
@@ -15,21 +14,18 @@
 
 .card-inspection-paper img {
   position: absolute;
-  width: calc(846 / 619 * 100%);
-  left: calc(-114 / 619 * 100%);
-  top: calc(-134 / 630 * 100%);
   height: auto;
   max-width: none;
   pointer-events: none;
 }
 
 .card-inspection-details,
-.card-inspection-fear { position: absolute; left: 14%; right: 10%; }
-.card-inspection-details { top: 7%; bottom: 31%; font-size: 8cqw; line-height: 1.1; }
+.card-inspection-fear { position: absolute; left: 10%; right: 10%; }
+.card-inspection-details { top: 9%; bottom: 34%; font-size: 8cqw; line-height: 1.1; }
 .card-inspection-details > strong { display: block; margin-bottom: 3%; font-size: 11cqw; }
 .card-inspection-details dl, .card-inspection-details dd { margin: 0; }
 .card-inspection-details dt:not(:first-child) { margin-top: 3%; }
-.card-inspection-fear { top: 72%; bottom: 4%; display: grid; align-content: center; font-size: 7.2cqw; line-height: 1.15; }
+.card-inspection-fear { top: 72%; bottom: 3%; display: grid; text-align: center; align-content: center; font-size: 7.2cqw; line-height: 1.15; }
 .card-inspection-fear p { margin: 0; }
 
 @keyframes card-inspection-in {

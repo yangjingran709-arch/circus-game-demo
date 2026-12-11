@@ -8,6 +8,10 @@ import { animalsById } from '../../data/animals';
 import { animalFear } from '../../data/animalFears';
 import './card-inspection.css';
 
+// Visible bounds within the original PNG's transparent canvas.
+const panelArtwork = { width: 1410, left: 142, top: 127, visibleWidth: 1180, visibleHeight: 1669 };
+const panelAspectRatio = panelArtwork.visibleWidth / panelArtwork.visibleHeight;
+
 type Inspection = { animalId: string; anchor: HTMLElement };
 type InspectionControl = {
   active: Inspection | null;
@@ -87,8 +91,8 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         dismiss(anchor);
         return;
       }
-      const width = Math.min(Math.max(rect.width * .74, 168), 244, window.innerWidth - 16, (window.innerHeight - 16) * 619 / 630);
-      const height = width * 630 / 619;
+      const width = Math.min(Math.max(rect.width * .74, 168), 244, window.innerWidth - 16, (window.innerHeight - 16) * panelAspectRatio);
+      const height = width / panelAspectRatio;
       const side = rect.right + width - 4 <= window.innerWidth - 8 ? rect.right - 4 : rect.left - width + 4;
       const left = Math.min(Math.max(side, 8), window.innerWidth - width - 8);
       const top = Math.min(Math.max(rect.top + rect.height * .068, 8), window.innerHeight - height - 8);
@@ -108,10 +112,14 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
   }, [anchor, dismiss]);
 
   if (!animal) return null;
-  return <aside className="card-inspection" style={position} role="tooltip"
+  return <aside className="card-inspection" style={{ ...position, aspectRatio: panelAspectRatio }} role="tooltip"
     onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}>
     <div className="card-inspection-paper" key={entry.animalId}>
-      <img src={panelArt} alt="" draggable={false} />
+      <img src={panelArt} alt="" draggable={false} style={{
+        width: `${panelArtwork.width / panelArtwork.visibleWidth * 100}%`,
+        left: `${-panelArtwork.left / panelArtwork.visibleWidth * 100}%`,
+        top: `${-panelArtwork.top / panelArtwork.visibleHeight * 100}%`,
+      }} />
       <div className="card-inspection-details">
         <strong>{animal.name}</strong>
         <dl>
