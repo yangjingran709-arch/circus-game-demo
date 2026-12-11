@@ -1,15 +1,27 @@
 .card-inspection {
   position: fixed;
   z-index: 1000;
-  container-type: inline-size;
+  pointer-events: none;
   font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   color: #191612;
 }
 
+[data-inspection-source="true"] .animal-art-face { opacity: 0; }
+
+.card-inspection-composition {
+  display: grid;
+  grid-template-columns: var(--inspection-card-width) var(--inspection-panel-width);
+  gap: var(--inspection-gap);
+  align-items: start;
+  animation: card-inspection-opacity 120ms ease-out both,
+    card-inspection-rise var(--inspection-rise-duration) var(--inspection-easing) both;
+}
+
 .card-inspection-paper {
-  position: absolute;
-  inset: 0;
-  animation: card-inspection-in 120ms ease-out both;
+  position: relative;
+  margin-top: var(--inspection-paper-top);
+  container-type: inline-size;
+  pointer-events: auto;
 }
 
 .card-inspection-paper img {
@@ -28,11 +40,16 @@
 .card-inspection-fear { top: 72%; bottom: 3%; display: grid; text-align: center; align-content: center; font-size: 7.2cqw; line-height: 1.15; }
 .card-inspection-fear p { margin: 0; }
 
-@keyframes card-inspection-in {
-  from { opacity: 0; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes card-inspection-opacity {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes card-inspection-rise {
+  from { translate: 0 var(--inspection-rise); }
+  to { translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card-inspection-paper { animation: none; }
+  .card-inspection-composition { animation: none; }
 }

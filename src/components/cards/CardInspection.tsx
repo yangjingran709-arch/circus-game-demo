@@ -1,12 +1,13 @@
 import {
   createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState,
-  type PointerEvent, type ReactNode,
+  type CSSProperties, type PointerEvent, type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
 import panelArt from '../../assets/animal-cards/inspection-panel.png';
 import { animalsById } from '../../data/animals';
 import { animalFear } from '../../data/animalFears';
 import { cardPresentation } from './cardArrangement';
+import { animalCardSize } from './cardLayout';
 import './card-inspection.css';
 import './card-presentation.css';
 
@@ -14,7 +15,13 @@ import './card-presentation.css';
 const panelArtwork = { width: 1410, left: 142, top: 127, visibleWidth: 1180, visibleHeight: 1669 };
 const panelAspectRatio = panelArtwork.visibleWidth / panelArtwork.visibleHeight;
 
-type Inspection = { animalId: string; anchor: HTMLElement; lift: boolean };
+const cardHeightRatio = animalCardSize.height / animalCardSize.width;
+const panelWidthRatio = .70;
+const previewGapRatio = .016;
+const viewportInset = 8;
+
+type CardPreview = (scale: number) => ReactNode;
+type Inspection = { animalId: string; anchor: HTMLElement; lift: boolean; renderCard: CardPreview };
 type InspectionControl = {
   active: Inspection | null;
   open: (entry: Inspection) => void;
@@ -64,10 +71,10 @@ export function useCardInspection(animalId: string, enabled = true, lift = false
 
   return {
     inspecting: enabled && control?.active?.animalId === animalId && control.active.anchor === anchor.current,
-    enter(event: PointerEvent<HTMLElement>, card = event.currentTarget) {
+    enter(event: PointerEvent<HTMLElement>, renderCard: CardPreview) {
       if (!enabled || event.pointerType !== 'mouse') return;
-      anchor.current = card;
-      control?.open({ animalId, anchor: card, lift });
+      anchor.current = event.currentTarget;
+      control?.open({ animalId, anchor: event.currentTarget, lift, renderCard });
     },
     leave(event: PointerEvent<HTMLElement>) {
       if (event.pointerType === 'mouse' && anchor.current) control?.closeSoon(anchor.current);
@@ -95,12 +102,16 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         dismiss(anchor);
         return;
       }
-      const width = Math.min(Math.max(rect.width * .74, 168), cardPresentation.panelMaxWidth, window.innerWidth - 16, (window.innerHeight - 16) * panelAspectRatio);
-      const height = width / panelAspectRatio;
-      const left = Math.min(Math.max(rect.right - 4, 8), window.innerWidth - width - 8);
-      const liftOffset = entry.lift ? rect.height * cardPresentation.lift + height * cardPresentation.panelOffsetY : 0;
-      const preferredTop = rect.top + rect.height * .068 - liftOffset;
-      const top = Math.min(Math.max(preferredTop, 8), window.innerHeight - height - 8);
+      const width = Math.min(
+        Math.max(rect.width * 1.18, 205), 415,
+        (window.innerWidth - viewportInset * 2) / (1 + panelWidthRatio + previewGapRatio),
+        (window.innerHeight - viewportInset * 2) / cardHeightRatio,
+      );
+      const height = width * cardHeightRatio;
+      const groupWidth = width * (1 + panelWidthRatio + previewGapRatio);
+      const left = Math.min(Math.max(rect.left, viewportInset), window.innerWidth - groupWidth - viewportInset);
+      const preferredTop = rect.top - (entry.lift ? rect.height * cardPresentation.lift : 0);
+      const top = Math.min(Math.max(preferredTop, viewportInset), window.innerHeight - height - viewportInset);
       if (!last || last.left !== left || last.top !== top || last.width !== width) {
         last = { left, top, width };
         setPosition(last);
@@ -114,23 +125,36 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
   }, [anchor, dismiss, entry.lift]);
 
   if (!animal) return null;
-  return <aside className="card-inspection" style={{ ...position, aspectRatio: panelAspectRatio }} role="tooltip"
-    onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}>
-    <div className="card-inspection-paper" key={entry.animalId}>
-      <img src={panelArt} alt="" draggable={false} style={{
-        width: `${panelArtwork.width / panelArtwork.visibleWidth * 100}%`,
-        left: `${-panelArtwork.left / panelArtwork.visibleWidth * 100}%`,
-        top: `${-panelArtwork.top / panelArtwork.visibleHeight * 100}%`,
-      }} />
-      <div className="card-inspection-details">
-        <strong>{animal.name}</strong>
-        <dl>
-          <dt>演出技能：</dt><dd>{animal.skill}</dd>
-          <dt>标签：</dt><dd>{animal.tags.map(tag => tag.includes('×') ? tag.replace('×', ' ×') : `${tag} ×1`).join('、')}</dd>
-        </dl>
-      </div>
-      <div className="card-inspection-fear">
-        <p>{animalFear(animal.id)}</p>
+  return <aside className="card-inspection" role="tooltip" style={{
+    left: position.left,
+    top: position.top,
+    '--inspection-card-width': `${position.width}px`,
+    '--inspection-panel-width': `${position.width * panelWidthRatio}px`,
+    '--inspection-gap': `${position.width * previewGapRatio}px`,
+    '--inspection-paper-top': `${position.width * cardHeightRatio * .069}px`,
+    '--inspection-rise': entry.lift ? `${position.width * cardHeightRatio * cardPresentation.lift}px` : '3px',
+    '--inspection-rise-duration': entry.lift ? `${cardPresentation.riseMs}ms` : '120ms',
+    '--inspection-easing': cardPresentation.easing,
+  } as CSSProperties}>
+    <div className="card-inspection-composition" key={entry.animalId}>
+      <div aria-hidden="true">{entry.renderCard(position.width / animalCardSize.width)}</div>
+      <div className="card-inspection-paper" style={{ aspectRatio: panelAspectRatio }}
+        onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}>
+        <img src={panelArt} alt="" draggable={false} style={{
+          width: `${panelArtwork.width / panelArtwork.visibleWidth * 100}%`,
+          left: `${-panelArtwork.left / panelArtwork.visibleWidth * 100}%`,
+          top: `${-panelArtwork.top / panelArtwork.visibleHeight * 100}%`,
+        }} />
+        <div className="card-inspection-details">
+          <strong>{animal.name}</strong>
+          <dl>
+            <dt>演出技能：</dt><dd>{animal.skill}</dd>
+            <dt>标签：</dt><dd>{animal.tags.map(tag => tag.includes('×') ? tag.replace('×', ' ×') : `${tag} ×1`).join('、')}</dd>
+          </dl>
+        </div>
+        <div className="card-inspection-fear">
+          <p>{animalFear(animal.id)}</p>
+        </div>
       </div>
     </div>
   </aside>;

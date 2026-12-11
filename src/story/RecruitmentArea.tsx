@@ -33,8 +33,8 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
   const inspection = useCardInspection(animal.id, revealed, true);
   const display = useCardDisplay(inspection.inspecting);
   const active = selected.includes(animal.id);
-  return <div className="story-card" data-card-lift={inspection.inspecting} data-card-display={display}
-    onPointerEnter={event => inspection.enter(event)} onPointerLeave={inspection.leave}
+  return <div className="story-card" data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
+    onPointerEnter={event => inspection.enter(event, scale => <AnimalCard animalId={animal.id} level={1} selected={active} scale={scale} inspectable={false} />)} onPointerLeave={inspection.leave}
     style={{
       ...cardMotionStyle,
       left: layout.cardLeft[index] * referenceScale,

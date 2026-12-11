@@ -7,7 +7,6 @@ export const cardPresentation = {
   cardHeight: 212,
   rowItemWidth: 270,
   panelMaxWidth: 244,
-  panelOffsetY: 0.74,
   riseMs: 250,
   returnMs: 220,
   purchaseExitMs: 410,

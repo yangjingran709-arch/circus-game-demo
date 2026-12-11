@@ -43,9 +43,11 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
   const art = getCardArtwork(animalId, status);
   const label = art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
   return <article {...events}
-    onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event); }}
+    onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event, previewScale => <AnimalCard animalId={animalId} level={level} status={status}
+      skillLevel={skillLevel} price={price} selected={selected} scale={previewScale} inspectable={false} />); }}
     onPointerLeave={event => { onPointerLeave?.(event); inspection.leave(event); }}
     aria-label={label ?? animalId} data-status={status} data-selected={selected}
+    data-inspection-source={inspection.inspecting || undefined}
     data-card-display={liftOnHover ? display : undefined}
     data-card-lift={liftOnHover ? inspection.inspecting : undefined}
     className={`animal-art-card ${className}`}
