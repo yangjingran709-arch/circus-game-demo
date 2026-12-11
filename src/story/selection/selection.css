@@ -102,6 +102,7 @@
   position: absolute;
   left: 1490px;
   top: 514px;
+  width: 118px;
   transform: translateY(-50%);
   margin: 0;
   padding: 0;
@@ -112,14 +113,15 @@
 
 .program-tag-totals li {
   display: grid;
-  grid-template-columns: 39px 60px;
+  grid-template-columns: 39px 1fr;
   align-items: center;
-  gap: 19px;
-  font-size: 26px;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 1;
 }
 
 .program-tag-icon { position: relative; height: 39px; }
-.program-tag-totals li > :last-child { text-align: right; }
+.program-tag-totals li > :last-child { text-align: left; }
 
 @keyframes program-portrait-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes program-portrait-out { from { opacity: 1; } to { opacity: 0; } }
