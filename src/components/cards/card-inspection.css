@@ -36,6 +36,7 @@
 .card-inspection-fear { position: absolute; left: 10%; right: 10%; }
 .card-inspection-details { top: 9%; bottom: 34%; font-size: 8cqw; line-height: 1.1; }
 .card-inspection-details > strong { display: block; margin-bottom: 3%; font-size: 11cqw; }
+.card-inspection-tier { margin: 0 0 5%; font-size: .88em; }
 .card-inspection-details dl, .card-inspection-details dd { margin: 0; }
 .card-inspection-details dt:not(:first-child) { margin-top: 3%; }
 .card-inspection-fear { top: 72%; bottom: 3%; display: grid; text-align: center; align-content: center; font-size: 7.2cqw; line-height: 1.15; }

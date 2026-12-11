@@ -1,7 +1,7 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { tiers, type AnimalStatus, type Growth } from '../../data/animals';
 import { getCardArtwork, growthArtwork, tagArtwork, type CardArt } from './cardArtwork';
-import { animalCardLayout as layout, animalCardSize, boxStyle, portraitBox, type Box } from './cardLayout';
+import { animalCardLayout as layout, animalCardSize, boxStyle, foxBadgeLayout, portraitBox, type Box } from './cardLayout';
 import { useCardInspection } from './CardInspection';
 import { cardMotionStyle } from './cardArrangement';
 import { useCardDisplay } from './useCardDisplay';
@@ -41,6 +41,7 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
   const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover);
   const display = useCardDisplay(liftOnHover && inspection.inspecting);
   const art = getCardArtwork(animalId, status);
+  const badges = animalId === 'fox' ? foxBadgeLayout : layout;
   const label = art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
   return <article {...events}
     onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event, previewScale => <AnimalCard animalId={animalId} level={level} status={status}
@@ -59,13 +60,13 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
             <Art art={art.tier.frame} {...layout.frame} />
             {art.portrait && <Art art={art.portrait} box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}
             <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
-            <Art art={art.tier.skillPlate} {...layout.skillPlate} />
-            <Art art={art.skill} {...layout.skill} />
-            {skillLevel !== undefined && <span className="animal-art-layer animal-art-skill-level" style={boxStyle(layout.skillLevel.box, layout.skillLevel.layer)}>{skillLevel}</span>}
-            {art.attributes.slice(0, layout.tagRows.length).map(({ tag, count, art: icon }, i) => {
-              const [x, y, w, h] = layout.tagRows[i];
+            <Art art={art.tier.skillPlate} {...badges.skillPlate} />
+            <Art art={art.skill} {...badges.skill} />
+            {skillLevel !== undefined && <span className="animal-art-layer animal-art-skill-level" style={boxStyle(badges.skillLevel.box, badges.skillLevel.layer)}>{skillLevel}</span>}
+            {art.attributes.slice(0, badges.tagRows.length).map(({ tag, count, art: icon }, i) => {
+              const [x, y, w, h] = badges.tagRows[i];
               const [ix, iy, iw, ih] = layout.tagIcon;
-              const [tx, ty, tw, th] = layout.tagCount;
+              const [tx, ty, tw, th] = badges.tagCount;
               return <div key={tag}>
                 <Art art={tagArtwork} box={[x, y, w, h]} layer={layout.tagLayer} />
                 {icon && <Art art={icon} box={[x + ix, y + iy, iw, ih]} layer={layout.tagLayer} />}

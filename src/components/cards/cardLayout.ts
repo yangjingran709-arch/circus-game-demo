@@ -31,6 +31,15 @@ export const animalCardLayout = {
   back: { box: [0, 51, 562, 786], layer: 0 },
 } as const;
 
+// The fox's two badges stay beside the frame without crossing the edge of its inspection paper.
+export const foxBadgeLayout = {
+  skillPlate: { box: [401, 0, 181, 183] as Box, layer: animalCardLayout.skillPlate.layer },
+  skill: { box: [449, 40, 80, 94] as Box, layer: animalCardLayout.skill.layer },
+  skillLevel: { box: [521, 107, 38, 38] as Box, layer: animalCardLayout.skillLevel.layer },
+  tagRows: [[444, 194, 136, 76] as Box],
+  tagCount: [80, 0, 55, 76] as Box,
+};
+
 const portraitOverrides: Partial<Record<string, Box>> = {
   owl: [104, 174, 364, 545],
   beetle: [82, 144, 396, 590],
