@@ -25,7 +25,7 @@ const badges = [
   { tag: '势众', sprite: art.crowd },
   { tag: '怪诞', sprite: art.oddity },
 ] as const;
-const handCurve = { spread: 1.12, arc: 19, angle: 10 };
+const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
 export function PerformanceScene({ game, audience, interactive }: { game: Session; audience: NightAudience; interactive: boolean }) {
@@ -81,7 +81,7 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
       <SpriteFrame sprite={art.panel} at={[1709, 161, 264]} />
     </section>
     <div className="performance-hand" inert={!interactive}>
-      <CardFan animals={cards} height={handHeight} curve={handCurve} exposure={.52} />
+      <CardFan animals={cards} height={handHeight} curve={handCurve} exposure={.59} centerInFront />
     </div>
   </div>;
 }
