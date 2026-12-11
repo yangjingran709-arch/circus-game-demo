@@ -4,7 +4,7 @@ import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
 import { selectionArt as art } from './art';
 import { selectionLayout as layout } from './layout';
 
-const greeting = '我可以为你透露一点点信息，嘿嘿';
+const greeting = '在你完成节目单前，我可以为你透露一点点信息，嘿嘿。';
 
 export function IntelVendorPanel({ paused }: { paused: boolean }) {
   const { visibleText } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, paused);

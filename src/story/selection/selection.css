@@ -15,8 +15,8 @@
 .selection-vendor .story-dialogue span {
   inset: 36px 25px 42px;
   display: grid;
-  place-items: center;
-  text-align: center;
+  align-items: center;
+  text-align: left;
   font-size: 25px;
   line-height: 1.42;
 }
