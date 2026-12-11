@@ -1,0 +1,79 @@
+import { useReducer } from 'react';
+import { CardFan } from '../../components/cards/CardFan';
+import { mothSelfBurn } from '../../data/animalFears';
+import { animalPortraits } from '../../data/animalPortraits';
+import { animalsById, type AnimalStatus } from '../../data/animals';
+import { levels, seatCount } from '../../data/levels';
+import type { NightAudience } from '../../mechanics/nightAudience';
+import type { Session } from '../../state/session';
+import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
+import { programTagTotals, type SelectionCard } from '../selection/programSelection';
+import { performanceArt as art } from './art';
+import { createPerformance, updatePerformance } from './state';
+import './performance.css';
+
+const stageColumns = [370, 624];
+const stageRows = [71, 377, 685];
+const seatColumns = [1168, 1429];
+const seatRows = [76, 297, 517, 738];
+const badges = [
+  { tag: '强力', sprite: art.power, at: [76, 199, 98] },
+  { tag: '神技', sprite: art.divine, at: [73, 300, 89] },
+  { tag: '炫目', sprite: art.dazzling, at: [62, 393, 115] },
+  { tag: '势众', sprite: art.crowd, at: [74, 510, 95] },
+  { tag: '怪诞', sprite: art.oddity, at: [60, 611, 112] },
+] as const;
+
+export function PerformanceScene({ game, audience, interactive }: { game: Session; audience: NightAudience; interactive: boolean }) {
+  const [performance] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
+  const level = levels[game.night - 1];
+  const cards = game.carried.map<SelectionCard>(id => {
+    const injuries = id === mothSelfBurn.animalId ? game.mothBurn?.injuries ?? 0 : 0;
+    const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
+    return { id, status, level: 1 };
+  });
+  const totals = programTagTotals(game.carried, new Map(cards.map(card => [card.id, card])));
+
+  return <div className="performance-scene" data-performance-phase={performance.phase}>
+    <SpriteFrame className="story-background" sprite={art.background} at={[0, 0, 2048]} />
+    <section aria-label="携带动物的辅助特长">
+      {badges.map(({ tag, sprite, at }) => <div key={tag} className="story-sprite performance-badge"
+        style={spriteStyle(sprite, at)} aria-label={`${tag} ×${totals[tag]}`}>
+        <SpriteImage sprite={sprite} /><span aria-hidden="true">×{totals[tag]}</span>
+      </div>)}
+    </section>
+    <section aria-label="演出位置">
+      {game.stage.map((id, index) => {
+        const x = stageColumns[index % 2];
+        const y = stageRows[Math.floor(index / 2)];
+        return <div key={index} className="story-sprite performance-stage-slot" data-stage-slot={index}
+          style={spriteStyle(art.stageSlot, [x, y, 212])}
+          aria-label={`演出位 ${index + 1}${id ? ` · ${animalsById[id].name}` : ''}`}>
+          <SpriteImage sprite={art.stageSlot} />
+          {id && animalPortraits[id] && <img className="performance-stage-avatar" src={animalPortraits[id]} alt={animalsById[id].name} draggable={false} />}
+        </div>;
+      })}
+    </section>
+    <section aria-label="观众席">
+      {seatRows.flatMap((y, row) => seatColumns.map((x, column) => {
+        const index = row * seatColumns.length + column;
+        const upgraded = game.seats.includes(index);
+        const seat = performance.seats[index];
+        return <div key={index} className="performance-seat" data-audience-seat={index} data-status={seat.status}
+          aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
+          <SpriteFrame sprite={upgraded ? art.upgradedSeat : art.seat} at={[x, y, 190]} />
+          <SpriteFrame sprite={upgraded ? art.upgradedBadge : art.lockedArrow} at={[x + 138, y + 122, 79]} />
+          {seat.status === 'seated' && <output className="story-sprite" style={spriteStyle(art.seat, [x, y, 190])}>
+            {seat.planned?.name}
+          </output>}
+        </div>;
+      }))}
+    </section>
+    <section aria-label="演出统计和信息">
+      <SpriteFrame sprite={art.panel} at={[1709, 161, 264]} />
+    </section>
+    <div className="performance-hand" inert={!interactive}>
+      <CardFan animals={cards} />
+    </div>
+  </div>;
+}

@@ -39,6 +39,7 @@ export function GameRoutes() {
     <Route element={<ActOne />}>
       <Route path={`${paths.actOne}/:scene?`} element={<></>} />
       <Route path={paths.selection} element={<></>} />
+      <Route path={paths.performance} element={<></>} />
     </Route>
     <Route path={paths.start} element={<Starter />} />
     <Route path={paths.briefing} element={<Guard><Briefing /></Guard>} />

@@ -15,7 +15,7 @@ import { useSelectionDrag } from './useSelectionDrag';
 import { selectionLayout, selectionMotion } from './layout';
 import './selection.css';
 
-export function SelectionScene({ game, audience, start, paused }: { game: Session; audience: NightAudience; start: boolean; paused: boolean }) {
+export function SelectionScene({ game, audience, start, paused, onConfirm }: { game: Session; audience: NightAudience; start: boolean; paused: boolean; onConfirm: (ids: string[]) => void }) {
   const [arrived, setArrived] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   const roster = selectionRoster(game);
@@ -29,6 +29,7 @@ export function SelectionScene({ game, audience, start, paused }: { game: Sessio
     return { id, status, level: 1 };
   });
 
+  const selected = slots.filter((id): id is string => id !== null);
   const cardsById = new Map(cards.map(card => [card.id, card]));
   // Filtering the original roster preserves its order after any sequence of withdrawals.
   const available = cards.filter(card => !slots.includes(card.id));
@@ -51,8 +52,9 @@ export function SelectionScene({ game, audience, start, paused }: { game: Sessio
     {start && <>
       <div className="selection-vendor-layer" data-panel="vendor" onAnimationEnd={onPanelEnd}><IntelVendorPanel intel={intel} paused={paused || !arrived.includes('vendor')} /></div>
       <div className="selection-program-layer" data-panel="program" onAnimationEnd={onPanelEnd}><ProgramBoard slots={slots} cards={cardsById} targetSlot={drag.floating?.slot ?? null}
+        onConfirm={ready && !paused && !drag.floating && selected.length > 0 ? () => onConfirm(selected) : undefined}
         onRemove={index => setSlots(current => removeFromProgram(current, index))} /></div>
-      {arrived.length === 2 && <SelectionCardList carryLimit={roster.limits.carry} cards={available} ready={ready}
+      {arrived.length === 2 && <SelectionCardList carryLimit={roster.limits.carry} cards={available} ready={ready} paused={paused}
         dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => setReady(true)} />}
     </>}
     {drag.overlay}

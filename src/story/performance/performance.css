@@ -1,0 +1,34 @@
+.performance-scene {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.performance-badge span {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 8px;
+  translate: 0 -50%;
+  font-size: 22px;
+  white-space: nowrap;
+}
+
+.performance-stage-avatar {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 65%;
+  height: auto;
+}
+
+.performance-hand {
+  position: absolute;
+  left: 19%;
+  right: 19%;
+  top: 73%;
+}
+
+.performance-hand .animal-card-fan {
+  height: 260px;
+}

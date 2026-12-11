@@ -1,0 +1,36 @@
+import background from '../../assets/story/selection/background.jpg';
+import type { Sprite } from '../art';
+import panel from '../../assets/story/performance/panel.png';
+import stageSlot from '../../assets/story/performance/stage-slot.png';
+import seat from '../../assets/story/performance/seat.png';
+import upgradedSeat from '../../assets/story/performance/upgraded-seat.png';
+import lockedArrow from '../../assets/story/performance/locked-arrow.png';
+import upgradedBadge from '../../assets/story/performance/upgraded-badge.png';
+import power from '../../assets/story/performance/power.png';
+import divine from '../../assets/story/performance/divine.png';
+import dazzling from '../../assets/story/performance/dazzling.png';
+import crowd from '../../assets/story/performance/crowd.png';
+import oddity from '../../assets/story/performance/oddity.png';
+
+export const performanceArt = {
+  background: { src: background, size: [5086, 2862], ink: [0, 0, 5086, 2862] },
+  panel: { src: panel, size: [759, 1861], ink: [60, 117, 671, 1768] },
+  stageSlot: { src: stageSlot, size: [619, 819], ink: [48, 57, 562, 778] },
+  seat: { src: seat, size: [517, 517], ink: [29, 35, 471, 478] },
+  upgradedSeat: { src: upgradedSeat, size: [519, 504], ink: [35, 30, 477, 473] },
+  lockedArrow: { src: lockedArrow, size: [256, 234], ink: [30, 11, 216, 213] },
+  upgradedBadge: { src: upgradedBadge, size: [263, 234], ink: [37, 15, 223, 217] },
+  power: { src: power, size: [378, 334], ink: [57, 41, 308, 282] },
+  divine: { src: divine, size: [418, 328], ink: [97, 60, 328, 299] },
+  dazzling: { src: dazzling, size: [437, 339], ink: [67, 22, 362, 294] },
+  crowd: { src: crowd, size: [356, 318], ink: [54, 58, 298, 277] },
+  oddity: { src: oddity, size: [393, 348], ink: [43, 63, 332, 301] },
+} satisfies Record<string, Sprite>;
+
+export function preloadPerformanceArt() {
+  return Promise.all(Object.values(performanceArt).map(({ src }) => {
+    const image = new Image();
+    image.src = src;
+    return image.decode().catch(() => {});
+  }));
+}

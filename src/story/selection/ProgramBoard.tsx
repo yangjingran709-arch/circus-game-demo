@@ -14,9 +14,10 @@ type ProgramBoardProps = {
   cards: ReadonlyMap<string, SelectionCard>;
   targetSlot: number | null;
   onRemove: (index: number) => void;
+  onConfirm?: () => void;
 };
 
-export function ProgramBoard({ slots, cards, targetSlot, onRemove }: ProgramBoardProps) {
+export function ProgramBoard({ slots, cards, targetSlot, onRemove, onConfirm }: ProgramBoardProps) {
   return <section className="selection-panel selection-program" aria-label="节目单">
     <SpriteFrame sprite={art.program} at={layout.program} />
     {slots.map((id, index) => {
@@ -33,7 +34,7 @@ export function ProgramBoard({ slots, cards, targetSlot, onRemove }: ProgramBoar
       </div>;
     })}
     <ProgramTagTotals totals={programTagTotals(slots, cards)} />
-    <button type="button" disabled className="story-sprite story-reply selection-finish"
+    <button type="button" disabled={!onConfirm} onClick={onConfirm} className="story-sprite story-hit story-reply selection-finish"
       style={spriteStyle(art.finish, layout.finish)}>
       <SpriteImage sprite={art.finish} /><span>选好了</span>
     </button>
