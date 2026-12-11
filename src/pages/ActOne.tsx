@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { createNightAudience } from '../mechanics/nightAudience';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
@@ -21,6 +22,7 @@ export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
   const { game, hasSave, update } = useGame();
+  const nightAudience = useMemo(() => createNightAudience(game.night, game.popular), [game.night, game.popular]);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -67,7 +69,7 @@ export function ActOne() {
   const owned = onMap ? game.owned : selected;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
-    selection={<SelectionScene game={game} start={mapTransition.phase === 'clear'} paused={menu !== null} />}
+    selection={<SelectionScene game={game} audience={nightAudience} start={mapTransition.phase === 'clear'} paused={menu !== null} />}
     map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>

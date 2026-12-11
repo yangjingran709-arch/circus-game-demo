@@ -5,12 +5,13 @@ import type { AnimalStatus } from '../../data/animals';
 import { referenceScale } from '../layout';
 import { selectionCardLeft, selectionLayout } from './layout';
 
-export function SelectionCardList({ cards, ready, onArrive }: {
+export function SelectionCardList({ cards, carryLimit, ready, onArrive }: {
   cards: { id: string; status: AnimalStatus }[];
+  carryLimit: number;
   ready: boolean;
   onArrive: () => void;
 }) {
-  return <section className="selection-card-queue" aria-label="可选动物" data-ready={ready}
+  return <section className="selection-card-queue" aria-label="可选动物" data-carry-limit={carryLimit} data-ready={ready}
     onAnimationEnd={event => { if (event.target === event.currentTarget) onArrive(); }}>
     {cards.map(({ id, status }, index) =>
       <AnimalCard key={id} animalId={id} level={1} status={status} liftOnHover inspectable={ready}

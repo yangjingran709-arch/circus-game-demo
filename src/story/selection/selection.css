@@ -20,6 +20,20 @@
   font-size: 25px;
   line-height: 1.42;
 }
+.selection-intel-note ul {
+  position: absolute;
+  inset: 24px 29px 20px 36px;
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  font-size: 21px;
+  line-height: 1.3;
+  text-align: left;
+}
+
 .selection-card-queue { animation: selection-cards-in var(--selection-card-duration) cubic-bezier(.2,.65,.35,1) both; }
 .selection-card-queue > .animal-art-card { position: absolute; }
 .selection-card-queue[data-ready="true"] > .animal-art-card { pointer-events: auto; }

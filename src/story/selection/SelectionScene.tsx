@@ -1,4 +1,7 @@
-import { useState, type AnimationEvent, type CSSProperties } from 'react';
+import { generateAudienceIntel } from '../../mechanics/audienceIntel';
+import type { NightAudience } from '../../mechanics/nightAudience';
+import { selectionRoster } from '../../mechanics/selectionRoster';
+import { useMemo, useState, type AnimationEvent, type CSSProperties } from 'react';
 import type { Session } from '../../state/session';
 import { mothSelfBurn } from '../../data/animalFears';
 import type { AnimalStatus } from '../../data/animals';
@@ -10,10 +13,12 @@ import { SelectionCardList } from './SelectionCardList';
 import { selectionLayout, selectionMotion } from './layout';
 import './selection.css';
 
-export function SelectionScene({ game, start, paused }: { game: Session; start: boolean; paused: boolean }) {
+export function SelectionScene({ game, audience, start, paused }: { game: Session; audience: NightAudience; start: boolean; paused: boolean }) {
   const [arrived, setArrived] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
-  const cards = game.owned.map(id => {
+  const roster = selectionRoster(game);
+  const intel = useMemo(() => generateAudienceIntel(audience), [audience]);
+  const cards = roster.eligible.map(id => {
     const injuries = id === mothSelfBurn.animalId ? game.mothBurn?.injuries ?? 0 : 0;
     const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
     return { id, status };
@@ -32,9 +37,9 @@ export function SelectionScene({ game, start, paused }: { game: Session; start: 
     } as CSSProperties}>
     <SpriteFrame className="story-background" sprite={selectionArt.background} at={selectionLayout.background} />
     {start && <>
-      <div className="selection-vendor-layer" data-panel="vendor" onAnimationEnd={onPanelEnd}><IntelVendorPanel paused={paused || !arrived.includes('vendor')} /></div>
-      <div className="selection-program-layer" data-panel="program" onAnimationEnd={onPanelEnd}><ProgramBoard /></div>
-      {arrived.length === 2 && <SelectionCardList cards={cards} ready={ready} onArrive={() => setReady(true)} />}
+      <div className="selection-vendor-layer" data-panel="vendor" onAnimationEnd={onPanelEnd}><IntelVendorPanel intel={intel} paused={paused || !arrived.includes('vendor')} /></div>
+      <div className="selection-program-layer" data-panel="program" onAnimationEnd={onPanelEnd}><ProgramBoard slots={roster.programSlots} /></div>
+      {arrived.length === 2 && <SelectionCardList carryLimit={roster.limits.carry} cards={cards} ready={ready} onArrive={() => setReady(true)} />}
     </>}
   </div>;
 }
