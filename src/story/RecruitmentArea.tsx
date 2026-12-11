@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { AnimalCard } from '../components/cards/AnimalCard';
 import { animalCardSize } from '../components/cards/cardLayout';
-import { cardMotionStyle, rowGap } from '../components/cards/cardArrangement';
+import { cardMotionStyle } from '../components/cards/cardArrangement';
 import { useCardInspection } from '../components/cards/CardInspection';
 import { useCardDisplay } from '../components/cards/useCardDisplay';
 import { starters, type Animal } from '../data/animals';
@@ -33,12 +33,11 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
   const inspection = useCardInspection(animal.id, revealed, true);
   const display = useCardDisplay(inspection.inspecting);
   const active = selected.includes(animal.id);
-  const left = layout.rack[0] * referenceScale + index * (animalCardSize.width + rowGap(starters.length));
   return <div className="story-card" data-card-lift={inspection.inspecting} data-card-display={display}
     onPointerEnter={event => inspection.enter(event)} onPointerLeave={inspection.leave}
     style={{
       ...cardMotionStyle,
-      left,
+      left: layout.cardLeft[index] * referenceScale,
       top: layout.cardTop * referenceScale,
       width: animalCardSize.width,
       height: animalCardSize.height,
