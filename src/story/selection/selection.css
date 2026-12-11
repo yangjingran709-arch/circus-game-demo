@@ -13,15 +13,6 @@
 .selection-card-queue > .animal-art-card { position: absolute; }
 .selection-card-queue[data-ready="true"] > .animal-art-card { pointer-events: auto; }
 
-.selection-vendor-dialogue p {
-  position: relative;
-  margin: 32px 21px 0;
-  font-size: 22px;
-  text-wrap: balance;
-  line-height: 1.45;
-}
-
-.selection-vendor-name { z-index: 1; }
 .selection-finish { pointer-events: auto; }
 .selection-finish:disabled { cursor: default; }
 
