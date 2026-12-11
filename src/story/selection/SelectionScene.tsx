@@ -20,8 +20,8 @@ export function SelectionScene({ game, start, paused }: { game: Session; start: 
   });
 
   function onPanelEnd(event: AnimationEvent<HTMLElement>) {
-    if (event.animationName !== 'selection-panels-in' || event.target !== event.currentTarget.firstElementChild) return;
     const group = event.currentTarget.dataset.panel!;
+    if (event.animationName !== `selection-${group}-in` || event.target !== event.currentTarget.firstElementChild) return;
     setArrived(current => current.includes(group) ? current : [...current, group]);
   }
 

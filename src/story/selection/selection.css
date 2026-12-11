@@ -8,7 +8,18 @@
 .selection-program-layer { z-index: 1; }
 .selection-vendor-layer { z-index: 2; }
 .selection-card-queue { z-index: 3; isolation: isolate; }
-.selection-panel { animation: selection-panels-in var(--selection-panel-duration) cubic-bezier(.2,.65,.35,1) both; }
+.selection-panel { animation: var(--selection-panel-motion) var(--selection-panel-duration) cubic-bezier(.2,.65,.35,1) both; }
+.selection-vendor { --selection-panel-motion: selection-vendor-in; }
+.selection-program { --selection-panel-motion: selection-program-in; }
+
+.selection-vendor .story-dialogue span {
+  inset: 36px 25px 42px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 25px;
+  line-height: 1.42;
+}
 .selection-card-queue { animation: selection-cards-in var(--selection-card-duration) cubic-bezier(.2,.65,.35,1) both; }
 .selection-card-queue > .animal-art-card { position: absolute; }
 .selection-card-queue[data-ready="true"] > .animal-art-card { pointer-events: auto; }
@@ -30,7 +41,8 @@
 
 @keyframes selection-darken { from { opacity: 0; } to { opacity: 1; } }
 @keyframes selection-lighten { from { opacity: 1; } to { opacity: 0; } }
-@keyframes selection-panels-in { from { transform: translateX(-1920px); } to { transform: translateX(0); } }
+@keyframes selection-vendor-in { from { transform: translateX(-1920px); } to { transform: translateX(0); } }
+@keyframes selection-program-in { from { transform: translateY(1080px); } to { transform: translateY(0); } }
 @keyframes selection-cards-in { from { transform: translateX(1920px); } to { transform: translateX(0); } }
 
 @media (prefers-reduced-motion: reduce) {

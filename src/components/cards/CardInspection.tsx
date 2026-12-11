@@ -157,10 +157,10 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         }} />
         <div className="card-inspection-details">
           <strong>{animal.name}</strong>
-          {animal.id === 'fox' && <p className="card-inspection-tier">{tiers[animal.tier]}</p>}
+          <p className="card-inspection-tier">{tiers[animal.tier]}</p>
           <dl>
             <dt>演出技能：</dt><dd>{animal.skill}</dd>
-            <dt>{animal.id === 'fox' ? '辅助特长：' : '标签：'}</dt><dd>{animal.tags.map(tag => tag.includes('×') ? tag.replace('×', ' ×') : `${tag} ×1`).join('、')}</dd>
+            <dt>辅助特长：</dt><dd>{animal.tags.map(tag => tag.includes('×') ? tag.replace('×', ' ×') : `${tag} ×1`).join('、')}</dd>
           </dl>
         </div>
         <div className="card-inspection-fear">
