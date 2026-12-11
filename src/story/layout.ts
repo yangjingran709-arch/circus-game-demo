@@ -15,7 +15,6 @@ export const storyLayout = {
   calendar: [1765, 186, 144],
   cardTop: 372,
   cardWidth: 332,
-  cardLeft: [862, 1101, 1338, 1575],
   tagLeftOffset: 179,
   tagUnderlap: 10,
   tagCoinTopOffset: 14,

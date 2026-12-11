@@ -2,15 +2,16 @@ import type { ReactNode } from 'react';
 import { tiers, type Animal, type AnimalStatus, type Growth } from '../data/animals';
 import { AnimalCard as AnimalCardArt } from './cards/AnimalCard';
 import { animalCardSize } from './cards/cardLayout';
+import { cardPresentation } from './cards/cardArrangement';
 
-const illustrationHeight = 212;
+const illustrationHeight = cardPresentation.cardHeight;
 
-export function AnimalCard({ animal, level = 1, status = '健康', children }: {
-  animal: Animal; level?: Growth; status?: AnimalStatus; children?: ReactNode;
+export function AnimalCard({ animal, level = 1, status = '健康', liftOnHover = false, children }: {
+  animal: Animal; level?: Growth; status?: AnimalStatus; liftOnHover?: boolean; children?: ReactNode;
 }) {
   return <article className="animal-card">
     <div className="animal-card-illustration" style={{ height: illustrationHeight }}>
-      <AnimalCardArt animalId={animal.id} level={level} status={status}
+      <AnimalCardArt animalId={animal.id} level={level} status={status} liftOnHover={liftOnHover}
         scale={illustrationHeight / animalCardSize.height} />
     </div>
     <div className="card-details">

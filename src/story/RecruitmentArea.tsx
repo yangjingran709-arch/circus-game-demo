@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { AnimalCard } from '../components/cards/AnimalCard';
 import { animalCardSize } from '../components/cards/cardLayout';
+import { cardMotionStyle, rowGap } from '../components/cards/cardArrangement';
 import { useCardInspection } from '../components/cards/CardInspection';
+import { useCardDisplay } from '../components/cards/useCardDisplay';
 import { starters, type Animal } from '../data/animals';
 import { artwork } from './art';
 import { storyLayout as layout, referenceScale } from './layout';
@@ -16,7 +18,7 @@ export function RecruitmentArea({ choosing, selected, onSelect }: {
 }) {
   const [revealed, setRevealed] = useState(false);
 
-  return <div className="story-recruitment" aria-label="招募区域" data-revealed={revealed}>
+  return <div className="story-recruitment" aria-label="招募区域" data-layout="row" data-revealed={revealed}>
     <SpriteFrame sprite={artwork.rack} at={layout.rack} />
     {starters.map((animal, index) =>
       <RecruitmentCard key={animal.id} animal={animal} index={index} selected={selected}
@@ -28,34 +30,38 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
   animal: Animal; index: number; choosing: boolean; revealed: boolean; selected: string[];
   onSelect: (id: string) => void; onReveal: () => void;
 }) {
-  const inspection = useCardInspection(animal.id, revealed);
+  const inspection = useCardInspection(animal.id, revealed, true);
+  const display = useCardDisplay(inspection.inspecting);
   const active = selected.includes(animal.id);
-  const cardLayer = starters.length - index;
-  const left = layout.cardLeft[index];
-  return <div className="story-card" data-inspected={inspection.inspecting}
+  const left = layout.rack[0] * referenceScale + index * (animalCardSize.width + rowGap(starters.length));
+  return <div className="story-card" data-card-lift={inspection.inspecting} data-card-display={display}
     onPointerEnter={event => inspection.enter(event)} onPointerLeave={inspection.leave}
     style={{
-      left: left * referenceScale,
+      ...cardMotionStyle,
+      left,
       top: layout.cardTop * referenceScale,
       width: animalCardSize.width,
       height: animalCardSize.height,
-      zIndex: inspection.inspecting ? starters.length + 1 : cardLayer,
-    }}>
-    <AnimalCard animalId={animal.id} level={1} selected={active} inspectable={false}
-      className="story-recruitment-card" turnClassName="story-card-turn"
-      onAnimationEnd={event => {
-        if (index === 0 && event.animationName === 'story-card-reveal') onReveal();
-      }} />
-    <SpriteFrame sprite={artwork.tag} at={tagAt} />
-    <SpriteFrame sprite={artwork.coin} at={[layout.tagLeftOffset + 28, tagTop + layout.tagCoinTopOffset, 42]} />
-    <div className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
-      <span>0</span>
+      '--card-rest-layer': starters.length - index,
+      '--card-display-layer': starters.length + 1,
+    } as CSSProperties}>
+    <div className="card-lift-motion">
+      <AnimalCard animalId={animal.id} level={1} selected={active} inspectable={false}
+        className="story-recruitment-card" turnClassName="story-card-turn"
+        onAnimationEnd={event => {
+          if (index === 0 && event.animationName === 'story-card-reveal') onReveal();
+        }} />
+      <SpriteFrame sprite={artwork.tag} at={tagAt} />
+      <SpriteFrame sprite={artwork.coin} at={[layout.tagLeftOffset + 28, tagTop + layout.tagCoinTopOffset, 42]} />
+      <div className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
+        <span>0</span>
+      </div>
+      {choosing && revealed && <button className="story-sprite story-hit story-card-choice"
+        style={spriteStyle(artwork.tag, tagAt)}
+        aria-label={animal.name} aria-pressed={active} disabled={!active && selected.length >= 3}
+        onClick={() => onSelect(animal.id)}>
+        <span>{animal.name}{active && <small>已选</small>}</span>
+      </button>}
     </div>
-    {choosing && revealed && <button className="story-sprite story-hit story-card-choice"
-      style={spriteStyle(artwork.tag, tagAt)}
-      aria-label={animal.name} aria-pressed={active} disabled={!active && selected.length >= 3}
-      onClick={() => onSelect(animal.id)}>
-      <span>{animal.name}{active && <small>已选</small>}</span>
-    </button>}
   </div>;
 }

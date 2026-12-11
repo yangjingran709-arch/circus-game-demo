@@ -3,6 +3,8 @@ import { tiers, type AnimalStatus, type Growth } from '../../data/animals';
 import { getCardArtwork, growthArtwork, tagArtwork, type CardArt } from './cardArtwork';
 import { animalCardLayout as layout, animalCardSize, boxStyle, portraitBox, type Box } from './cardLayout';
 import { useCardInspection } from './CardInspection';
+import { cardMotionStyle } from './cardArrangement';
+import { useCardDisplay } from './useCardDisplay';
 import './animal-card-art.css';
 
 function Art({ art, box, layer, growth, className = '' }: { art: CardArt; box: Box; layer?: number; growth?: Growth; className?: string }) {
@@ -31,20 +33,24 @@ type AnimalCardProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   scale?: number;
   turnClassName?: string;
   inspectable?: boolean;
+  liftOnHover?: boolean;
 };
 
 export function AnimalCard({ animalId, level, status = '健康', skillLevel, price, flipped = false,
-  selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, style, onPointerEnter, onPointerLeave, ...events }: AnimalCardProps) {
-  const inspection = useCardInspection(animalId, inspectable && !flipped);
+  selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, liftOnHover = false, style, onPointerEnter, onPointerLeave, ...events }: AnimalCardProps) {
+  const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover);
+  const display = useCardDisplay(liftOnHover && inspection.inspecting);
   const art = getCardArtwork(animalId, status);
   const label = art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
   return <article {...events}
     onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event); }}
     onPointerLeave={event => { onPointerLeave?.(event); inspection.leave(event); }}
     aria-label={label ?? animalId} data-status={status} data-selected={selected}
+    data-card-display={liftOnHover ? display : undefined}
+    data-card-lift={liftOnHover ? inspection.inspecting : undefined}
     className={`animal-art-card ${className}`}
-    style={{ ...style, width: animalCardSize.width * scale, aspectRatio: animalCardSize.width / animalCardSize.height }}>
-    {art && <div className={`animal-art-turn ${turnClassName}`} data-flipped={flipped}>
+    style={{ ...(liftOnHover ? cardMotionStyle : undefined), ...style, width: animalCardSize.width * scale, aspectRatio: animalCardSize.width / animalCardSize.height }}>
+    {art && <div className={`animal-art-turn ${liftOnHover ? 'card-lift-motion' : ''} ${turnClassName}`} data-flipped={flipped}>
       <div className="animal-art-face" aria-hidden={flipped}>
         <Art art={art.tier.frame} {...layout.frame} />
         {art.portrait && <Art art={art.portrait} box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { CardFan } from '../components/cards/CardFan';
 import { Screen } from '../components/Layout';
 import { ActionLink, Button, Modal, Panel, Placeholder } from '../components/UI';
 import { animalsById } from '../data/animals';
@@ -52,6 +53,10 @@ export function Show() {
             ? <Placeholder label={id ? `${animalsById[id].name}立绘${id === mothSelfBurn.animalId && mothBurn ? ' · 伤残' : ''}` : '空演出位'} />
             : <small>未解锁</small>}
         </div>)}</div>
+        {game.carried.length > 0 && <CardFan animals={game.carried.map(id => ({
+          id,
+          status: id === mothSelfBurn.animalId && mothBurn ? (mothDied ? '灵魂' : '伤残') : undefined,
+        }))} />}
       </Panel>
       <Panel title="演出时钟" className="show-side">
         <div className="clock" aria-hidden="true"><div className="clock-hand" style={{ rotate: `${progress * 360}deg` }} /></div>

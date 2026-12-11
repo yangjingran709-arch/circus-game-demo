@@ -1,0 +1,50 @@
+[data-card-lift] {
+  --card-lift-offset: 0%;
+  --card-motion-duration: var(--card-return);
+  --card-fan-angle: var(--card-rest-angle, 0deg);
+  z-index: var(--card-rest-layer, 0);
+}
+
+[data-card-lift="true"] {
+  --card-lift-offset: var(--card-rise-offset);
+  --card-motion-duration: var(--card-rise);
+  --card-fan-angle: 0deg;
+}
+
+[data-card-display="raised"] { z-index: calc(var(--card-display-layer, 2) + 1); }
+[data-card-display="returning"] { z-index: var(--card-display-layer, 2); }
+
+[data-card-lift] > .card-lift-motion {
+  position: absolute;
+  inset: 0;
+  translate: 0 var(--card-lift-offset);
+  rotate: var(--card-fan-angle);
+  transition: translate var(--card-motion-duration) var(--card-motion-easing),
+    rotate var(--card-motion-duration) var(--card-motion-easing);
+}
+
+.animal-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--card-gap);
+  padding-inline-end: var(--card-panel-width);
+}
+
+.animal-card-row > .animal-card {
+  flex: 0 0 var(--card-row-width);
+}
+
+.animal-card-row .animal-card-illustration { padding-top: var(--card-lift-room); box-sizing: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-card-lift="true"] { z-index: calc(var(--card-display-layer, 2) + 1); }
+  [data-card-lift] > .card-lift-motion { transition: none; }
+}
+
+.animal-card-fan {
+  position: relative;
+  isolation: isolate;
+  height: calc(var(--hand-card-height) + 73px);
+}
+
+.animal-card-fan > .animal-art-card { position: absolute; }

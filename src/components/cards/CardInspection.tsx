@@ -6,13 +6,15 @@ import { createPortal } from 'react-dom';
 import panelArt from '../../assets/animal-cards/inspection-panel.png';
 import { animalsById } from '../../data/animals';
 import { animalFear } from '../../data/animalFears';
+import { cardPresentation } from './cardArrangement';
 import './card-inspection.css';
+import './card-presentation.css';
 
 // Visible bounds within the original PNG's transparent canvas.
 const panelArtwork = { width: 1410, left: 142, top: 127, visibleWidth: 1180, visibleHeight: 1669 };
 const panelAspectRatio = panelArtwork.visibleWidth / panelArtwork.visibleHeight;
 
-type Inspection = { animalId: string; anchor: HTMLElement };
+type Inspection = { animalId: string; anchor: HTMLElement; lift: boolean };
 type InspectionControl = {
   active: Inspection | null;
   open: (entry: Inspection) => void;
@@ -48,7 +50,7 @@ export function CardInspectionProvider({ children }: { children: ReactNode }) {
   </CardInspectionContext.Provider>;
 }
 
-export function useCardInspection(animalId: string, enabled = true) {
+export function useCardInspection(animalId: string, enabled = true, lift = false) {
   const control = useContext(CardInspectionContext);
   const anchor = useRef<HTMLElement | null>(null);
   const dismiss = control?.dismiss;
@@ -65,7 +67,7 @@ export function useCardInspection(animalId: string, enabled = true) {
     enter(event: PointerEvent<HTMLElement>, card = event.currentTarget) {
       if (!enabled || event.pointerType !== 'mouse') return;
       anchor.current = card;
-      control?.open({ animalId, anchor: card });
+      control?.open({ animalId, anchor: card, lift });
     },
     leave(event: PointerEvent<HTMLElement>) {
       if (event.pointerType === 'mouse' && anchor.current) control?.closeSoon(anchor.current);
@@ -91,11 +93,12 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         dismiss(anchor);
         return;
       }
-      const width = Math.min(Math.max(rect.width * .74, 168), 244, window.innerWidth - 16, (window.innerHeight - 16) * panelAspectRatio);
+      const width = Math.min(Math.max(rect.width * .74, 168), cardPresentation.panelMaxWidth, window.innerWidth - 16, (window.innerHeight - 16) * panelAspectRatio);
       const height = width / panelAspectRatio;
-      const side = rect.right + width - 4 <= window.innerWidth - 8 ? rect.right - 4 : rect.left - width + 4;
-      const left = Math.min(Math.max(side, 8), window.innerWidth - width - 8);
-      const top = Math.min(Math.max(rect.top + rect.height * .068, 8), window.innerHeight - height - 8);
+      const left = Math.min(Math.max(rect.right - 4, 8), window.innerWidth - width - 8);
+      const liftOffset = entry.lift ? rect.height * cardPresentation.lift + height * cardPresentation.panelOffsetY : 0;
+      const preferredTop = rect.top + rect.height * .068 - liftOffset;
+      const top = Math.min(Math.max(preferredTop, 8), window.innerHeight - height - 8);
       setPosition({ left, top, width });
     }
 
@@ -109,7 +112,7 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [anchor, dismiss]);
+  }, [anchor, dismiss, entry.lift]);
 
   if (!animal) return null;
   return <aside className="card-inspection" style={{ ...position, aspectRatio: panelAspectRatio }} role="tooltip"
