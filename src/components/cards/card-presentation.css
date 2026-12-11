@@ -58,6 +58,8 @@
   pointer-events: none;
 }
 
+.offer-flight[data-purchasing="true"] { z-index: 1001; }
+
 .recruit-offers .animal-card {
   touch-action: none;
   user-select: none;
