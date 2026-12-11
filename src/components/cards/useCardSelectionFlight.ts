@@ -12,7 +12,7 @@ export function useCardSelectionFlight() {
     };
   }, []);
 
-  function launch(id: string, anchor: HTMLElement) {
+  function launch(id: string, anchor: HTMLElement, attachment?: { group: HTMLElement; tail: HTMLElement }) {
     if (flights.current.has(id)) return;
     const original = anchor.querySelector<HTMLElement>('.animal-art-card');
     if (!original) return;
@@ -26,14 +26,25 @@ export function useCardSelectionFlight() {
     overlay.setAttribute('aria-hidden', 'true');
     Object.assign(overlay.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
 
-    const copy = source.cloneNode(true) as HTMLElement;
-    copy.classList.remove('story-recruitment-card');
-    copy.removeAttribute('data-inspection-source');
-    Object.assign(copy.style, { width: '100%', height: '100%' });
-    const copiedMotion = copy.querySelector<HTMLElement>(':scope > .card-lift-motion');
-    if (copiedMotion) {
-      copiedMotion.style.translate = 'none';
-      copiedMotion.style.transition = 'none';
+    const copy = (attachment?.group ?? source).cloneNode(true) as HTMLElement;
+    if (attachment) {
+      const groupBounds = attachment.group.getBoundingClientRect();
+      const groupWidth = parseFloat(getComputedStyle(attachment.group).width);
+      const scale = groupBounds.width / groupWidth;
+      const heightWithTag = Math.max(groupBounds.bottom, attachment.tail.getBoundingClientRect().bottom) - groupBounds.top;
+      Object.assign(overlay.style, {
+        width: `${groupWidth}px`, height: `${heightWithTag / scale}px`, scale: String(scale),
+      });
+      Object.assign(copy.style, { position: 'relative', inset: 'auto', width: '100%', height: '100%', translate: 'none' });
+      copy.querySelector('.story-card-choice')?.remove();
+    } else {
+      copy.removeAttribute('data-inspection-source');
+      Object.assign(copy.style, { width: '100%', height: '100%' });
+      const copiedMotion = copy.querySelector<HTMLElement>(':scope > .card-lift-motion');
+      if (copiedMotion) {
+        copiedMotion.style.translate = 'none';
+        copiedMotion.style.transition = 'none';
+      }
     }
     const turn = copy.querySelector<HTMLElement>('.animal-art-turn');
     if (turn) turn.style.animation = 'none';

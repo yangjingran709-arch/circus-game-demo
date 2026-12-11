@@ -29,10 +29,7 @@ export function ActOne() {
   }, [onMap, directMap, navigate]);
 
   function select(id: string) {
-    setSelected(current => {
-      if (current.includes(id)) return current.filter(item => item !== id);
-      return current.length < 3 ? [...current, id] : current;
-    });
+    setSelected(current => current.includes(id) || current.length >= 3 ? current : [...current, id]);
   }
 
   function finish() {

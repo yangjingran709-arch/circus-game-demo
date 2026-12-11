@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { AnimalCard } from '../components/cards/AnimalCard';
 import { animalCardSize } from '../components/cards/cardLayout';
 import { cardMotionStyle } from '../components/cards/cardArrangement';
@@ -31,17 +31,17 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
   animal: Animal; index: number; choosing: boolean; revealed: boolean; selected: string[];
   onSelect: (id: string) => void; onReveal: () => void;
 }) {
-  const { flying, launch } = useCardSelectionFlight();
+  const { launch } = useCardSelectionFlight();
+  const motion = useRef<HTMLDivElement>(null);
+  const price = useRef<HTMLDivElement>(null);
   const active = selected.includes(animal.id);
-  const moving = flying.includes(animal.id);
   const inspection = useCardInspection(animal.id, revealed && !active, true);
   const display = useCardDisplay(inspection.inspecting);
   return <div className="story-card" data-claimed={active || undefined} data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
     onPointerEnter={event => inspection.enter(event, scale => <AnimalCard animalId={animal.id} level={1} selected={active} scale={scale} inspectable={false} />)} onPointerLeave={inspection.leave}
     onClick={event => {
-      if (!choosing || !revealed || moving || (!active && selected.length >= 3)) return;
-      if (active && !(event.target instanceof Element && event.target.closest('.story-card-choice'))) return;
-      if (!active) launch(animal.id, event.currentTarget);
+      if (!choosing || !revealed || active || selected.length >= 3 || !motion.current || !price.current) return;
+      launch(animal.id, event.currentTarget, { group: motion.current, tail: price.current });
       onSelect(animal.id);
     }}
     style={{
@@ -53,7 +53,7 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
       '--card-rest-layer': starters.length - index,
       '--card-display-layer': starters.length + 1,
     } as CSSProperties}>
-    <div className="card-lift-motion">
+    <div className="card-lift-motion" ref={motion}>
       <AnimalCard animalId={animal.id} level={1} selected={active} inspectable={false}
         className="story-recruitment-card" turnClassName="story-card-turn"
         onAnimationEnd={event => {
@@ -61,14 +61,12 @@ function RecruitmentCard({ animal, index, choosing, revealed, selected, onSelect
         }} />
       <SpriteFrame sprite={artwork.tag} at={tagAt} />
       <SpriteFrame sprite={artwork.coin} at={[layout.tagLeftOffset + 28, tagTop + layout.tagCoinTopOffset, 42]} />
-      <div className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
-        <span>0</span>
+      <div ref={price} className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
+        <span>×0</span>
       </div>
-      {choosing && revealed && <button className="story-sprite story-hit story-card-choice"
+      {choosing && revealed && !active && <button className="story-sprite story-hit story-card-choice"
         style={spriteStyle(artwork.tag, tagAt)}
-        aria-label={animal.name} aria-pressed={active} disabled={moving || (!active && selected.length >= 3)}>
-        <span>{animal.name}{active && <small>已选</small>}</span>
-      </button>}
+        aria-label={animal.name} disabled={selected.length >= 3} />}
     </div>
   </div>;
 }
