@@ -4,9 +4,10 @@ import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
-export function CardFan({ animals, height = cardPresentation.cardHeight, curve }: {
+export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure }: {
   animals: Array<{ id: string; status?: AnimalStatus }>;
   height?: number;
+  exposure?: number;
   curve?: Parameters<typeof fanLayout>[3];
 }) {
   const handScale = height / animalCardSize.height;
@@ -30,7 +31,7 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve }
       return <AnimalCard key={id} animalId={id} level={1} status={status} scale={handScale} liftOnHover
         style={{
           left: `calc(50% + ${x - handCardWidth / 2}px)`,
-          top: 44 + y,
+          top: (exposure === undefined ? 44 : -height * exposure) + y,
           '--card-rest-angle': `${angle}deg`,
           '--card-rest-layer': index + 1,
           '--card-display-layer': animals.length + 1,

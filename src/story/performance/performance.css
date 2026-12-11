@@ -10,7 +10,8 @@
   left: 100%;
   margin-left: 6px;
   translate: 0 -50%;
-  font-size: 26px;
+  font-size: 32px;
+  color: white;
   line-height: 1;
   white-space: nowrap;
 }
@@ -23,15 +24,18 @@
   position: absolute;
   left: 12%;
   right: 12%;
-  top: 70.5%;
+  top: 100%;
+  z-index: 2;
+  pointer-events: none;
   isolation: isolate;
 }
 
 .performance-hand .animal-card-fan {
-  height: 318px;
+  height: 0;
 }
 
 .performance-hand .animal-card-fan > .animal-art-card {
+  pointer-events: auto;
   transition: left 245ms ease-out, top 245ms ease-out;
 }
 

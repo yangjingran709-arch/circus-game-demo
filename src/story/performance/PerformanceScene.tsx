@@ -1,11 +1,14 @@
 import { useReducer } from 'react';
 import { CardFan } from '../../components/cards/CardFan';
+import { animalCardSize } from '../../components/cards/cardLayout';
 import { mothSelfBurn } from '../../data/animalFears';
 import type { AnimalStatus } from '../../data/animals';
 import { levels, seatCount } from '../../data/levels';
 import type { NightAudience } from '../../mechanics/nightAudience';
 import type { Session } from '../../state/session';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
+import { referenceScale } from '../layout';
+import { selectionLayout } from '../selection/layout';
 import { programTagTotals, type SelectionCard } from '../selection/programSelection';
 import { performanceArt as art } from './art';
 import { createPerformance, updatePerformance } from './state';
@@ -22,7 +25,8 @@ const badges = [
   { tag: '势众', sprite: art.crowd },
   { tag: '怪诞', sprite: art.oddity },
 ] as const;
-const handCurve = { spread: 1.45, arc: 19, angle: 10 };
+const handCurve = { spread: 1.12, arc: 19, angle: 10 };
+const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
 export function PerformanceScene({ game, audience, interactive }: { game: Session; audience: NightAudience; interactive: boolean }) {
   const [performance] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
@@ -77,7 +81,7 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
       <SpriteFrame sprite={art.panel} at={[1709, 161, 264]} />
     </section>
     <div className="performance-hand" inert={!interactive}>
-      <CardFan animals={cards} height={246} curve={handCurve} />
+      <CardFan animals={cards} height={handHeight} curve={handCurve} exposure={.52} />
     </div>
   </div>;
 }
