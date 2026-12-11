@@ -37,6 +37,8 @@ const portraitOverrides: Partial<Record<string, Box>> = {
   'aye-aye': [82, 144, 396, 590],
 };
 
+export const animalCardFrameRight = (animalCardLayout.frame.box[0] + animalCardLayout.frame.box[2]) / designWidth;
+
 export function portraitBox(animalId: string): Box {
   return portraitOverrides[animalId] ?? animalCardLayout.portrait.box;
 }

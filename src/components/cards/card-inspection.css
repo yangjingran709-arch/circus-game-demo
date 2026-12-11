@@ -10,12 +10,13 @@
 
 .card-inspection-composition {
   display: grid;
-  grid-template-columns: var(--inspection-card-width) var(--inspection-panel-width);
-  gap: var(--inspection-gap);
+  grid-template-columns: var(--inspection-paper-offset) var(--inspection-panel-width);
   align-items: start;
   animation: card-inspection-opacity 120ms ease-out both,
     card-inspection-rise var(--inspection-rise-duration) var(--inspection-easing) both;
 }
+
+.card-inspection-card { width: var(--inspection-card-width); z-index: 1; }
 
 .card-inspection-paper {
   position: relative;

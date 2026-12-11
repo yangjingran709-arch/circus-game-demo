@@ -7,7 +7,7 @@ import panelArt from '../../assets/animal-cards/inspection-panel.png';
 import { animalsById } from '../../data/animals';
 import { animalFear } from '../../data/animalFears';
 import { cardPresentation } from './cardArrangement';
-import { animalCardSize } from './cardLayout';
+import { animalCardFrameRight, animalCardSize } from './cardLayout';
 import './card-inspection.css';
 import './card-presentation.css';
 
@@ -15,9 +15,8 @@ import './card-presentation.css';
 const panelArtwork = { width: 1410, left: 142, top: 127, visibleWidth: 1180, visibleHeight: 1669 };
 const panelAspectRatio = panelArtwork.visibleWidth / panelArtwork.visibleHeight;
 
-const cardHeightRatio = animalCardSize.height / animalCardSize.width;
 const panelWidthRatio = .70;
-const previewGapRatio = .016;
+const frameGap = 10;
 const viewportInset = 8;
 
 type CardPreview = (scale: number) => ReactNode;
@@ -86,7 +85,9 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
   entry: Inspection;
 }) {
   const animal = animalsById[entry.animalId];
-  const [position, setPosition] = useState({ left: 0, top: 0, width: 0 });
+  const [position, setPosition] = useState({
+    left: 0, top: 0, width: 0, height: 0, paperOffset: 0, paperWidth: 0, rise: 0, angle: '0deg',
+  });
   const { anchor } = entry;
   useLayoutEffect(() => {
     let frame = 0;
@@ -102,19 +103,19 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
         dismiss(anchor);
         return;
       }
-      const width = Math.min(
-        Math.max(rect.width * 1.18, 205), 415,
-        (window.innerWidth - viewportInset * 2) / (1 + panelWidthRatio + previewGapRatio),
-        (window.innerHeight - viewportInset * 2) / cardHeightRatio,
-      );
-      const height = width * cardHeightRatio;
-      const groupWidth = width * (1 + panelWidthRatio + previewGapRatio);
-      const left = Math.min(Math.max(rect.left, viewportInset), window.innerWidth - groupWidth - viewportInset);
-      const preferredTop = rect.top - (entry.lift ? rect.height * cardPresentation.lift : 0);
-      const top = Math.min(Math.max(preferredTop, viewportInset), window.innerHeight - height - viewportInset);
-      if (!last || last.left !== left || last.top !== top || last.width !== width) {
-        last = { left, top, width };
-        setPosition(last);
+      const { left, width, height } = rect;
+      const top = entry.lift ? Math.min(rect.top, Math.max(viewportInset, rect.top - height * cardPresentation.lift)) : rect.top;
+      const angle = getComputedStyle(anchor).getPropertyValue('--card-rest-angle').trim() || '0deg';
+      const paperOffset = width * animalCardFrameRight + frameGap;
+      const paperWidth = Math.max(0, Math.min(
+        Math.max(width * 1.18, 205) * panelWidthRatio, 415 * panelWidthRatio,
+        window.innerWidth - viewportInset - left - paperOffset,
+        (window.innerHeight - viewportInset - top - height * .069) * panelAspectRatio,
+      ));
+      const next = { left, top, width, height, paperOffset, paperWidth, rise: rect.top - top, angle };
+      if (!last || Object.keys(next).some(key => next[key as keyof typeof next] !== last?.[key as keyof typeof next])) {
+        last = next;
+        setPosition(next);
       }
       // The anchor stays in its hover slot, but a shop reflow can translate that slot.
       frame = requestAnimationFrame(place);
@@ -129,15 +130,15 @@ function InspectionPanel({ entry, keep, closeSoon, dismiss }: Pick<InspectionCon
     left: position.left,
     top: position.top,
     '--inspection-card-width': `${position.width}px`,
-    '--inspection-panel-width': `${position.width * panelWidthRatio}px`,
-    '--inspection-gap': `${position.width * previewGapRatio}px`,
-    '--inspection-paper-top': `${position.width * cardHeightRatio * .069}px`,
-    '--inspection-rise': entry.lift ? `${position.width * cardHeightRatio * cardPresentation.lift}px` : '3px',
+    '--inspection-panel-width': `${position.paperWidth}px`,
+    '--inspection-paper-offset': `${position.paperOffset}px`,
+    '--inspection-paper-top': `${position.height * .069}px`,
+    '--inspection-rise': `${position.rise}px`,
     '--inspection-rise-duration': entry.lift ? `${cardPresentation.riseMs}ms` : '120ms',
     '--inspection-easing': cardPresentation.easing,
   } as CSSProperties}>
     <div className="card-inspection-composition" key={entry.animalId}>
-      <div aria-hidden="true">{entry.renderCard(position.width / animalCardSize.width)}</div>
+      <div className="card-inspection-card" aria-hidden="true" style={{ rotate: position.angle }}>{entry.renderCard(position.width / animalCardSize.width)}</div>
       <div className="card-inspection-paper" style={{ aspectRatio: panelAspectRatio }}
         onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}>
         <img src={panelArt} alt="" draggable={false} style={{
