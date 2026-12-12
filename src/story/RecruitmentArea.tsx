@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { AnimalCard } from '../components/cards/AnimalCard';
 import { animalCardSize } from '../components/cards/cardLayout';
 import { cardMotionStyle, cardPresentation } from '../components/cards/cardArrangement';
@@ -22,17 +22,19 @@ const merchantCardSlots: Readonly<Record<number, readonly number[]>> = {
   5: [831, 1025, 1219, 1413, 1607],
 };
 
-export function RecruitmentArea({ choosing, selected, onSelect, offers, balance = 0, onReady, onFlight }: {
-  choosing: boolean; selected: string[]; onSelect: (id: string) => void;
-  offers?: Animal[]; balance?: number; onReady?: () => void; onFlight?: (active: boolean) => void;
+export function RecruitmentArea({ choosing, selected, onSelect, offers, offerCapacity, onPurchase, balance = 0, onReady, onFlight }: {
+  choosing: boolean; selected: string[]; onSelect?: (id: string) => void;
+  offers?: Animal[]; offerCapacity?: number; onPurchase?: (id: string) => boolean; balance?: number; onReady?: () => void; onFlight?: (active: boolean) => void;
 }) {
   const [revealed, setRevealed] = useState(false);
   const [departed, setDeparted] = useState<string[]>([]);
 
   const paid = offers !== undefined;
   const animals = offers ?? starters;
-  const positions = paid ? merchantCardSlots[animals.length] ?? layout.cardLeft : layout.cardLeft;
-  const flightCount = useRef(0);
+  const positions = paid ? merchantCardSlots[offerCapacity ?? animals.length] ?? layout.cardLeft : layout.cardLeft;
+  // The flight outlives its card, which leaves the merchant row as soon as the purchase commits.
+  const { launch, flying } = useCardSelectionFlight();
+  useEffect(() => { onFlight?.(flying.length > 0); }, [flying.length, onFlight]);
 
   return <div className="story-recruitment" aria-label="招募区域" data-layout="row"
     data-merchant={paid || undefined} data-revealed={revealed}
@@ -44,30 +46,24 @@ export function RecruitmentArea({ choosing, selected, onSelect, offers, balance 
     }}>
     <SpriteFrame sprite={artwork.rack} at={layout.rack} />
     {animals.filter(animal => !departed.includes(animal.id)).map((animal, slot) => {
-      const position = paid ? animals.indexOf(animal) : slot;
       const price = paid ? tierPrices[animal.tier].recruit : 0;
       return <RecruitmentCard key={animal.id} animal={animal} slot={slot} selected={selected}
-        paid={paid} priceAmount={price} count={animals.length} left={positions[position]}
+        paid={paid} priceAmount={price} count={animals.length} left={positions[slot]} launch={launch}
         choosing={choosing && (!paid || balance >= price)} revealed={revealed}
-        onSelect={id => {
-          if (paid) onFlight?.(++flightCount.current > 0);
-          onSelect(id);
-        }}
-        onExit={() => {
-          setDeparted(ids => [...ids, animal.id]);
-          if (paid) onFlight?.(--flightCount.current > 0);
-        }}
+        onPurchase={onPurchase} onSelect={onSelect}
+        onExit={() => { if (!paid) setDeparted(ids => [...ids, animal.id]); }}
         onReveal={() => setRevealed(true)} />;
     })}
   </div>;
 }
 
-function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect, onReveal, onExit, paid, priceAmount, count, left }: {
+function RecruitmentCard({ animal, slot, choosing, revealed, selected, onPurchase, onSelect, onReveal, onExit, paid, priceAmount, count, left, launch }: {
   paid: boolean; priceAmount: number; count: number; left: number;
   animal: Animal; slot: number; choosing: boolean; revealed: boolean; selected: string[];
-  onSelect: (id: string) => void; onReveal: () => void; onExit: () => void;
+  launch: ReturnType<typeof useCardSelectionFlight>['launch'];
+  onPurchase?: (id: string) => boolean; onSelect?: (id: string) => void; onReveal: () => void; onExit: () => void;
 }) {
-  const { launch } = useCardSelectionFlight();
+  const [entering] = useState(() => paid && revealed);
   const motion = useRef<HTMLDivElement>(null);
   const price = useRef<HTMLDivElement>(null);
   const active = selected.includes(animal.id);
@@ -77,11 +73,12 @@ function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect,
 
   function choose(anchor: HTMLElement) {
     if (!choosing || !revealed || active || (!paid && selected.length >= 3) || !motion.current || !price.current) return;
+    if (paid && !onPurchase?.(animal.id)) return;
     launch(animal.id, anchor, { group: motion.current, tail: price.current, onExit });
-    onSelect(animal.id);
+    if (!paid) onSelect?.(animal.id);
   }
 
-  return <div className="story-card" data-claimed={active || undefined} data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
+  return <div className="story-card" data-replacement={entering || undefined} data-offer={paid ? animal.id : undefined} data-claimed={active || undefined} data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
     onPointerEnter={event => inspection.enter(event, scale => <AnimalCard animalId={animal.id} level={1} selected={active} scale={scale} inspectable={false} />)} onPointerLeave={inspection.leave}
     onClick={event => choose(event.currentTarget)}
     style={{

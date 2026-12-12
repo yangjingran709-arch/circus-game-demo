@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
-import { startingGold, tierPrices } from '../data/economy';
+import { startingGold } from '../data/economy';
 import { closeRecruitment, settleNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
@@ -34,7 +34,7 @@ export function ActOne() {
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, audience, hasSave, update, upgradeSeat } = useGame();
+  const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer } = useGame();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -141,12 +141,6 @@ export function ActOne() {
     navigate(paths.map, { replace: true });
   }
 
-  function buyOffer(id: string) {
-    if (game.checkpoint !== paths.merchant || !game.offers.includes(id) || game.owned.includes(id)) return;
-    const price = tierPrices[animalsById[id].tier].recruit;
-    if (game.gold >= price) update({ ...game, gold: game.gold - price, owned: [...game.owned, id] });
-  }
-
   const owned = onMap ? game.owned : selected;
   const hud = <StoryHud gold={directPerformance && game.checkpoint === paths.performance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
     if (mapTransition.phase === 'clear') setMenu(next);
@@ -154,7 +148,7 @@ export function ActOne() {
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
-      arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyOffer} onFinish={finishMerchant} />}
+      arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}

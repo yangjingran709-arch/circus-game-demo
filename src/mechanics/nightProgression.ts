@@ -1,4 +1,5 @@
 import { animals, animalsById } from '../data/animals';
+import { tierPrices } from '../data/economy';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
 import type { Session } from '../state/session';
@@ -10,13 +11,17 @@ const recruitmentWeights = [
 ];
 
 export function recruitForNight(game: Session, random = Math.random): string[] {
+  return fillOffers(game, [], random, true);
+}
+
+function fillOffers(game: Session, remaining: string[], random: () => number, initial: boolean): string[] {
   if (game.night >= levels.length) return [];
   const weights = recruitmentWeights[Math.floor((game.night - 1) / 2)];
   const ownedSkills = new Set(game.owned.map(id => animalsById[id]?.skill));
-  const pool = animals.filter(animal => !game.owned.includes(animal.id) &&
+  const pool = animals.filter(animal => !game.owned.includes(animal.id) && !remaining.includes(animal.id) &&
     game.injuries?.[animal.id]?.state !== 'dead');
-  const offers: string[] = [];
-  const count = levels[game.night - 1].shopSize;
+  const offers = [...remaining];
+  const count = initial ? levels[game.night - 1].shopSize : remaining.length + 1;
 
   function draw(candidates: typeof animals) {
     const tiers = weights.flatMap((weight, tier) =>
@@ -30,9 +35,20 @@ export function recruitForNight(game: Session, random = Math.random): string[] {
   }
 
   const newSkills = pool.filter(animal => weights[animal.tier] > 0 && !ownedSkills.has(animal.skill));
-  if (game.night <= 3 && newSkills.length) draw(newSkills);
+  if (initial && game.night <= 3 && newSkills.length) draw(newSkills);
   while (offers.length < count && pool.length) draw(pool);
   return offers;
+}
+
+export function purchaseRecruitmentOffer(game: Session, id: string, random = Math.random): Session {
+  if (game.checkpoint !== paths.merchant || !game.recruitmentPending || !game.offers.includes(id) ||
+      game.owned.includes(id) || game.injuries?.[id]?.state === 'dead' || !animalsById[id]) return game;
+  const price = tierPrices[animalsById[id].tier].recruit;
+  if (game.gold < price) return game;
+
+  const next = { ...game, gold: game.gold - price, owned: [...game.owned, id] };
+  const remaining = game.offers.filter(offer => !next.owned.includes(offer) && game.injuries?.[offer]?.state !== 'dead');
+  return { ...next, offers: fillOffers(next, remaining, random, false) };
 }
 
 export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0): Session {

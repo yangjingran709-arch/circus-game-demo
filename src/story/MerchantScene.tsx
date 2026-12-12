@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import portrait from '../assets/story/characters/merchant_portrait.png';
+import { levels } from '../data/levels';
 import { animalsById } from '../data/animals';
 import type { Session } from '../state/session';
 import { RecruitmentArea } from './RecruitmentArea';
@@ -31,14 +32,14 @@ export function preloadMerchantArt() {
 
 export function MerchantScene({ hud, arriving, revealed, paused, game, onBuy, onFinish }: {
   hud: ReactNode; arriving: boolean; revealed: boolean; paused: boolean;
-  game: Session; onBuy: (id: string) => void; onFinish: () => void;
+  game: Session; onBuy: (id: string) => boolean; onFinish: () => void;
 }) {
   const [ready, setReady] = useState(false);
   const [dialogueArrived, setDialogueArrived] = useState(false);
   const [visible, setVisible] = useState(false);
   const [cardsArrived, setCardsArrived] = useState(false);
   const [flightsActive, setFlightsActive] = useState(false);
-  const [offers] = useState(() => game.offers.filter(id => !game.owned.includes(id)).map(id => animalsById[id]));
+  const offers = game.offers.filter(id => !game.owned.includes(id)).map(id => animalsById[id]);
   const finished = useRef(false);
   const canFinish = dialogueArrived && cardsArrived && !flightsActive && !paused;
   const { visibleText, complete } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !visible || paused);
@@ -81,7 +82,7 @@ export function MerchantScene({ hud, arriving, revealed, paused, game, onBuy, on
     </div>
     {dialogueArrived && <div inert={paused || !cardsArrived}>
       <RecruitmentArea choosing={!paused} selected={game.owned} offers={offers} balance={game.gold}
-        onSelect={onBuy} onReady={() => setCardsArrived(true)} onFlight={setFlightsActive} />
+        offerCapacity={levels[game.night - 1].shopSize} onPurchase={onBuy} onReady={() => setCardsArrived(true)} onFlight={setFlightsActive} />
     </div>}
     {visible && <div className="merchant-dialogue" inert={!dialogueArrived} onAnimationEnd={event => {
       if (event.target === event.currentTarget) setDialogueArrived(true);

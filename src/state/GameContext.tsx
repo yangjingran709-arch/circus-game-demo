@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { purchaseRecruitmentOffer } from '../mechanics/nightProgression';
 import { createNightAudience, type NightAudience } from '../mechanics/nightAudience';
 import { seatUpgradePrice } from '../data/economy';
 import { audienceSeatIds, type AudienceSeatId } from '../data/audienceSeats';
@@ -11,6 +12,7 @@ type GameContextValue = {
   hasSave: boolean;
   storageAvailable: boolean;
   upgradeSeat: (id: AudienceSeatId, availableIncome?: number) => number | null;
+  buyRecruitmentOffer: (id: string) => boolean;
   update: (session: Session) => void;
 };
 
@@ -44,6 +46,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
       current.current = next;
       setSaved(next);
       return advance;
+    },
+    buyRecruitmentOffer(id) {
+      const next = purchaseRecruitmentOffer(current.current, id);
+      if (next === current.current) return false;
+      const written = saveSession(next);
+      setStorageAvailable(written);
+      if (!written) return false;
+      current.current = next;
+      setSaved(next);
+      return true;
     },
     update(session) {
       current.current = session;

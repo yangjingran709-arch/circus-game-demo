@@ -71,3 +71,15 @@
 @media (prefers-reduced-motion: reduce) {
   .story-recruitment[data-merchant] { animation-duration: 1ms; }
 }
+
+.story-card[data-replacement] {
+  animation: merchant-offer-in 240ms ease-out;
+}
+
+@keyframes merchant-offer-in {
+  from { transform: translateY(28px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-card[data-replacement] { animation: none; }
+}
