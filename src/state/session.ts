@@ -18,6 +18,7 @@ export interface Session {
   result: { success: boolean; income: number } | null;
   checkpoint: Checkpoint;
   mapTutorialComplete?: boolean;
+  performanceTutorialComplete?: boolean;
   mothBurn?: { injuries: number; lastBurnNight: number };
 }
 

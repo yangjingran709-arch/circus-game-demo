@@ -1,9 +1,10 @@
-import { useCallback, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { CardFan } from '../../components/cards/CardFan';
 import { animalCardSize } from '../../components/cards/cardLayout';
 import { mothSelfBurn } from '../../data/animalFears';
 import type { AnimalStatus } from '../../data/animals';
+import { audienceProfiles } from '../../data/audienceProfiles';
 import { levels, seatCount } from '../../data/levels';
 import type { NightPhase } from '../../data/nightPhases';
 import { audienceArrivalTimes, createNightAudience, type NightAudience } from '../../mechanics/nightAudience';
@@ -17,7 +18,11 @@ import { usePerformanceCards } from './usePerformanceCards';
 import { performanceArt as art } from './art';
 import { createPerformance, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
+import { TutorialFrame } from '../map/MapTutorial';
+import { performanceTutorialLines, performanceTutorialPlacement } from './tutorial';
 import './performance.css';
+
+const tutorialChild = audienceProfiles.find(profile => profile.group === '儿童')!;
 
 const stageColumns = [370, 624];
 const stageRows = [71, 377, 685];
@@ -33,9 +38,29 @@ const badges = [
 const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
-export function PerformanceScene({ game, audience, interactive }: { game: Session; audience: NightAudience; interactive: boolean }) {
+export function PerformanceScene({ game, audience, interactive, onTutorialComplete }: {
+  game: Session;
+  audience: NightAudience;
+  interactive: boolean;
+  onTutorialComplete: () => void;
+}) {
   const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
   const nextArrival = useRef(0);
+  const [tutorialVisible, setTutorialVisible] = useState(false);
+  const needsTutorial = game.performanceTutorialComplete !== true;
+  const playing = interactive && !needsTutorial;
+
+  useEffect(() => {
+    if (!interactive || !needsTutorial || tutorialVisible) return;
+    const timer = window.setTimeout(() => {
+      const profile = createNightAudience(game, '入夜').members.find(item => item.profile.group === '儿童')?.profile
+        ?? { ...tutorialChild, preferences: [...tutorialChild.preferences], tagRequirements: [] };
+      dispatch({ type: 'audience-enter', seat: 0, profile });
+      nextArrival.current = 1;
+      setTutorialVisible(true);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [game, interactive, needsTutorial, tutorialVisible]);
   const activeSeats = Math.min(audience.members.length, seatRows.length * seatColumns.length);
   const arrivalTimes = useMemo(() => audienceArrivalTimes(game.audienceSeed ?? 0, game.night, activeSeats),
     [game.audienceSeed, game.night, activeSeats]);
@@ -58,7 +83,7 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
     const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
     return { id, status, level: 1 };
   });
-  const drag = usePerformanceCards(level.stage.length, interactive && performance.phase !== 'complete', stageColumns.length * stageRows.length);
+  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete', stageColumns.length * stageRows.length);
   const cardsById = new Map(cards.map(card => [card.id, card]));
   const totals = programTagTotals(drag.stage, cardsById);
   const waiting = cards.filter(card => !drag.stage.includes(card.id));
@@ -115,9 +140,9 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
     </section>
     <section aria-label="演出统计和信息">
       <SpriteFrame sprite={art.panel} at={performancePanelAt} />
-      <PerformanceClock night={game.night} seconds={level.seconds} paused={!interactive} onTick={tick} />
+      <PerformanceClock night={game.night} seconds={level.seconds} paused={!playing} onTick={tick} />
     </section>
-    <div className="performance-hand" inert={!interactive}>
+    <div className="performance-hand" inert={!playing}>
       <div className="performance-return-zone" data-card-return-zone />
       <CardFan animals={waiting} height={handHeight} curve={handCurve} exposure={.59} leftInFront
         dragging={drag.flight?.card.id} compact={compact} onGrab={(event, id) => {
@@ -126,5 +151,7 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
         }} />
     </div>
     {drag.image}
+    {needsTutorial && tutorialVisible && <TutorialFrame paused={!interactive} lines={performanceTutorialLines}
+      placement={performanceTutorialPlacement} label="推进演出教学" dismissible onComplete={onTutorialComplete} />}
   </div>;
 }

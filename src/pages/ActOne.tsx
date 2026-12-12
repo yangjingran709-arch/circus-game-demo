@@ -94,7 +94,8 @@ export function ActOne() {
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
-    performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'} />}
+    performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
+      onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
