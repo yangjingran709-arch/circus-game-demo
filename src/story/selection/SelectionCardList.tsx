@@ -5,13 +5,14 @@ import type { SelectionCard } from './programSelection';
 import { referenceScale } from '../layout';
 import { selectionCardLeft, selectionLayout } from './layout';
 
-export function SelectionCardList({ cards, carryLimit, ready, paused, dragging, onGrab, onArrive }: {
+export function SelectionCardList({ cards, carryLimit, ready, paused, dragging, onGrab, onArrive, position }: {
   cards: SelectionCard[];
   dragging?: string;
   onGrab: (event: PointerEvent<HTMLElement>, card: SelectionCard) => void;
   carryLimit: number;
   ready: boolean;
   paused: boolean;
+  position?: (index: number, count: number) => { left: number; top: number };
   onArrive: () => void;
 }) {
   return <section className="selection-card-queue" aria-label="可选动物" data-carry-limit={carryLimit} data-ready={ready}
@@ -24,7 +25,7 @@ export function SelectionCardList({ cards, carryLimit, ready, paused, dragging, 
         data-inspection-canvas-inset={selectionLayout.cards.inset}
         scale={selectionLayout.cards.width * referenceScale / animalCardSize.width}
         style={{
-          left: selectionCardLeft(index, cards.length), top: selectionLayout.cards.top * referenceScale,
+          ...(position?.(index, cards.length) ?? { left: selectionCardLeft(index, cards.length), top: selectionLayout.cards.top * referenceScale }),
           '--card-rest-layer': cards.length - index, '--card-display-layer': cards.length + 1,
         } as CSSProperties} />)}
   </section>;

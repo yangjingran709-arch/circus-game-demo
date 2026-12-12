@@ -81,3 +81,16 @@
 
 .map-progress p:first-of-type { top: 29%; }
 .map-progress p:last-of-type { top: 59%; }
+
+.map-training-label {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 9%;
+  text-align: center;
+  color: #36322a;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}

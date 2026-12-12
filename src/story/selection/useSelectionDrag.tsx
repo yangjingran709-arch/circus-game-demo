@@ -18,7 +18,7 @@ type Floating = {
   returning?: boolean;
 };
 
-export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id: string) => void, enabled: boolean, onRemove?: (id: string) => void) {
+export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id: string) => void, enabled: boolean, onRemove?: (id: string) => void, replace = false) {
   const root = useRef<HTMLDivElement>(null);
   const grabbed = useRef<Grab | null>(null);
   const current = useRef<Floating | null>(null);
@@ -36,23 +36,28 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
     for (const element of Array.from(elements)) {
       const index = Number(element.dataset.programSlot);
       const rect = element.getBoundingClientRect();
-      if (slots[index] === null && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-        return { index, rect };
+      if (!replace && slots[index] !== null) continue;
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) continue;
+      if (element.dataset.dropShape === 'rounded-stage') {
+        const horizontal = (x - rect.left) / rect.width - .5;
+        const vertical = Math.max(0, Math.abs((y - rect.top) / rect.height - .5) - .09);
+        if ((horizontal / .5) ** 2 + (vertical / .41) ** 2 > 1) continue;
       }
+      return { index, rect: element.querySelector('[data-drop-landing]')?.getBoundingClientRect() ?? rect };
     }
     return null;
   }
 
   function grab(event: PointerEvent<HTMLElement>, card: SelectionCard) {
     if (!enabled || event.button !== 0 || grabbed.current || current.current) return;
-    if (slots.includes(card.id) ? !onRemove : !slots.includes(null)) return;
+    if (slots.includes(card.id) ? !onRemove : !replace && !slots.includes(null)) return;
     event.preventDefault();
     const source = event.currentTarget;
     grabbed.current = { card, source, pointer: event.pointerId, origin: { x: event.clientX, y: event.clientY } };
     source.setPointerCapture(event.pointerId);
   }
 
-  function move(event: PointerEvent<HTMLDivElement>) {
+  function move(event: PointerEvent<HTMLElement>) {
     const grip = grabbed.current;
     if (!grip || grip.pointer !== event.pointerId) return;
     const x = event.clientX, y = event.clientY;
@@ -77,7 +82,7 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
     });
   }
 
-  function release(event: PointerEvent<HTMLDivElement>, cancel = false) {
+  function release(event: PointerEvent<HTMLElement>, cancel = false) {
     const grip = grabbed.current;
     if (!grip || grip.pointer !== event.pointerId) return;
     grabbed.current = null;

@@ -13,6 +13,7 @@ export function MapFeatures({ onOpen, disabled }: {
       style={spriteStyle(mapArt[feature], mapLayout[feature])}
       aria-label={mapFeatures[feature]} disabled={disabled} onClick={() => onOpen(feature)}>
       <SpriteImage sprite={mapArt[feature]} />
+      {feature === 'training' && <span className="map-training-label">训练</span>}
     </button>
   )}</>;
 }

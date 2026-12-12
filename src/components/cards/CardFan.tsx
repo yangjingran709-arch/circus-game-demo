@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import type { AnimalStatus } from '../../data/animals';
+import type { AnimalStatus, Growth } from '../../data/animals';
 import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
 export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, hits, compact = false, onGrab }: {
-  animals: Array<{ id: string; status?: AnimalStatus }>;
+  animals: Array<{ id: string; status?: AnimalStatus; level?: Growth }>;
   height?: number;
   exposure?: number;
   leftInFront?: boolean;
@@ -33,11 +33,11 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
   const layoutById = new Map(ordered.map((card, index) => [card.id, positions[index]]));
   return <div ref={area} className="animal-card-fan" data-layout="fan" role="group" aria-label="携带动物"
     style={{ '--hand-card-height': `${height}px` } as CSSProperties}>
-    {width !== null && animals.map(({ id, status }) => {
+    {width !== null && animals.map(({ id, status, level = 1 }) => {
       // Keep the hidden source mounted while it owns pointer capture.
       const { x, y, angle } = layoutById.get(id) ?? { x: 0, y: 0, angle: 0 };
       const order = ordered.findIndex(card => card.id === id);
-      return <AnimalCard key={id} animalId={id} level={1} status={status} scale={handScale} liftOnHover
+      return <AnimalCard key={id} animalId={id} level={level} status={status} scale={handScale} liftOnHover
         inspectable={!dragging} data-injury-hit={hits?.has(id) || undefined} data-fan-card={id} data-dragging={dragging === id || undefined}
         onPointerDown={onGrab && (event => onGrab(event, id))}
         style={{

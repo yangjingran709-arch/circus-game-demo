@@ -1,0 +1,39 @@
+.training-map-exit, .training-scene, .training-trainer, .training-stage, .training-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.training-map-exit[data-leaving] { animation: training-map-down 440ms ease-in both; }
+.training-trainer, .training-stage, .training-hand {
+  animation: training-rise 500ms cubic-bezier(.2,.65,.35,1) both;
+}
+.training-trainer { animation-name: training-slide-left; }
+.training-stage { z-index: 2; }
+.training-hand { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.training-hand .selection-card-queue { animation: none; }
+.training-drop [data-drop-landing] { position: absolute; pointer-events: none; }
+.training-drop[data-drop-target] { filter: brightness(1.08); }
+.training-placed-card { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; }
+.training-placed-card[data-dragging] .animal-art-turn { opacity: 0; }
+.training-controls { z-index: 2; }
+.training-price, .training-controls > .story-reply { animation: training-unfold 260ms ease-out both; }
+.training-price > span {
+  position: absolute;
+  inset: 0 9% 0 48%;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+}
+.training-hand[data-card-return-zone] { top: 73%; }
+.training-hand .selection-card-queue { top: calc(-1080px * .73); }
+
+@keyframes training-map-down { to { transform: translateY(100%); } }
+@keyframes training-slide-left { from { transform: translateX(-100%); } }
+@keyframes training-rise { from { transform: translateY(1080px); } }
+@keyframes training-unfold { from { transform: scale(.12, .3); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .training-map-exit[data-leaving], .training-trainer, .training-stage, .training-hand,
+  .training-price, .training-controls > .story-reply { animation-duration: 1ms; }
+}

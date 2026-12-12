@@ -1,3 +1,6 @@
+import { paths } from '../routes/paths';
+import type { Growth } from '../data/animals';
+import { animalGrowth, trainAnimal as applyTraining } from '../mechanics/training';
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { purchaseRecruitmentOffer } from '../mechanics/nightProgression';
 import { createNightAudience, type NightAudience } from '../mechanics/nightAudience';
@@ -12,6 +15,7 @@ type GameContextValue = {
   hasSave: boolean;
   storageAvailable: boolean;
   upgradeSeat: (id: AudienceSeatId, availableIncome?: number) => number | null;
+  trainAnimal: (id: string, expectedGrowth: Growth) => boolean;
   buyRecruitmentOffer: (id: string) => boolean;
   update: (session: Session) => void;
 };
@@ -46,6 +50,17 @@ export function GameProvider({ children }: { children: ReactNode }) {
       current.current = next;
       setSaved(next);
       return advance;
+    },
+    trainAnimal(id, expectedGrowth) {
+      if (current.current.checkpoint !== paths.map || animalGrowth(current.current, id) !== expectedGrowth) return false;
+      const next = applyTraining(current.current, id);
+      if (next === current.current) return false;
+      const written = saveSession(next);
+      setStorageAvailable(written);
+      if (!written) return false;
+      current.current = next;
+      setSaved(next);
+      return true;
     },
     buyRecruitmentOffer(id) {
       const next = purchaseRecruitmentOffer(current.current, id);

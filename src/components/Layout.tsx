@@ -47,7 +47,7 @@ export function Layout() {
 
   return <div className="viewport" ref={viewport}>
     <div className="canvas" style={{ scale }}>
-      {pathname === paths.actOne || pathname === paths.map || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet /> : <>
+      {pathname === paths.actOne || pathname === paths.map || pathname === paths.training || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet /> : <>
       <header className="topbar">
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
         <div className="top-controls">

@@ -1,3 +1,4 @@
+import { animalGrowth } from '../../mechanics/training';
 import { generateAudienceIntel } from '../../mechanics/audienceIntel';
 import type { NightAudience } from '../../mechanics/nightAudience';
 import { selectionRoster } from '../../mechanics/selectionRoster';
@@ -23,7 +24,7 @@ export function SelectionScene({ game, audience, start, paused, onConfirm }: { g
   const place = useCallback((slot: number, id: string) => setSlots(current => placeInProgram(current, slot, id)), []);
   const drag = useSelectionDrag(slots, place, ready && !paused);
   const cards = roster.eligible.map<SelectionCard>(id => {
-    return { id, status: cardHealth(game, id), level: 1 };
+    return { id, status: cardHealth(game, id), level: animalGrowth(game, id) };
   });
 
   const selected = slots.filter((id): id is string => id !== null);

@@ -1,3 +1,4 @@
+import { animalGrowth } from '../mechanics/training';
 import { audienceSeatIds } from '../data/audienceSeats';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
@@ -51,6 +52,7 @@ export function Show() {
         </div>)}</div>
         {game.carried.length > 0 && <CardFan animals={game.carried.map(id => ({
           id,
+          level: animalGrowth(game, id),
           status: cardHealth(game, id),
         }))} />}
       </Panel>

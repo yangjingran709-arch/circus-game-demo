@@ -3,6 +3,7 @@ export const paths = {
   start: '/start',
   actOne: '/act-one',
   map: '/act-one/map',
+  training: '/training',
   selection: '/performer-selection',
   performance: '/performance',
   briefing: '/briefing',

@@ -1,6 +1,6 @@
 import { removeDeadAnimals, type Injury } from '../mechanics/animalHealth';
 import { normalizeAudienceSeats, type AudienceSeatId } from '../data/audienceSeats';
-import { animalsById } from '../data/animals';
+import { animalsById, type Growth } from '../data/animals';
 import { levels, stageSize } from '../data/levels';
 import { startingGold } from '../data/economy';
 import type { Skill } from '../data/skills';
@@ -14,6 +14,8 @@ export interface Session {
   recruitmentPending?: boolean;
   gold: number;
   owned: string[];
+  growth?: Record<string, Growth>;
+  souls?: string[];
   carried: string[];
   stage: (string | null)[];
   seats: AudienceSeatId[];

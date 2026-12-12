@@ -1,3 +1,4 @@
+import { animalGrowth } from '../../mechanics/training';
 import { seatUpgradePrice } from '../../data/economy';
 import { audienceSeatIds, type AudienceSeatId } from '../../data/audienceSeats';
 import { SeatUpgrade } from './SeatUpgrade';
@@ -89,7 +90,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   const [fallen, setFallen] = useState(new Map<number, SelectionCard>());
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  const cards = game.carried.map<SelectionCard>(id => ({ id, level: 1, status: cardHealth(game, id) }));
+  const cards = game.carried.map<SelectionCard>(id => ({ id, level: animalGrowth(game, id), status: cardHealth(game, id) }));
 
   function applyHealthChange(next: Session, positions: Session['stage']) {
     if (next === game) return;
@@ -98,7 +99,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
       const ghosts = new Map<number, SelectionCard>();
       for (const [id, injury] of affected) {
         const slot = positions.indexOf(id);
-        if (slot >= 0 && injury.state === 'dead') ghosts.set(slot, { id, level: 1, status: '伤残' });
+        if (slot >= 0 && injury.state === 'dead') ghosts.set(slot, { id, level: animalGrowth(game, id), status: '伤残' });
       }
       setFallen(ghosts);
       setHits(new Set(affected.map(([id]) => id)));
