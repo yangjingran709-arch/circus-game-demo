@@ -3,7 +3,7 @@ import type { Growth } from '../../data/animals';
 import { AnimalCard, Art } from '../../components/cards/AnimalCard';
 import { growthArtwork } from '../../components/cards/cardArtwork';
 import { animalCardLayout, animalCardSize, boxStyle } from '../../components/cards/cardLayout';
-import { animalGrowth, trainingPrice } from '../../mechanics/training';
+import { animalGrowth, trainingPrice, trainingRoster } from '../../mechanics/training';
 import type { Session } from '../../state/session';
 import { artwork } from '../art';
 import { actOne } from '../config';
@@ -83,8 +83,9 @@ export function TrainingScene({ game, paused, train, leaving, onReturn, onExit }
     if (exits.current.size === 2) onExit();
   }
   const { visibleText, complete, finish } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !ready || paused || leaving);
-  const cards = [...new Set(game.owned)].flatMap<SelectionCard>(animalId =>
-    trainingPrice(game, animalId) === null ? [] : [{ id: animalId, level: animalGrowth(game, animalId), status: '健康' }]);
+  const cards = trainingRoster(game).map<SelectionCard>(animalId => ({
+    id: animalId, level: animalGrowth(game, animalId), status: '健康',
+  }));
   const placed: SelectionCard | undefined = id && game.owned.includes(id)
     ? { id, level: upgrade?.from ?? animalGrowth(game, id), status: '健康' } : undefined;
   const price = upgrade?.price ?? (placed ? trainingPrice(game, placed.id) : null);
@@ -145,7 +146,7 @@ export function TrainingScene({ game, paused, train, leaving, onReturn, onExit }
       <div className="training-hand" data-card-return-zone
         onAnimationEnd={event => { if (event.target === event.currentTarget) setReady(true); }}>
         <SelectionCardList cards={cards.filter(card => card.id !== placed?.id)} carryLimit={cards.length} ready={ready}
-          paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} origin={{ left: 712, top: 847 }} />
+          paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} grid origin={{ left: 664, top: 831 }} />
       </div>
     </div>
     {!leaving && drag.overlay}

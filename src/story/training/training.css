@@ -12,6 +12,18 @@
 .training-stage { z-index: 2; }
 .training-hand { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .training-hand .selection-card-queue { animation: none; }
+.training-hand .selection-card-scroll[data-grid] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, var(--selection-card-width));
+  grid-auto-rows: max-content;
+  align-content: start;
+  justify-content: center;
+  gap: 10px 12px;
+  padding: 2px 4px 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
 .training-drop [data-drop-landing] { position: absolute; pointer-events: none; }
 .training-drop[data-drop-target] { filter: brightness(1.08); }
 .training-placed-card { position: absolute; pointer-events: auto; touch-action: none; cursor: grab; }
