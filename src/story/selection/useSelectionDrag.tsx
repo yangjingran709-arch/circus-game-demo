@@ -15,9 +15,10 @@ type Floating = {
   offset: Point;
   slot: number | null;
   settle?: Point;
+  returning?: boolean;
 };
 
-export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id: string) => void, enabled: boolean) {
+export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id: string) => void, enabled: boolean, onRemove?: (id: string) => void) {
   const root = useRef<HTMLDivElement>(null);
   const grabbed = useRef<Grab | null>(null);
   const current = useRef<Floating | null>(null);
@@ -43,7 +44,8 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
   }
 
   function grab(event: PointerEvent<HTMLElement>, card: SelectionCard) {
-    if (!enabled || event.button !== 0 || grabbed.current || current.current || slots.includes(card.id) || !slots.includes(null)) return;
+    if (!enabled || event.button !== 0 || grabbed.current || current.current) return;
+    if (slots.includes(card.id) ? !onRemove : !slots.includes(null)) return;
     event.preventDefault();
     const source = event.currentTarget;
     grabbed.current = { card, source, pointer: event.pointerId, origin: { x: event.clientX, y: event.clientY } };
@@ -59,16 +61,19 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
       if (Math.hypot(x - grip.origin.x, y - grip.origin.y) < cardPresentation.dragThreshold) return;
       const preview = grip.source.matches('[data-inspection-source]')
         ? document.querySelector('.card-inspection .animal-art-card') : null;
-      const box = (preview ?? grip.source.querySelector('.card-lift-motion') ?? grip.source).getBoundingClientRect();
+      const motion = (grip.source.querySelector('.card-lift-motion') ?? grip.source).getBoundingClientRect();
+      const visible = preview?.parentElement?.getBoundingClientRect() ?? motion;
+      const left = visible.x + (visible.width - motion.width) / 2;
+      const top = visible.y + (visible.height - motion.height) / 2;
       state = {
-        card: grip.card, width: box.width, height: box.height, point: { x: box.x, y: box.y },
-        offset: { x: grip.origin.x - box.x, y: grip.origin.y - box.y }, slot: null,
+        card: grip.card, width: motion.width, height: motion.height, point: { x: left, y: top },
+        offset: { x: grip.origin.x - left, y: grip.origin.y - top }, slot: null,
       };
     }
     show({
       ...state,
       point: { x: x - state.offset.x, y: y - state.offset.y },
-      slot: findSlot(x, y)?.index ?? null,
+      slot: slots.includes(grip.card.id) ? null : findSlot(x, y)?.index ?? null,
     });
   }
 
@@ -79,13 +84,23 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
     if (grip.source.hasPointerCapture(event.pointerId)) grip.source.releasePointerCapture(event.pointerId);
     const state = current.current;
     if (!state) return;
-    const target = !cancel && enabled ? findSlot(event.clientX, event.clientY) : null;
+    const canDrop = !cancel && enabled;
+    const onStage = slots.includes(grip.card.id);
+    const hand = onStage && canDrop
+      ? root.current?.querySelector('[data-card-return-zone]')?.getBoundingClientRect()
+      : undefined;
+    const returning = !!hand && event.clientX >= hand.left && event.clientX <= hand.right &&
+      event.clientY >= hand.top && event.clientY <= hand.bottom;
+    const target = canDrop && !onStage ? findSlot(event.clientX, event.clientY) : null;
     const origin = grip.source.getBoundingClientRect();
     const settle = target ? {
       x: target.rect.x + (target.rect.width - state.width) / 2,
       y: target.rect.y + (target.rect.height - state.height) / 2,
+    } : returning ? {
+      x: event.clientX - state.width / 2,
+      y: hand.top + 36,
     } : { x: origin.x, y: origin.y };
-    show({ ...state, slot: target?.index ?? null, settle });
+    show({ ...state, slot: target?.index ?? null, settle, returning });
   }
 
   useLayoutEffect(() => {
@@ -103,10 +118,11 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
     });
     animation.finished.then(() => {
       if (state.slot !== null) onPlace(state.slot, state.card.id);
+      if (state.returning) onRemove?.(state.card.id);
       show(null);
     }, () => {});
     return () => animation.cancel();
-  }, [floating, onPlace]);
+  }, [floating, onPlace, onRemove]);
 
   const overlay = floating && createPortal(
     <div ref={flyer} className="selection-drag-preview" aria-hidden="true"

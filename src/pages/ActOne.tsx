@@ -26,7 +26,7 @@ export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, level, audience, hasSave, update } = useGame();
+  const { game, audience, hasSave, update } = useGame();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -66,7 +66,7 @@ export function ActOne() {
     mapTransition.start(async () => {
       const blackHold = new Promise<void>(resolve => setTimeout(resolve, performanceTransition.hold));
       await Promise.all([assetsReady, afterPaint()]);
-      const stage = game.stage.map((_, index) => carried[level.stage.indexOf(index)] ?? null);
+      const stage = game.stage.map(() => null);
       update({ ...game, carried, stage, checkpoint: paths.performance });
       navigate(paths.performance);
       await afterPaint();

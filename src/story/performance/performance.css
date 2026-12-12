@@ -47,3 +47,24 @@
   .performance-hand .animal-card-fan > .animal-art-card,
   .performance-hand .card-layout-pose { transition: none; }
 }
+
+.performance-return-zone {
+  position: absolute;
+  inset: -225px 0 0;
+}
+
+.performance-stage-slot > .animal-art-card,
+.performance-hand .animal-art-card {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.performance-scene [data-dragging="true"] .animal-art-face {
+  opacity: 0;
+}
+
+.performance-stage-slot[data-drop-target="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

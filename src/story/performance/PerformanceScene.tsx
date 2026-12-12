@@ -1,4 +1,5 @@
-import { useReducer } from 'react';
+import { useCallback, useReducer, useState } from 'react';
+import { AnimalCard } from '../../components/cards/AnimalCard';
 import { CardFan } from '../../components/cards/CardFan';
 import { animalCardSize } from '../../components/cards/cardLayout';
 import { mothSelfBurn } from '../../data/animalFears';
@@ -9,7 +10,8 @@ import type { Session } from '../../state/session';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
 import { referenceScale } from '../layout';
 import { selectionLayout } from '../selection/layout';
-import { programTagTotals, type SelectionCard } from '../selection/programSelection';
+import { placeInProgram, programTagTotals, type ProgramSlots, type SelectionCard } from '../selection/programSelection';
+import { useSelectionDrag } from '../selection/useSelectionDrag';
 import { performanceArt as art } from './art';
 import { createPerformance, updatePerformance } from './state';
 import './performance.css';
@@ -36,11 +38,19 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
     const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
     return { id, status, level: 1 };
   });
-  const totals = programTagTotals(game.carried, new Map(cards.map(card => [card.id, card])));
+  const [stage, setStage] = useState<ProgramSlots>(() => game.stage.map(() => null));
+  const place = useCallback((slot: number, id: string) => setStage(current => placeInProgram(current, slot, id)), []);
+  const remove = useCallback((id: string) => setStage(current => current.map(item => item === id ? null : item)), []);
+  const drag = useSelectionDrag(stage, place, interactive, remove);
+  const cardsById = new Map(cards.map(card => [card.id, card]));
+  const totals = programTagTotals(stage, cardsById);
+  const waiting = cards.filter(card => !stage.includes(card.id));
 
-  return <div className="performance-scene" data-performance-phase={performance.phase}>
+  return <div className="performance-scene" ref={drag.root} data-performance-phase={performance.phase}
+    onPointerMove={drag.move} onPointerUp={event => drag.release(event)}
+    onPointerCancel={event => drag.release(event, true)} onLostPointerCapture={event => drag.release(event, true)}>
     <SpriteFrame className="story-background" sprite={art.background} at={[0, 0, 2048]} />
-    <section aria-label="携带动物的辅助特长">
+    <section aria-label="登台动物的辅助特长">
       {badges.map(({ tag, sprite }, index) => {
         const width = 96;
         const [left, top, right, bottom] = sprite.ink;
@@ -52,13 +62,20 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
       })}
     </section>
     <section aria-label="演出位置">
-      {game.stage.map((_, index) => {
+      {stage.map((id, index) => {
+        const card = id ? cardsById.get(id) : undefined;
         const x = stageColumns[index % 2];
         const y = stageRows[Math.floor(index / 2)];
         return <div key={index} className="story-sprite performance-stage-slot" data-stage-slot={index}
           style={spriteStyle(art.stageSlot, [x, y, 212])}
+          data-program-slot={level.stage.includes(index) ? index : undefined}
+          data-stage-animal={card?.id} data-drop-target={drag.floating?.slot === index || undefined}
           aria-label={`演出位 ${index + 1}`}>
           <SpriteImage sprite={art.stageSlot} />
+          {card && <AnimalCard animalId={card.id} status={card.status} level={card.level}
+            scale={212 * referenceScale / animalCardSize.width} inspectable={false}
+            data-dragging={drag.floating?.card.id === card.id || undefined}
+            onPointerDown={event => drag.grab(event, card)} />}
         </div>;
       })}
     </section>
@@ -81,7 +98,13 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
       <SpriteFrame sprite={art.panel} at={[1709, 161, 264]} />
     </section>
     <div className="performance-hand" inert={!interactive}>
-      <CardFan animals={cards} height={handHeight} curve={handCurve} exposure={.59} centerInFront />
+      <div className="performance-return-zone" data-card-return-zone />
+      <CardFan animals={waiting} height={handHeight} curve={handCurve} exposure={.59} leftInFront
+        dragging={drag.floating?.card.id} onGrab={(event, id) => {
+          const card = cardsById.get(id);
+          if (card) drag.grab(event, card);
+        }} />
     </div>
+    {drag.overlay}
   </div>;
 }
