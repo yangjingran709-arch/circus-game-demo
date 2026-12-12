@@ -141,7 +141,7 @@ export function TrainingScene({ game, paused, train, leaving, onReturn, onExit }
       </div>
       <div className="training-hand" data-card-return-zone
         onAnimationEnd={event => { if (event.target === event.currentTarget) setReady(true); }}>
-        <SelectionCardList cards={cards.filter(card => card.id !== placed?.id)} carryLimit={cards.length} ready={ready}
+        <SelectionCardList training cards={cards.filter(card => card.id !== placed?.id)} carryLimit={cards.length} ready={ready}
           paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} />
       </div>
     </div>
