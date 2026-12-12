@@ -1,5 +1,5 @@
-import { loadPerformanceSnapshot } from '../story/performance/objectiveSave';
-import type { NightObjective } from '../story/performance/objectives';
+import { clearPerformanceSnapshot, loadPerformanceSnapshot } from '../story/performance/objectiveSave';
+import { createObjectives, type NightObjective } from '../story/performance/objectives';
 import { TrainingScene } from '../story/training/TrainingScene';
 import { preloadTrainingArt } from '../story/training/art';
 import type { AudienceSeatId } from '../data/audienceSeats';
@@ -63,18 +63,32 @@ export function ActOne() {
   }, [onMap, directMap, directTraining, directSelection, directPerformance, directMerchant, navigate]);
 
   useEffect(() => {
-    if (directPerformance && hasSave && game.checkpoint === paths.performance && !game.performanceRunId) {
-      update({ ...game, performanceRunId: crypto.randomUUID() });
+    if (directPerformance && hasSave && game.checkpoint === paths.performance &&
+        (!game.performanceRunId || !game.nightObjectives?.[game.night])) {
+      update({
+        ...game, performanceRunId: game.performanceRunId ?? crypto.randomUUID(),
+        nightObjectives: { ...game.nightObjectives, [game.night]: game.nightObjectives?.[game.night] ?? resume?.state.objectives ?? createObjectives(game.night) },
+      });
     }
-  }, [directPerformance, game, hasSave, update]);
+  }, [directPerformance, game, hasSave, resume, update]);
 
   const finishPerformance = useCallback((income: number, objectives: NightObjective[]) => {
     if (nightSettled.current) return;
     nightSettled.current = true;
-    // Temporary playtest rule: the clock's full revolution is a successful night.
-    const next = settleNight({
-      ...game, performanceRunId: undefined, nightObjectives: { ...game.nightObjectives, [game.night]: objectives },
-    }, income, true, spentIncomeRef.current);
+    const success = objectives.length > 0 && objectives.every(goal => goal.complete);
+    const nightObjectives = { ...game.nightObjectives };
+    if (success) delete nightObjectives[game.night];
+    else nightObjectives[game.night] = objectives;
+    const next = settleNight({ ...game, performanceRunId: undefined, nightObjectives }, income, success, spentIncomeRef.current);
+    if (!success) {
+      update({
+        ...next, checkpoint: paths.result, recruitmentPending: false,
+        result: { success: false, income, actual: true, objectiveFailure: true },
+      });
+      clearPerformanceSnapshot(game);
+      navigate(paths.result, { replace: true });
+      return;
+    }
     if (next.checkpoint === paths.merchant) {
       const assetsReady = preloadMerchantArt();
       mapTransition.start(async () => {
@@ -83,9 +97,11 @@ export function ActOne() {
         await afterPaint();
       });
       update(next);
+      clearPerformanceSnapshot(game);
       return;
     }
     update(next);
+    clearPerformanceSnapshot(game);
     navigate(next.checkpoint, { replace: true });
   }, [game, mapTransition, navigate, update]);
 
@@ -129,13 +145,29 @@ export function ActOne() {
       setSpentIncome(0);
       setPerformanceIncome(0);
       const stage = game.stage.map(() => null);
-      update({ ...game, carried, stage, checkpoint: paths.performance, performanceRunId: crypto.randomUUID() });
+      update({
+        ...game, carried, stage, result: null, checkpoint: paths.performance, performanceRunId: crypto.randomUUID(),
+        nightObjectives: { ...game.nightObjectives, [game.night]: game.nightObjectives?.[game.night] ?? createObjectives(game.night) },
+      });
       navigate(paths.performance);
       await afterPaint();
       const images = document.querySelectorAll<HTMLImageElement>('.performance-scene img');
       await Promise.all([blackHold, document.fonts.ready, ...Array.from(images, image => image.decode().catch(() => {}))]);
       setLeavingSelection(false);
     });
+  }
+
+  function restartPerformance() {
+    const objectives = loadPerformanceSnapshot(game)?.state.objectives ?? game.nightObjectives?.[game.night];
+    setPerformanceIncome(0);
+    spentIncomeRef.current = 0;
+    setSpentIncome(0);
+    update({
+      ...game, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID(),
+      nightObjectives: { ...game.nightObjectives, [game.night]: objectives ?? createObjectives(game.night) },
+    });
+    setPerformanceAttempt(attempt => attempt + 1);
+    setMenu(null);
   }
 
   const leaveTraining = useCallback(() => {
@@ -179,7 +211,7 @@ export function ActOne() {
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
-    performance={directPerformance && (game.performanceRunId || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
+    performance={directPerformance && ((game.performanceRunId && game.nightObjectives?.[game.night]) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     training={directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />}
@@ -202,7 +234,7 @@ export function ActOne() {
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : directTraining ? '返回训练' : '返回剧情'}</Button>
-          {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceIncome(0); spentIncomeRef.current = 0; setSpentIncome(0); update({ ...game, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID() }); setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
+          {directPerformance && menu === 'pause' && <Button onClick={restartPerformance}>重新开始本夜</Button>}
           {(directSelection || directTraining) && menu === 'pause' && <Button onClick={directTraining ? leaveTraining : returnToMap}>返回地图</Button>}
           {menu === 'collection' && (directMap || directSelection) && <ActionLink to={paths.animals}>动物管理与治疗</ActionLink>}
           {menu === 'pause' && <ActionLink to={paths.home}>返回主页</ActionLink>}</div>

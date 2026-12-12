@@ -2,7 +2,7 @@ import { useRef, type CSSProperties } from 'react';
 import { referenceScale } from '../layout';
 import { performanceArt as art } from './art';
 import { performancePanelAt } from './PerformanceClock';
-import type { NightObjective } from './objectives';
+import { objectiveText, type NightObjective } from './objectives';
 
 const [panelX, panelY, panelWidth] = performancePanelAt;
 const scale = panelWidth * referenceScale / (art.panel.ink[2] - art.panel.ink[0]);
@@ -13,15 +13,6 @@ const area = {
   width: panelWidth * referenceScale,
   height: (1100 - 728) * scale,
 };
-
-function objectiveText(goal: NightObjective) {
-  if (goal.kind === 'calm') {
-    const status = goal.failed ? '未达成' : `${Math.floor(goal.progress)}/${goal.target}`;
-    return `末${goal.target}秒无不满离场 ${status}`;
-  }
-  const label = goal.kind === 'gold' ? '累计获得金币' : goal.kind === 'admitted' ? '招待观众' : '满意离场';
-  return `${label} ${goal.progress}/${goal.target}`;
-}
 
 export function ObjectivePanel({ objectives }: { objectives: NightObjective[] }) {
   const initial = useRef(new Set(objectives.filter(goal => goal.complete).map(goal => goal.kind)));

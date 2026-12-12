@@ -24,7 +24,7 @@ export interface Session {
   seats: AudienceSeatId[];
   popular: Skill[];
   offers: string[];
-  result: { success: boolean; income: number; actual?: true } | null;
+  result: { success: boolean; income: number; actual?: true; objectiveFailure?: true } | null;
   checkpoint: Checkpoint;
   mapTutorialComplete?: boolean;
   performanceTutorialComplete?: boolean;
@@ -69,7 +69,7 @@ export function loadSession(): Session | null {
       return null;
     }
     save.completedNight ??= save.result?.success ? save.night : save.night - 1;
-    if (save.checkpoint === paths.result) {
+    if (save.checkpoint === paths.result && !save.result?.objectiveFailure) {
       save.checkpoint = save.result?.success
         ? (save.night === levels.length ? paths.final : paths.merchant)
         : paths.map;

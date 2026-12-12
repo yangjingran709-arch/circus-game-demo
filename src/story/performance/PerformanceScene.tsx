@@ -61,7 +61,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
 }) {
   const [resume] = useState(() => loadPerformanceSnapshot(game));
   const startElapsedMs = resume?.state.elapsedMs ?? 0;
-  const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount, night: game.night },
+  const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount, objectives: game.nightObjectives?.[game.night] ?? [] },
     options => resume?.state ?? createPerformance(options));
   const [hovered, setHovered] = useState<{ index: number; arrival: number } | null>(null);
   const hoveredSeat = hovered ? performance.seats[hovered.index] : undefined;

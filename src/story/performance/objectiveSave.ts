@@ -21,3 +21,11 @@ export function savePerformanceSnapshot(runId: string, state: PerformanceState, 
     // The live reducer remains the source of truth when storage is unavailable.
   }
 }
+
+export function clearPerformanceSnapshot(game: Session) {
+  try {
+    if (loadPerformanceSnapshot(game)) localStorage.removeItem(key);
+  } catch {
+    // The saved checkpoint and run ID determine whether a snapshot can resume.
+  }
+}
