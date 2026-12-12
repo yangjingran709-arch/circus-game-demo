@@ -83,7 +83,7 @@ export function MerchantScene({ hud, arriving, revealed, paused, game, onBuy, on
       if (event.target === event.currentTarget) setDialogueArrived(true);
     }}>
       <DialoguePortrait sprite={merchantPortrait} at={actOne.layout.portrait}
-        paused={paused} animate={false} />
+        paused={paused} animate={false} keepNativeSize />
       <DialogueBox speaker={speaker} text={visibleText} reply={reply} complete={complete} allowed={canFinish} immediate advance={advance}
         dialogueAt={actOne.layout.dialogue} nameAt={actOne.layout.nameplate} replyAt={actOne.layout.reply} />
     </div>}

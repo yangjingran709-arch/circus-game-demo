@@ -9,9 +9,14 @@
 .merchant-background[data-visible="true"] { visibility: visible; }
 .merchant-dialogue {
   z-index: 3;
-  animation: merchant-slide-in 450ms cubic-bezier(.2,.65,.35,1) both;
+  animation: merchant-slide-in 450ms cubic-bezier(.2,.65,.35,1);
 }
-.merchant-dialogue .story-portrait[data-static] { animation: none; clip-path: inset(0); }
+/* Keep the PNG at its intrinsic size and sample it with the canvas scale. */
+.merchant-dialogue .story-portrait[data-static] { animation: none; overflow: clip; }
+.merchant-dialogue .story-portrait > .story-sprite-image {
+  transform: scale(var(--sprite-native-scale));
+  transform-origin: top left;
+}
 
 @keyframes merchant-slide-in { from { transform: translateX(-100%); } }
 

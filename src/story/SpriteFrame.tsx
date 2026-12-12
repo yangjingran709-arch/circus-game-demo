@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Sprite } from './art';
 import { referenceScale, type Placement } from './layout';
 
-export function spriteStyle(sprite: Sprite, [x, y, width]: Placement): CSSProperties {
+export function spriteStyle(sprite: Sprite, [x, y, width]: Placement, keepNativeSize = false): CSSProperties {
   const [left, top, right, bottom] = sprite.ink;
   const factor = (width * referenceScale) / (right - left);
   return {
@@ -12,7 +12,8 @@ export function spriteStyle(sprite: Sprite, [x, y, width]: Placement): CSSProper
     height: (bottom - top) * factor,
     '--sprite-left': `${-left * factor}px`,
     '--sprite-top': `${-top * factor}px`,
-    '--sprite-width': `${sprite.size[0] * factor}px`,
+    '--sprite-width': `${sprite.size[0] * (keepNativeSize ? 1 : factor)}px`,
+    ...(keepNativeSize ? { '--sprite-native-scale': factor } : {}),
   } as CSSProperties;
 }
 
