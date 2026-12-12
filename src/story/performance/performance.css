@@ -306,3 +306,33 @@
 @media (prefers-reduced-motion: reduce) {
   .performance-seat > .performance-seat-reveal { animation-duration: 1ms; }
 }
+
+.performance-objectives {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 15px;
+  list-style: none;
+  text-align: left;
+  color: #232620;
+  font-size: 18px;
+  line-height: 1.32;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.performance-objectives [data-complete="true"] { color: #ffdd79; }
+.performance-objectives [data-sweep] [aria-hidden] > span {
+  animation: performance-objective-sweep 1ms linear var(--sweep-delay) both;
+}
+@keyframes performance-objective-sweep {
+  from { color: #232620; }
+  to { color: #ffdd79; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .performance-objectives [data-sweep] [aria-hidden] > span { animation: none; }
+}

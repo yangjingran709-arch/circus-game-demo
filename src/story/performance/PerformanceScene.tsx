@@ -1,3 +1,6 @@
+import { ObjectivePanel } from './ObjectivePanel';
+import { loadPerformanceSnapshot, savePerformanceSnapshot } from './objectiveSave';
+import type { NightObjective } from './objectives';
 import { animalGrowth } from '../../mechanics/training';
 import { seatUpgradePrice } from '../../data/economy';
 import { audienceSeatIds, type AudienceSeatId } from '../../data/audienceSeats';
@@ -50,13 +53,20 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   onGameChange: (next: Session) => void;
   onTutorialComplete: () => void;
   onIncome: (income: number) => void;
-  onFinish: (income: number) => void;
+  onFinish: (income: number, objectives: NightObjective[]) => void;
   onUpgradeSeat: (id: AudienceSeatId) => boolean;
   spentIncome: number;
 }) {
-  const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
-  const nextArrival = useRef(0);
-  const lastTick = useRef(0);
+  const [resume] = useState(() => loadPerformanceSnapshot(game));
+  const startElapsedMs = resume?.state.elapsedMs ?? 0;
+  const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount, night: game.night },
+    options => resume?.state ?? createPerformance(options));
+  const nextArrival = useRef(resume?.state.seats.filter(seat => seat.arrival > 0).length ?? 0);
+  const lastTick = useRef(startElapsedMs);
+  const runId = game.performanceRunId;
+  useEffect(() => {
+    if (runId) savePerformanceSnapshot(runId, performance, spentIncome);
+  }, [runId, performance, spentIncome]);
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
     const syncVisibility = () => setHidden(document.hidden);
@@ -65,9 +75,9 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   }, []);
   useEffect(() => onIncome(performance.income), [onIncome, performance.income]);
   useEffect(() => {
-    if (performance.phase === 'complete') onFinish(performance.income);
-  }, [onFinish, performance.phase, performance.income]);
-  const [tutorialVisible, setTutorialVisible] = useState(false);
+    if (performance.phase === 'complete') onFinish(performance.income, performance.objectives);
+  }, [onFinish, performance.phase, performance.income, performance.objectives]);
+  const [tutorialVisible, setTutorialVisible] = useState(() => nextArrival.current > 0);
   const needsTutorial = game.performanceTutorialComplete !== true;
   const playing = interactive && !hidden && !needsTutorial;
 
@@ -208,7 +218,8 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
     </section>
     <section aria-label="演出统计和信息">
       <SpriteFrame sprite={art.panel} at={performancePanelAt} />
-      <PerformanceClock night={game.night} seconds={level.seconds} paused={!playing} onTick={tick} />
+      <PerformanceClock night={game.night} seconds={level.seconds} paused={!playing} startElapsedMs={startElapsedMs} onTick={tick} />
+      <ObjectivePanel objectives={performance.objectives} />
     </section>
     <div className="performance-hand" inert={!playing}>
       <div className="performance-return-zone" data-card-return-zone />

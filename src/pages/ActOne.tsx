@@ -1,3 +1,5 @@
+import { loadPerformanceSnapshot } from '../story/performance/objectiveSave';
+import type { NightObjective } from '../story/performance/objectives';
 import { TrainingScene } from '../story/training/TrainingScene';
 import { preloadTrainingArt } from '../story/training/art';
 import type { AudienceSeatId } from '../data/audienceSeats';
@@ -29,16 +31,17 @@ const afterPaint = () => new Promise<void>(resolve => requestAnimationFrame(() =
 
 export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
-  const [performanceIncome, setPerformanceIncome] = useState(0);
-  const spentIncomeRef = useRef(0);
   const nightSettled = useRef(false);
-  const [spentIncome, setSpentIncome] = useState(0);
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [trainingLeaving, setTrainingLeaving] = useState(false);
   const [trainingEntrance, setTrainingEntrance] = useState<Promise<void> | null>(null);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
   const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal } = useGame();
+  const [resume] = useState(() => game.checkpoint === paths.performance ? loadPerformanceSnapshot(game) : null);
+  const [performanceIncome, setPerformanceIncome] = useState(resume?.state.income ?? 0);
+  const spentIncomeRef = useRef(resume?.spentIncome ?? 0);
+  const [spentIncome, setSpentIncome] = useState(resume?.spentIncome ?? 0);
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -59,11 +62,19 @@ export function ActOne() {
     if (onMap && !directMap && !directTraining && !directSelection && !directPerformance && !directMerchant) navigate(paths.map, { replace: true });
   }, [onMap, directMap, directTraining, directSelection, directPerformance, directMerchant, navigate]);
 
-  const finishPerformance = useCallback((income: number) => {
+  useEffect(() => {
+    if (directPerformance && hasSave && game.checkpoint === paths.performance && !game.performanceRunId) {
+      update({ ...game, performanceRunId: crypto.randomUUID() });
+    }
+  }, [directPerformance, game, hasSave, update]);
+
+  const finishPerformance = useCallback((income: number, objectives: NightObjective[]) => {
     if (nightSettled.current) return;
     nightSettled.current = true;
     // Temporary playtest rule: the clock's full revolution is a successful night.
-    const next = settleNight(game, income, true, spentIncomeRef.current);
+    const next = settleNight({
+      ...game, performanceRunId: undefined, nightObjectives: { ...game.nightObjectives, [game.night]: objectives },
+    }, income, true, spentIncomeRef.current);
     if (next.checkpoint === paths.merchant) {
       const assetsReady = preloadMerchantArt();
       mapTransition.start(async () => {
@@ -118,7 +129,7 @@ export function ActOne() {
       setSpentIncome(0);
       setPerformanceIncome(0);
       const stage = game.stage.map(() => null);
-      update({ ...game, carried, stage, checkpoint: paths.performance });
+      update({ ...game, carried, stage, checkpoint: paths.performance, performanceRunId: crypto.randomUUID() });
       navigate(paths.performance);
       await afterPaint();
       const images = document.querySelectorAll<HTMLImageElement>('.performance-scene img');
@@ -168,7 +179,7 @@ export function ActOne() {
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
-    performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
+    performance={directPerformance && (game.performanceRunId || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     training={directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />}
@@ -191,7 +202,7 @@ export function ActOne() {
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : directTraining ? '返回训练' : '返回剧情'}</Button>
-          {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceIncome(0); spentIncomeRef.current = 0; setSpentIncome(0); update({ ...game, stage: game.stage.map(() => null) }); setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
+          {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceIncome(0); spentIncomeRef.current = 0; setSpentIncome(0); update({ ...game, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID() }); setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
           {(directSelection || directTraining) && menu === 'pause' && <Button onClick={directTraining ? leaveTraining : returnToMap}>返回地图</Button>}
           {menu === 'collection' && (directMap || directSelection) && <ActionLink to={paths.animals}>动物管理与治疗</ActionLink>}
           {menu === 'pause' && <ActionLink to={paths.home}>返回主页</ActionLink>}</div>

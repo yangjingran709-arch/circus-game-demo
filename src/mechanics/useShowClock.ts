@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function useShowClock(seconds: number, paused: boolean, smooth = false) {
+export function useShowClock(seconds: number, paused: boolean, smooth = false, startElapsedMs = 0) {
   const total = seconds * 1000;
-  const elapsed = useRef(0);
-  const [remaining, setRemaining] = useState(total);
+  const elapsed = useRef(startElapsedMs);
+  const [remaining, setRemaining] = useState(total - startElapsedMs);
 
   useEffect(() => {
-    elapsed.current = 0;
-    setRemaining(total);
-  }, [total]);
+    elapsed.current = startElapsedMs;
+    setRemaining(total - startElapsedMs);
+  }, [total, startElapsedMs]);
 
   useEffect(() => {
     if (paused || elapsed.current >= total) return;

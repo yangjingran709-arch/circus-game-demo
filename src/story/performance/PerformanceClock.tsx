@@ -44,14 +44,15 @@ function paintSectors(canvas: HTMLCanvasElement, image: HTMLImageElement, night:
   ctx.putImageData(pixels, 0, 0);
 }
 
-export function PerformanceClock({ night, seconds, paused, onTick }: {
+export function PerformanceClock({ night, seconds, paused, onTick, startElapsedMs = 0 }: {
   night: number;
   seconds: number;
   paused: boolean;
+  startElapsedMs?: number;
   onTick: (elapsedMs: number, phase: NightPhase, finished: boolean) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { secondsLeft, progress, elapsedMs } = useShowClock(seconds, paused, true);
+  const { secondsLeft, progress, elapsedMs } = useShowClock(seconds, paused, true, startElapsedMs);
   const phase = nightPhaseAt(night, progress);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { advanceObjectives, createObjectives, type NightObjective } from './objectives';
 import { audienceReceipt } from '../../data/economy';
 import { levels } from '../../data/levels';
 import { audienceSeatIds } from '../../data/audienceSeats';
@@ -17,11 +18,13 @@ type AudienceSeat = {
   readyAt: number;
   refresh: number;
 };
-type PerformanceState = {
+export type PerformanceState = {
+  elapsedMs: number;
+  objectives: NightObjective[];
   phase: 'ready' | 'performing' | 'complete';
   seats: AudienceSeat[];
   income: number;
-  ledger: { admission: number; reward: number; theft: number; highReward: number };
+  ledger: { admission: number; reward: number; theft: number; highReward: number; admitted: number; satisfied: number };
 };
 
 export type PerformanceEvent =
@@ -29,15 +32,17 @@ export type PerformanceEvent =
   | { type: 'tick'; at: number; stage: PatienceStage; game: Session; spentIncome: number; phase: NightPhase }
   | { type: 'complete' };
 
-export function createPerformance({ audience, seatCount }: { audience: NightAudience; seatCount: number }): PerformanceState {
+export function createPerformance({ audience, seatCount, night }: { audience: NightAudience; seatCount: number; night: number }): PerformanceState {
   return {
     phase: 'ready',
+    elapsedMs: 0,
+    objectives: createObjectives(night),
     seats: Array.from({ length: seatCount }, (_, index) => ({
       planned: audience.members[index]?.profile ?? null,
       status: 'waiting', patience: null, arrival: 0, readyAt: 0, refresh: 0,
     })),
     income: 0,
-    ledger: { admission: 0, reward: 0, theft: 0, highReward: 0 },
+    ledger: { admission: 0, reward: 0, theft: 0, highReward: 0, admitted: 0, satisfied: 0 },
   };
 }
 
@@ -60,12 +65,14 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
     if (seat?.status !== 'waiting' || !seat.planned) return state;
     const admission = audienceReceipt(event.profile.admission, state.income,
       levels[event.night - 1].target, event.night, 'admission');
-    return { ...state, income: state.income + admission,
-      ledger: { ...state.ledger, admission: state.ledger.admission + admission }, seats: state.seats.map((item, index) =>
+    const ledger = { ...state.ledger, admission: state.ledger.admission + admission, admitted: state.ledger.admitted + 1 };
+    return { ...state, income: state.income + admission, ledger,
+      objectives: advanceObjectives(state.objectives, { ...ledger, gold: ledger.admission + ledger.reward }), seats: state.seats.map((item, index) =>
       index === event.seat ? admit(item, event.profile, event.at, event.upgraded) : item) };
   }
 
   let income = state.income;
+  let unhappy = false;
   const ledger = { ...state.ledger };
   const { at, stage, game, spentIncome, phase } = event;
   const target = levels[game.night - 1].target;
@@ -83,6 +90,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
       const receipt = audienceReceipt(profile.admission, income, target, game.night, 'admission');
       income += receipt;
       ledger.admission += receipt;
+      ledger.admitted++;
       return admit(seat, profile, at, game.seats.includes(audienceSeatIds[index]));
     }
     const profile = seat.planned;
@@ -100,7 +108,9 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
       }
       return { ...seat, patience };
     }
+    if (patience === -100) unhappy = true;
     if (patience === 100) {
+      ledger.satisfied++;
       const demanding = profile.group !== '儿童' && profile.group !== '低苛刻';
       const amount = Math.round(profile.reward * (profile.special && stage.totals.怪诞 >= 4 ? 1.2 : 1));
       const receipt = audienceReceipt(amount, income, target, game.night, demanding ? 'demanding' : 'ordinary');
@@ -110,5 +120,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
     }
     return { ...seat, status: 'leaving', patience, readyAt: at + curtainDurationMs };
   });
-  return { phase: 'performing', seats, income, ledger };
+  const objectives = advanceObjectives(state.objectives, { ...ledger, gold: ledger.admission + ledger.reward },
+    { at, duration: levels[game.night - 1].seconds * 1000, unhappy });
+  return { phase: 'performing', elapsedMs: at, seats, income, ledger, objectives };
 }

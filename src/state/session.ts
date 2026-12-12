@@ -1,3 +1,4 @@
+import type { NightObjective } from '../story/performance/objectives';
 import { removeDeadAnimals, type Injury } from '../mechanics/animalHealth';
 import { normalizeAudienceSeats, type AudienceSeatId } from '../data/audienceSeats';
 import { animalsById, type Growth } from '../data/animals';
@@ -11,6 +12,8 @@ export interface Session {
   night: number;
   audienceSeed?: number;
   completedNight?: number;
+  performanceRunId?: string;
+  nightObjectives?: Record<number, NightObjective[]>;
   recruitmentPending?: boolean;
   gold: number;
   owned: string[];
