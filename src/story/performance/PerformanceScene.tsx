@@ -20,6 +20,7 @@ import { createPerformance, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
 import { TutorialFrame } from '../map/MapTutorial';
 import { performanceTutorialLines, performanceTutorialPlacement } from './tutorial';
+import { AudienceArrival } from './AudienceArrival';
 import './performance.css';
 
 const tutorialChild = audienceProfiles.find(profile => profile.group === '儿童')!;
@@ -132,9 +133,11 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
           <SpriteFrame sprite={upgraded ? art.upgradedSeat : art.seat} at={[x, y, 190]} />
           <SpriteFrame sprite={upgraded ? art.upgradedBadge : art.lockedArrow} at={[x + 138, y + 122, 79]} />
-          {seat.status === 'seated' && <output className="story-sprite" style={spriteStyle(art.seat, [x, y, 190])}>
-            {seat.planned?.name}
-          </output>}
+          {seat.status === 'seated' && <AudienceArrival key={seat.arrival} at={[x, y, 190]} name={seat.planned?.name}>
+            {seat.planned?.group === '儿童'
+              ? <SpriteFrame sprite={art.audienceChild} at={[2, 2, 186]} />
+              : <output>{seat.planned?.name}</output>}
+          </AudienceArrival>}
         </div>;
       }))}
     </section>

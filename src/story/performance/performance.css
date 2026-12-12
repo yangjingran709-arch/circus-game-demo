@@ -101,3 +101,78 @@
   translate: -20.09% -46.83%;
   transform-origin: 20.09% 46.83%;
 }
+
+.performance-arrival-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.performance-curtains {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.performance-curtain {
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  overflow: hidden;
+  animation: performance-curtain 2s both;
+}
+
+.performance-curtain-left {
+  --curtain-open: -100%;
+  left: 0;
+}
+
+.performance-curtain-right {
+  --curtain-open: 100%;
+  right: 0;
+}
+
+.performance-curtain-open { animation: performance-curtain-open-art 2s both; }
+.performance-curtain-closed { animation: performance-curtain-closed-art 2s both; }
+
+@keyframes performance-curtain-open-art {
+  0%, 8%, 92%, 100% { opacity: 1; }
+  25%, 75% { opacity: 0; }
+}
+
+@keyframes performance-curtain-closed-art {
+  0%, 8%, 92%, 100% { opacity: 0; }
+  25%, 75%, 84% { opacity: 1; }
+}
+
+.performance-arrival[data-curtain-active] .performance-arrival-content {
+  animation: performance-curtain-reveal 2s step-end both;
+}
+
+@keyframes performance-curtain {
+  0% {
+    transform: translateX(var(--curtain-open));
+    animation-timing-function: ease-out;
+  }
+  25%, 75% {
+    transform: translateX(0);
+    animation-timing-function: ease-in-out;
+  }
+  100% { transform: translateX(var(--curtain-open)); }
+}
+
+@keyframes performance-curtain-reveal {
+  0% { visibility: hidden; }
+  75%, 100% { visibility: visible; }
+}
+
+/* Keep the original continuous seam visible during the fully closed hold. */
+.performance-curtain-seam {
+  animation: performance-curtain-seam 2s step-end both;
+}
+
+@keyframes performance-curtain-seam {
+  0%, 75%, 100% { visibility: hidden; }
+  25% { visibility: visible; }
+}
