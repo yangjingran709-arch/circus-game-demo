@@ -32,8 +32,8 @@ function contains(rect: DOMRect, x: number, y: number) {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
 
-export function usePerformanceCards(limit: number, enabled: boolean, slotCount: number) {
-  const [stage, setStage] = useState<ProgramSlots>(() => Array(slotCount).fill(null));
+export function usePerformanceCards(limit: number, enabled: boolean, initialStage: readonly (string | null)[]) {
+  const [stage, setStage] = useState<ProgramSlots>(() => [...initialStage]);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [targetSlot, setTargetSlot] = useState<number | null>(null);
   const current = useRef<Flight | null>(null);

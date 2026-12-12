@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { startingGold } from '../data/economy';
+import { recruitSamples } from '../mechanics/demo';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 import { actOne } from '../story/config';
@@ -24,10 +25,11 @@ const afterPaint = () => new Promise<void>(resolve => requestAnimationFrame(() =
 
 export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
+  const [performanceIncome, setPerformanceIncome] = useState(0);
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, audience, hasSave, update } = useGame();
+  const { game, level, audience, hasSave, update } = useGame();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -40,6 +42,18 @@ export function ActOne() {
   useEffect(() => {
     if (onMap && !directMap && !directSelection && !directPerformance) navigate(paths.map, { replace: true });
   }, [onMap, directMap, directSelection, directPerformance, navigate]);
+
+  const finishPerformance = useCallback((income: number) => {
+    const success = income >= level.target;
+    update({
+      ...game,
+      gold: success ? game.gold + income + level.reward : game.gold,
+      result: { success, income, actual: true },
+      offers: success ? recruitSamples(game.owned, level.shopSize) : [],
+      checkpoint: paths.result,
+    });
+    navigate(paths.result, { replace: true });
+  }, [game, level, navigate, update]);
 
   function select(id: string) {
     setSelected(current => current.includes(id) || current.length >= 3 ? current : [...current, id]);
@@ -95,11 +109,11 @@ export function ActOne() {
     style={recruitmentMotionStyle} phase={directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
-      onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
+      onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
-      <StoryHud gold={onMap ? game.gold : startingGold} onMenu={next => {
+      <StoryHud gold={directPerformance ? game.gold + performanceIncome : onMap ? game.gold : startingGold} onMenu={next => {
         if (mapTransition.phase === 'clear') setMenu(next);
       }} />
       <MapTransition phase={mapTransition.phase} onFinish={mapTransition.finish}
@@ -107,7 +121,7 @@ export function ActOne() {
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : '返回剧情'}</Button>
-          {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
+          {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceIncome(0); setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
           {directSelection && menu === 'pause' && <Button onClick={returnToMap}>返回地图</Button>}
           {menu === 'pause' && <ActionLink to={paths.home}>返回主页</ActionLink>}</div>
       </Modal>}

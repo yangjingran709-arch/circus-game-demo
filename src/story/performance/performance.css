@@ -125,7 +125,7 @@
   inset-block: 0;
   width: 50%;
   overflow: hidden;
-  animation: performance-curtain 2s both;
+  animation: performance-curtain var(--curtain-duration) both;
 }
 
 .performance-curtain-left {
@@ -138,8 +138,8 @@
   right: 0;
 }
 
-.performance-curtain-open { animation: performance-curtain-open-art 2s both; }
-.performance-curtain-closed { animation: performance-curtain-closed-art 2s both; }
+.performance-curtain-open { animation: performance-curtain-open-art var(--curtain-duration) both; }
+.performance-curtain-closed { animation: performance-curtain-closed-art var(--curtain-duration) both; }
 
 @keyframes performance-curtain-open-art {
   0%, 8%, 92%, 100% { opacity: 1; }
@@ -152,7 +152,7 @@
 }
 
 .performance-arrival[data-curtain-active] .performance-arrival-content {
-  animation: performance-curtain-reveal 2s step-end both;
+  animation: performance-curtain-reveal var(--curtain-duration) step-end both;
 }
 
 @keyframes performance-curtain {
@@ -174,10 +174,82 @@
 
 /* Keep the original continuous seam visible during the fully closed hold. */
 .performance-curtain-seam {
-  animation: performance-curtain-seam 2s step-end both;
+  animation: performance-curtain-seam var(--curtain-duration) step-end both;
 }
 
 @keyframes performance-curtain-seam {
   0%, 75%, 100% { visibility: hidden; }
   25% { visibility: visible; }
 }
+
+.performance-arrival[data-paused] :is(.performance-curtain, .performance-curtain-open,
+  .performance-curtain-closed, .performance-curtain-seam, .performance-arrival-content, .performance-patience) {
+  animation-play-state: paused;
+}
+
+.performance-arrival[data-leaving] :is(.performance-arrival-content, .performance-patience) {
+  animation: patience-departure var(--curtain-duration) step-end both;
+}
+
+.performance-arrival[data-leaving][data-paused] :is(.performance-arrival-content, .performance-patience) {
+  animation-play-state: paused;
+}
+
+@keyframes patience-departure {
+  0% { visibility: visible; }
+  25%, 100% { visibility: hidden; }
+}
+
+.performance-patience {
+  overflow: hidden;
+  animation: patience-expand 280ms ease-out both;
+}
+
+@keyframes patience-expand {
+  from { clip-path: inset(0 44%); }
+  to { clip-path: inset(0); }
+}
+
+.performance-patience-side {
+  position: absolute;
+  top: 6%;
+  bottom: 6%;
+  overflow: hidden;
+}
+
+.performance-patience-side.negative { left: 1.2%; right: 52.2%; }
+.performance-patience-side.positive { left: 51.8%; right: 1.2%; }
+
+.performance-patience-side span {
+  position: absolute;
+  height: 100%;
+  transition: width 100ms linear;
+  box-sizing: border-box;
+}
+
+.performance-patience-side.negative span {
+  right: 0;
+  background: #ee5146;
+}
+
+.performance-patience-side.positive span {
+  left: 0;
+  background: #56b2bf;
+}
+
+.performance-patience-fill {
+  position: absolute;
+  inset: 0;
+  mask: url('../../assets/story/performance/patience-fill-mask.png') center / 100% 100%;
+}
+
+.performance-patience-side span { overflow: hidden; }
+.performance-patience-side span::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 1.5px;
+  background: #272b25;
+}
+.performance-patience-side.negative span::after { left: 0; }
+.performance-patience-side.positive span::after { right: 0; }

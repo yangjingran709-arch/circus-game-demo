@@ -24,7 +24,14 @@ export function Prepare() {
   return <Screen title="演出准备" subtitle={`目标 ${level.target} 金币 · ${level.seconds} 秒 · 流行技能：${game.popular.join(' / ') || '暂无'}`}
     footer={<><ActionLink to={paths.briefing}>关卡情报</ActionLink><ActionLink to={paths.animals}>动物管理</ActionLink>
       {level.night >= ritualNight && <ActionLink to={paths.ritual}>召唤与献祭</ActionLink>}
-      <Button primary onClick={() => navigate(paths.show, { state: { pageSession } })}>开始演出 →</Button></>}>
+      <Button primary onClick={() => {
+        if (!game.performanceTutorialComplete && !game.mapTutorialComplete) {
+          navigate(paths.show, { state: { pageSession } });
+          return;
+        }
+        update({ ...game, result: null, checkpoint: paths.performance });
+        navigate(paths.performance);
+      }}>开始演出 →</Button></>}>
     <div className="prepare-grid">
       <Panel title={`携带动物  ${game.carried.length} / ${carryLimit}`} className="carry">
         <div className="carry-list">{game.owned.map(id => {

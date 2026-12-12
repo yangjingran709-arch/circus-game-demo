@@ -78,7 +78,8 @@ export function createNightAudience(
     const limit = challenges >= progress.challengeSeats && supportedSkills.length > 0;
     const harder = profile.group !== '儿童' && profile.group !== '低苛刻';
     const combined = harder && preferenceRoll() < progress.comboChance;
-    const skillPool = limit && supportedSkills.length >= (combined ? 2 : 1) ? supportedSkills : unlockedSkills;
+    const requiredSkills = profile.group === '儿童' ? 1 : profile.group === '极度苛刻' ? 3 : 2;
+    const skillPool = limit && supportedSkills.length >= requiredSkills ? supportedSkills : unlockedSkills;
     const chooseSkill = (pool: Skill[]) => pickWeighted(pool, skill =>
       (ownedSkills.has(skill) ? progress.ownedBias : 1) *
       (profile.preferences.includes(skill) ? 2 : 1) * (popular.includes(skill) ? 1.2 : 1), preferenceRoll());
@@ -86,7 +87,11 @@ export function createNightAudience(
     const preferences = [firstSkill];
     const tagRequirements: TagRequirement[] = [];
     const remaining = skillPool.filter(skill => skill !== firstSkill);
-    if (combined && remaining.length) preferences.push(chooseSkill(remaining));
+    while (!profile.special && preferences.length < requiredSkills && remaining.length) {
+      const next = chooseSkill(remaining);
+      preferences.push(next);
+      remaining.splice(remaining.indexOf(next), 1);
+    }
 
     if (preferenceRoll() < progress.tagChance) {
       const pool = [...unlockedTags];

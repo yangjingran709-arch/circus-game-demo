@@ -6,7 +6,7 @@ import { mothSelfBurn } from '../../data/animalFears';
 import type { AnimalStatus } from '../../data/animals';
 import { audienceProfiles } from '../../data/audienceProfiles';
 import { levels, seatCount } from '../../data/levels';
-import type { NightPhase } from '../../data/nightPhases';
+import { nightPhaseAt } from '../../data/nightPhases';
 import { audienceArrivalTimes, createNightAudience, type NightAudience } from '../../mechanics/nightAudience';
 import type { Session } from '../../state/session';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
@@ -16,7 +16,8 @@ import { programTagTotals, type SelectionCard } from '../selection/programSelect
 import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
 import { performanceArt as art } from './art';
-import { createPerformance, updatePerformance } from './state';
+import { stagePatienceContext } from '../../mechanics/audiencePatience';
+import { createPerformance, patienceStepMs, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
 import { TutorialFrame } from '../map/MapTutorial';
 import { performanceTutorialLines, performanceTutorialPlacement } from './tutorial';
@@ -39,54 +40,71 @@ const badges = [
 const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
-export function PerformanceScene({ game, audience, interactive, onTutorialComplete }: {
+export function PerformanceScene({ game, audience, interactive, onTutorialComplete, onIncome, onFinish }: {
   game: Session;
   audience: NightAudience;
   interactive: boolean;
   onTutorialComplete: () => void;
+  onIncome: (income: number) => void;
+  onFinish: (income: number) => void;
 }) {
   const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
   const nextArrival = useRef(0);
+  const lastTick = useRef(0);
+  const [hidden, setHidden] = useState(document.hidden);
+  useEffect(() => {
+    const syncVisibility = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => document.removeEventListener('visibilitychange', syncVisibility);
+  }, []);
+  useEffect(() => onIncome(performance.income), [onIncome, performance.income]);
+  useEffect(() => {
+    if (performance.phase === 'complete') onFinish(performance.income);
+  }, [onFinish, performance.phase, performance.income]);
   const [tutorialVisible, setTutorialVisible] = useState(false);
   const needsTutorial = game.performanceTutorialComplete !== true;
-  const playing = interactive && !needsTutorial;
+  const playing = interactive && !hidden && !needsTutorial;
 
   useEffect(() => {
-    if (!interactive || !needsTutorial || tutorialVisible) return;
+    if (!interactive || hidden || !needsTutorial || tutorialVisible) return;
     const timer = window.setTimeout(() => {
       const profile = createNightAudience(game, '入夜').members.find(item => item.profile.group === '儿童')?.profile
         ?? { ...tutorialChild, preferences: [...tutorialChild.preferences], tagRequirements: [] };
-      dispatch({ type: 'audience-enter', seat: 0, profile });
+      dispatch({ type: 'audience-enter', seat: 0, profile, at: 0, upgraded: game.seats.includes(0) });
       nextArrival.current = 1;
       setTutorialVisible(true);
     }, 2000);
     return () => clearTimeout(timer);
-  }, [game, interactive, needsTutorial, tutorialVisible]);
+  }, [game, hidden, interactive, needsTutorial, tutorialVisible]);
   const activeSeats = Math.min(audience.members.length, seatRows.length * seatColumns.length);
   const arrivalTimes = useMemo(() => audienceArrivalTimes(game.audienceSeed ?? 0, game.night, activeSeats),
     [game.audienceSeed, game.night, activeSeats]);
-  const tick = useCallback((elapsedMs: number, phase: NightPhase, finished: boolean) => {
-    if (finished) {
-      if (performance.phase !== 'complete') dispatch({ type: 'phase', phase: 'complete' });
-      return;
-    }
-    if (performance.phase === 'ready') dispatch({ type: 'phase', phase: 'performing' });
-    if (nextArrival.current >= arrivalTimes.length || elapsedMs < arrivalTimes[nextArrival.current]) return;
-    const incoming = createNightAudience(game, phase);
-    while (nextArrival.current < arrivalTimes.length && elapsedMs >= arrivalTimes[nextArrival.current]) {
-      const seat = nextArrival.current++;
-      dispatch({ type: 'audience-enter', seat, profile: incoming.members[seat].profile });
-    }
-  }, [arrivalTimes, game, performance.phase]);
   const level = levels[game.night - 1];
   const cards = game.carried.map<SelectionCard>(id => {
     const injuries = id === mothSelfBurn.animalId ? game.mothBurn?.injuries ?? 0 : 0;
     const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
     return { id, status, level: 1 };
   });
-  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete', stageColumns.length * stageRows.length);
+  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete', game.stage);
   const cardsById = new Map(cards.map(card => [card.id, card]));
   const totals = programTagTotals(drag.stage, cardsById);
+  const stage = stagePatienceContext(drag.stage.flatMap(id => {
+    const card = id ? cardsById.get(id) : undefined;
+    return card ? [card] : [];
+  }), totals);
+  const tick = useCallback((elapsedMs: number, _phase: ReturnType<typeof nightPhaseAt>, finished: boolean) => {
+    while (lastTick.current + patienceStepMs <= elapsedMs + 1e-7) {
+      const at = lastTick.current += patienceStepMs;
+      const phase = nightPhaseAt(game.night, at / (level.seconds * 1000));
+      while (nextArrival.current < arrivalTimes.length && at >= arrivalTimes[nextArrival.current]) {
+        const seat = nextArrival.current++;
+        const profile = createNightAudience(game, phase).members[seat].profile;
+        dispatch({ type: 'audience-enter', seat, profile, at, upgraded: game.seats.includes(seat) });
+      }
+      dispatch({ type: 'tick', at, stage, game, phase });
+    }
+    if (finished && performance.phase !== 'complete') dispatch({ type: 'complete' });
+  }, [arrivalTimes, game, level.seconds, performance.phase, stage]);
   const waiting = cards.filter(card => !drag.stage.includes(card.id));
   const compact = !!drag.flight && !drag.flight.fromStage &&
     (!drag.flight.target || 'slot' in drag.flight.target);
@@ -133,7 +151,8 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
           <SpriteFrame sprite={upgraded ? art.upgradedSeat : art.seat} at={[x, y, 190]} />
           <SpriteFrame className="performance-seat-badge" sprite={upgraded ? art.upgradedBadge : art.lockedArrow} at={[x + 138, y + 122, 79]} />
-          {seat.status === 'seated' && <AudienceArrival key={seat.arrival} at={[x, y, 190]} name={seat.planned?.name}>
+          {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}
+            name={seat.planned?.name} patience={seat.patience} leaving={seat.status === 'leaving'} paused={!interactive || hidden}>
             {seat.planned?.group === '儿童'
               ? <SpriteFrame sprite={art.audienceChild} at={[2, 2, 186]} />
               : <output>{seat.planned?.name}</output>}

@@ -15,7 +15,7 @@ export interface Session {
   seats: number[];
   popular: Skill[];
   offers: string[];
-  result: { success: boolean; income: number } | null;
+  result: { success: boolean; income: number; actual?: true } | null;
   checkpoint: Checkpoint;
   mapTutorialComplete?: boolean;
   performanceTutorialComplete?: boolean;

@@ -1,47 +1,93 @@
-import type { NightAudience } from '../../mechanics/nightAudience';
+import { createNightAudience, type NightAudience } from '../../mechanics/nightAudience';
+import { atTagThreshold, patienceRate, type AudienceMember, type PatienceStage } from '../../mechanics/audiencePatience';
+import type { NightPhase } from '../../data/nightPhases';
 import type { Session } from '../../state/session';
 
-type PerformancePhase = 'ready' | 'performing' | 'intermission' | 'complete';
+export const patienceStepMs = 100;
+export const curtainDurationMs = 2000;
+
 type AudienceSeat = {
-  planned: NightAudience['members'][number]['profile'] | null;
-  status: 'waiting' | 'seated' | 'departed';
+  planned: AudienceMember | null;
+  status: 'waiting' | 'seated' | 'leaving' | 'departed';
   patience: number | null;
   arrival: number;
+  readyAt: number;
+  refresh: number;
 };
 type PerformanceState = {
-  phase: PerformancePhase;
+  phase: 'ready' | 'performing' | 'complete';
   seats: AudienceSeat[];
-  result: Session['result'];
+  income: number;
 };
 
 export type PerformanceEvent =
-  | { type: 'phase'; phase: PerformancePhase }
-  | { type: 'audience-enter'; seat: number; profile: NonNullable<AudienceSeat['planned']> }
-  | { type: 'audience-state'; seat: number; status: 'seated' | 'departed'; patience: number }
-  | { type: 'result'; result: NonNullable<Session['result']> };
+  | { type: 'audience-enter'; seat: number; profile: AudienceMember; at: number; upgraded: boolean }
+  | { type: 'tick'; at: number; stage: PatienceStage; game: Session; phase: NightPhase }
+  | { type: 'complete' };
 
 export function createPerformance({ audience, seatCount }: { audience: NightAudience; seatCount: number }): PerformanceState {
   return {
     phase: 'ready',
     seats: Array.from({ length: seatCount }, (_, index) => ({
       planned: audience.members[index]?.profile ?? null,
-      status: 'waiting',
-      patience: null,
-      arrival: 0,
+      status: 'waiting', patience: null, arrival: 0, readyAt: 0, refresh: 0,
     })),
-    result: null,
+    income: 0,
+  };
+}
+
+function admit(seat: AudienceSeat, profile: AudienceMember, at: number, upgraded: boolean): AudienceSeat {
+  return {
+    planned: profile, status: 'seated', patience: Math.min(100, profile.patience + (upgraded ? 15 : 0)),
+    arrival: seat.arrival + 1, readyAt: at + curtainDurationMs, refresh: 0,
   };
 }
 
 export function updatePerformance(state: PerformanceState, event: PerformanceEvent): PerformanceState {
-  if (event.type === 'phase') return { ...state, phase: event.phase };
-  if (event.type === 'result') return { ...state, phase: 'complete', result: event.result };
-  const seat = state.seats[event.seat];
-  if (!seat?.planned) return state;
-  if (event.type === 'audience-enter' && seat.status === 'seated') return state;
-  if (event.type === 'audience-state' && seat.status !== 'seated') return state;
-  const next: AudienceSeat = event.type === 'audience-enter'
-    ? { planned: event.profile, status: 'seated', patience: event.profile.patience, arrival: seat.arrival + 1 }
-    : { ...seat, status: event.status, patience: event.patience };
-  return { ...state, seats: state.seats.map((item, index) => index === event.seat ? next : item) };
+  if (state.phase === 'complete') return state;
+  if (event.type === 'complete') {
+    return { ...state, phase: 'complete', seats: state.seats.map(seat => ({
+      ...seat, planned: null, status: 'departed', patience: null,
+    })) };
+  }
+  if (event.type === 'audience-enter') {
+    const seat = state.seats[event.seat];
+    if (seat?.status !== 'waiting' || !seat.planned) return state;
+    return { ...state, income: state.income + event.profile.admission, seats: state.seats.map((item, index) =>
+      index === event.seat ? admit(item, event.profile, event.at, event.upgraded) : item) };
+  }
+
+  let income = state.income;
+  const { at, stage, game, phase } = event;
+  const interval = atTagThreshold(stage.totals.势众, 5000, 4000, 3000);
+  const seats = state.seats.map((seat, index): AudienceSeat => {
+    if (seat.status === 'leaving') {
+      return at < seat.readyAt ? seat : { ...seat, status: 'departed', planned: null, patience: null };
+    }
+    if (seat.status === 'departed') {
+      const refresh = seat.refresh + patienceStepMs / interval;
+      if (refresh < 1 - 1e-9) return { ...seat, refresh };
+      const audienceSeed = (game.audienceSeed ?? 0) ^ Math.imul(index + 1, 0x517cc1b7) ^ Math.imul(seat.arrival, 0x9e3779b9);
+      const incoming = createNightAudience({ ...game, audienceSeed }, phase).members;
+      const profile = incoming[index % incoming.length].profile;
+      income += profile.admission;
+      return admit(seat, profile, at, game.seats.includes(index));
+    }
+    const profile = seat.planned;
+    if (seat.status !== 'seated' || !profile || seat.patience === null || at <= seat.readyAt) return seat;
+
+    const rate = patienceRate(profile, stage, game.seats.includes(index));
+    const value = seat.patience + rate * patienceStepMs / 1000;
+    const patience = value >= 100 - 1e-9 ? 100 : value <= -100 + 1e-9 ? -100 : value;
+    if (Math.abs(patience) < 100) {
+      if (profile.name === '小偷' && Math.floor((at - seat.readyAt) / 8000) >
+        Math.floor((at - patienceStepMs - seat.readyAt) / 8000)) {
+        income -= Math.min(10, Math.max(0, game.gold + income));
+      }
+      return { ...seat, patience };
+    }
+    if (patience === 100) income += Math.round(profile.reward * (profile.special && stage.totals.怪诞 >= 4 ? 1.2 : 1));
+    return { ...seat, status: 'leaving', patience, readyAt: at + curtainDurationMs };
+  });
+  return { phase: 'performing', seats, income };
 }

@@ -1,3 +1,4 @@
+import patience from '../../assets/story/performance/patience.png';
 import audienceChild from '../../assets/story/performance/audience_character.png';
 import curtainClosed from '../../assets/story/performance/curtain_closed_reference.png';
 import curtainRight from '../../assets/story/performance/curtain_right_panel.png';
@@ -23,6 +24,7 @@ export const performanceArt = {
   curtainRight: { src: curtainRight, size: [313, 499], ink: [35, 23, 258, 461] },
   curtainClosed: { src: curtainClosed, size: [494, 529], ink: [24, 34, 467, 477] },
   audienceChild: { src: audienceChild, size: [477, 529], ink: [19, 43, 456, 479] },
+  patience: { src: patience, size: [536, 168], ink: [46, 47, 487, 137] },
   clockHand: { src: clockHand, size: [214, 252], ink: [37, 106, 174, 168] },
   panel: { src: panel, size: [759, 1861], ink: [60, 117, 671, 1768] },
   stageSlot: { src: stageSlot, size: [619, 819], ink: [48, 57, 562, 778] },
