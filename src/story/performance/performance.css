@@ -111,6 +111,13 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Follow the opening shared by both seat textures, inside the ink on all four sides.
+     Clip only the portrait layer so the original frame remains visible through it. */
+  clip-path: polygon(
+    13% 11.8%, 59% 11.7%, 89% 12%, 88.9% 26%, 88.7% 47%,
+    88.2% 72%, 88% 90.2%, 53% 90%, 11.2% 89.9%,
+    11.2% 72%, 11.9% 48%, 12.6% 28%
+  );
 }
 
 .performance-curtains {
