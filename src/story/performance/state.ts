@@ -15,7 +15,7 @@ type PerformanceState = {
 
 export type PerformanceEvent =
   | { type: 'phase'; phase: PerformancePhase }
-  | { type: 'audience-enter'; seat: number }
+  | { type: 'audience-enter'; seat: number; profile: NonNullable<AudienceSeat['planned']> }
   | { type: 'audience-state'; seat: number; status: 'seated' | 'departed'; patience: number }
   | { type: 'result'; result: NonNullable<Session['result']> };
 
@@ -36,10 +36,10 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
   if (event.type === 'result') return { ...state, phase: 'complete', result: event.result };
   const seat = state.seats[event.seat];
   if (!seat?.planned) return state;
-  if (event.type === 'audience-enter' && seat.status !== 'waiting') return state;
+  if (event.type === 'audience-enter' && seat.status === 'seated') return state;
   if (event.type === 'audience-state' && seat.status !== 'seated') return state;
   const next: AudienceSeat = event.type === 'audience-enter'
-    ? { ...seat, status: 'seated', patience: seat.planned.patience }
+    ? { planned: event.profile, status: 'seated', patience: event.profile.patience }
     : { ...seat, status: event.status, patience: event.patience };
   return { ...state, seats: state.seats.map((item, index) => index === event.seat ? next : item) };
 }

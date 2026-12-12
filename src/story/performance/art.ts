@@ -1,5 +1,6 @@
 import background from '../../assets/story/selection/background.jpg';
 import type { Sprite } from '../art';
+import clockHand from '../../assets/story/performance/clock-hand.png';
 import panel from '../../assets/story/performance/panel.png';
 import stageSlot from '../../assets/story/performance/stage-slot.png';
 import seat from '../../assets/story/performance/seat.png';
@@ -14,6 +15,7 @@ import oddity from '../../assets/story/performance/oddity.png';
 
 export const performanceArt = {
   background: { src: background, size: [5086, 2862], ink: [0, 0, 5086, 2862] },
+  clockHand: { src: clockHand, size: [214, 252], ink: [37, 106, 174, 168] },
   panel: { src: panel, size: [759, 1861], ink: [60, 117, 671, 1768] },
   stageSlot: { src: stageSlot, size: [619, 819], ink: [48, 57, 562, 778] },
   seat: { src: seat, size: [517, 517], ink: [29, 35, 471, 478] },

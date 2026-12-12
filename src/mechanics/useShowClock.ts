@@ -1,25 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export function useShowClock(seconds: number, paused: boolean) {
-  const [remaining, setRemaining] = useState(seconds * 1000);
-  const finished = remaining === 0;
+export function useShowClock(seconds: number, paused: boolean, smooth = false) {
+  const total = seconds * 1000;
+  const elapsed = useRef(0);
+  const [remaining, setRemaining] = useState(total);
 
   useEffect(() => {
-    if (paused || finished) return;
-    let previous = performance.now();
-    const reset = () => { previous = performance.now(); };
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const elapsed = now - previous;
-      previous = now;
-      if (!document.hidden) setRemaining(time => Math.max(0, time - elapsed));
-    }, 100);
-    document.addEventListener('visibilitychange', reset);
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', reset);
-    };
-  }, [paused, finished]);
+    elapsed.current = 0;
+    setRemaining(total);
+  }, [total]);
 
-  return { secondsLeft: Math.ceil(remaining / 1000), progress: 1 - remaining / (seconds * 1000) };
+  useEffect(() => {
+    if (paused || elapsed.current >= total) return;
+    let frame = 0;
+    let previous: number | null = null;
+    let lastRender = elapsed.current;
+
+    function tick(now: number) {
+      if (previous !== null) elapsed.current = Math.min(total, elapsed.current + now - previous);
+      previous = now;
+      if (smooth || elapsed.current - lastRender >= 100 || elapsed.current === total) {
+        lastRender = elapsed.current;
+        setRemaining(total - elapsed.current);
+      }
+      if (elapsed.current < total) frame = requestAnimationFrame(tick);
+    }
+
+    function syncVisibility() {
+      cancelAnimationFrame(frame);
+      previous = null;
+      if (!document.hidden && elapsed.current < total) frame = requestAnimationFrame(tick);
+    }
+
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
+  }, [paused, smooth, total]);
+
+  return { secondsLeft: Math.ceil(remaining / 1000), progress: 1 - remaining / total, elapsedMs: total - remaining };
 }

@@ -24,6 +24,7 @@ const afterPaint = () => new Promise<void>(resolve => requestAnimationFrame(() =
 
 export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
+  const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
   const { game, audience, hasSave, update } = useGame();
@@ -93,7 +94,7 @@ export function ActOne() {
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
-    performance={directPerformance && <PerformanceScene game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'} />}
+    performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'} />}
     map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
@@ -105,6 +106,7 @@ export function ActOne() {
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : '返回剧情'}</Button>
+          {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
           {directSelection && menu === 'pause' && <Button onClick={returnToMap}>返回地图</Button>}
           {menu === 'pause' && <ActionLink to={paths.home}>返回主页</ActionLink>}</div>
       </Modal>}

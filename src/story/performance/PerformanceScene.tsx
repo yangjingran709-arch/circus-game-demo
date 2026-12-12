@@ -1,11 +1,12 @@
-import { useReducer } from 'react';
+import { useCallback, useMemo, useReducer, useRef } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { CardFan } from '../../components/cards/CardFan';
 import { animalCardSize } from '../../components/cards/cardLayout';
 import { mothSelfBurn } from '../../data/animalFears';
 import type { AnimalStatus } from '../../data/animals';
 import { levels, seatCount } from '../../data/levels';
-import type { NightAudience } from '../../mechanics/nightAudience';
+import type { NightPhase } from '../../data/nightPhases';
+import { audienceArrivalTimes, createNightAudience, type NightAudience } from '../../mechanics/nightAudience';
 import type { Session } from '../../state/session';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
 import { referenceScale } from '../layout';
@@ -15,6 +16,7 @@ import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
 import { performanceArt as art } from './art';
 import { createPerformance, updatePerformance } from './state';
+import { PerformanceClock, performancePanelAt } from './PerformanceClock';
 import './performance.css';
 
 const stageColumns = [370, 624];
@@ -32,14 +34,31 @@ const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
 export function PerformanceScene({ game, audience, interactive }: { game: Session; audience: NightAudience; interactive: boolean }) {
-  const [performance] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
+  const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
+  const nextArrival = useRef(0);
+  const activeSeats = Math.min(audience.members.length, seatRows.length * seatColumns.length);
+  const arrivalTimes = useMemo(() => audienceArrivalTimes(game.audienceSeed ?? 0, game.night, activeSeats),
+    [game.audienceSeed, game.night, activeSeats]);
+  const tick = useCallback((elapsedMs: number, phase: NightPhase, finished: boolean) => {
+    if (finished) {
+      if (performance.phase !== 'complete') dispatch({ type: 'phase', phase: 'complete' });
+      return;
+    }
+    if (performance.phase === 'ready') dispatch({ type: 'phase', phase: 'performing' });
+    if (nextArrival.current >= arrivalTimes.length || elapsedMs < arrivalTimes[nextArrival.current]) return;
+    const incoming = createNightAudience(game, phase);
+    while (nextArrival.current < arrivalTimes.length && elapsedMs >= arrivalTimes[nextArrival.current]) {
+      const seat = nextArrival.current++;
+      dispatch({ type: 'audience-enter', seat, profile: incoming.members[seat].profile });
+    }
+  }, [arrivalTimes, game, performance.phase]);
   const level = levels[game.night - 1];
   const cards = game.carried.map<SelectionCard>(id => {
     const injuries = id === mothSelfBurn.animalId ? game.mothBurn?.injuries ?? 0 : 0;
     const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
     return { id, status, level: 1 };
   });
-  const drag = usePerformanceCards(level.stage.length, interactive, stageColumns.length * stageRows.length);
+  const drag = usePerformanceCards(level.stage.length, interactive && performance.phase !== 'complete', stageColumns.length * stageRows.length);
   const cardsById = new Map(cards.map(card => [card.id, card]));
   const totals = programTagTotals(drag.stage, cardsById);
   const waiting = cards.filter(card => !drag.stage.includes(card.id));
@@ -95,7 +114,8 @@ export function PerformanceScene({ game, audience, interactive }: { game: Sessio
       }))}
     </section>
     <section aria-label="演出统计和信息">
-      <SpriteFrame sprite={art.panel} at={[1709, 161, 264]} />
+      <SpriteFrame sprite={art.panel} at={performancePanelAt} />
+      <PerformanceClock night={game.night} seconds={level.seconds} paused={!interactive} onTick={tick} />
     </section>
     <div className="performance-hand" inert={!interactive}>
       <div className="performance-return-zone" data-card-return-zone />

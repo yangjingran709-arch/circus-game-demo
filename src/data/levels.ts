@@ -1,5 +1,5 @@
 export const stageSize = 6;
-export const seatCount = 10;
+export const seatCount = 8;
 export const carryLimit = 10;
 export const ritualNight = 5;
 

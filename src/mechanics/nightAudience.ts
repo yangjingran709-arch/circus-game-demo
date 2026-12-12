@@ -4,6 +4,7 @@ import { audienceGroups } from '../data/audience';
 import { audienceProfiles, type AudienceProfile } from '../data/audienceProfiles';
 import { audienceProgression } from '../data/audienceProgression';
 import { levels } from '../data/levels';
+import { phaseWeightMultipliers, type NightPhase } from '../data/nightPhases';
 import type { Skill } from '../data/skills';
 import { tags, type Tag } from '../data/tags';
 import type { Session } from '../state/session';
@@ -42,8 +43,21 @@ function pickWeighted<T>(items: readonly T[], weight: (item: T) => number, roll:
   return items[items.length - 1];
 }
 
-export function createNightAudience({ night, popular, owned, audienceSeed = 0, mothBurn }: AudienceInput): NightAudience {
-  const { composition, seats } = levels[night - 1];
+export function audienceWeights(night: number, phase?: NightPhase) {
+  return levels[night - 1].composition.map((weight, index) =>
+    weight * (phase ? phaseWeightMultipliers[phase][index] : 1));
+}
+
+export function audienceArrivalTimes(seed: number, night: number, count: number) {
+  const roll = seededRandom(seed ^ Math.imul(night, 0x517cc1b7));
+  return Array.from({ length: count }, () => roll() * 3000).sort((a, b) => a - b);
+}
+
+export function createNightAudience(
+  { night, popular, owned, audienceSeed = 0, mothBurn }: AudienceInput,
+  phase?: NightPhase,
+): NightAudience {
+  const { seats } = levels[night - 1];
   const progress = [...audienceProgression].reverse().find(stage => night >= stage.firstNight)!;
   const unlocked = animals.filter(animal => animal.tier <= progress.abilityTier);
   const available = animals.filter(animal => owned.includes(animal.id) &&
@@ -93,7 +107,8 @@ export function createNightAudience({ night, popular, owned, audienceSeed = 0, m
     return { preferences, tagRequirements };
   }
 
-  const groups = audienceGroups.map((group, index) => ({ group, weight: composition[index] }));
+  const weights = audienceWeights(night, phase);
+  const groups = audienceGroups.map((group, index) => ({ group, weight: weights[index] }));
   const members = Array.from({ length: count }, (_, seat) => {
     // One draw per interval gives variety without volatile all-easy/all-hard nights.
     const { group } = pickWeighted(groups, item => item.weight, (seat + crowdRoll()) / count);
