@@ -1,3 +1,4 @@
+import { normalizeAudienceSeats, type AudienceSeatId } from '../data/audienceSeats';
 import { animalsById } from '../data/animals';
 import { levels, stageSize } from '../data/levels';
 import { startingGold } from '../data/economy';
@@ -12,7 +13,7 @@ export interface Session {
   owned: string[];
   carried: string[];
   stage: (string | null)[];
-  seats: number[];
+  seats: AudienceSeatId[];
   popular: Skill[];
   offers: string[];
   result: { success: boolean; income: number; actual?: true } | null;
@@ -43,6 +44,7 @@ export function loadSession(): Session | null {
       save.stage.length !== stageSize) {
       return null;
     }
+    save.seats = normalizeAudienceSeats(save.seats);
     // Older saves can still contain the removed animal in a roster or shop.
     save.owned = save.owned.filter(id => id !== 'gecko');
     save.carried = save.carried.filter(id => id !== 'gecko');

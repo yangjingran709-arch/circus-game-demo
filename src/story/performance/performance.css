@@ -253,3 +253,34 @@
 }
 .performance-patience-side.negative span::after { left: 0; }
 .performance-patience-side.positive span::after { right: 0; }
+
+.performance-seat > .performance-seat-reveal {
+  z-index: 1;
+  animation: performance-seat-upgrade 520ms ease-out both;
+}
+
+@keyframes performance-seat-upgrade {
+  from { clip-path: circle(0.5% at center); }
+  to { clip-path: circle(72% at center); }
+}
+
+.performance-seat-badge {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #fff5de;
+  font: 800 18px/1 system-ui, sans-serif;
+  text-shadow: 0 1px 2px #522015;
+  opacity: 1;
+}
+
+.performance-seat-badge:not(:disabled) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.performance-seat-badge span { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-seat > .performance-seat-reveal { animation-duration: 1ms; }
+}

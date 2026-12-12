@@ -1,3 +1,4 @@
+import { audienceSeatIds } from '../data/audienceSeats';
 import { useNavigate } from 'react-router-dom';
 import { Screen } from '../components/Layout';
 import { ActionLink, Button, Panel } from '../components/UI';
@@ -9,7 +10,7 @@ import { pageSession, paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 
 export function Prepare() {
-  const { game, level, update } = useGame();
+  const { game, level, update, upgradeSeat } = useGame();
   const navigate = useNavigate();
 
   function toggleCarry(id: string) {
@@ -56,9 +57,9 @@ export function Prepare() {
       <Panel title="座椅升级" className="seat-prep">
         <p>每席 {seatPrice} 金币 · 永久升级一次</p>
         <div className="seat-buttons">{Array.from({ length: level.seats }, (_, index) =>
-          <Button key={index} disabled={game.seats.includes(index) || game.gold < seatPrice}
-            onClick={() => update({ ...game, gold: game.gold - seatPrice, seats: [...game.seats, index] })}>
-            {index + 1} 号席 · {game.seats.includes(index) ? '已升级' : game.gold < seatPrice ? '金币不足' : '升级'}
+          <Button key={index} disabled={game.seats.includes(audienceSeatIds[index]) || game.gold < seatPrice}
+            onClick={() => upgradeSeat(audienceSeatIds[index])}>
+            {index + 1} 号席 · {game.seats.includes(audienceSeatIds[index]) ? '已升级' : game.gold < seatPrice ? '金币不足' : '升级'}
           </Button>)}</div>
       </Panel>
     </div>

@@ -1,3 +1,5 @@
+import { audienceSeatIds, type AudienceSeatId } from '../../data/audienceSeats';
+import { SeatUpgrade } from './SeatUpgrade';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { CardFan } from '../../components/cards/CardFan';
@@ -40,13 +42,15 @@ const badges = [
 const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
-export function PerformanceScene({ game, audience, interactive, onTutorialComplete, onIncome, onFinish }: {
+export function PerformanceScene({ game, audience, interactive, onTutorialComplete, onIncome, onFinish, onUpgradeSeat, spentIncome }: {
   game: Session;
   audience: NightAudience;
   interactive: boolean;
   onTutorialComplete: () => void;
   onIncome: (income: number) => void;
   onFinish: (income: number) => void;
+  onUpgradeSeat: (id: AudienceSeatId) => boolean;
+  spentIncome: number;
 }) {
   const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount }, createPerformance);
   const nextArrival = useRef(0);
@@ -70,7 +74,7 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
     const timer = window.setTimeout(() => {
       const profile = createNightAudience(game, '入夜').members.find(item => item.profile.group === '儿童')?.profile
         ?? { ...tutorialChild, preferences: [...tutorialChild.preferences], tagRequirements: [] };
-      dispatch({ type: 'audience-enter', seat: 0, profile, at: 0, upgraded: game.seats.includes(0) });
+      dispatch({ type: 'audience-enter', seat: 0, profile, at: 0, upgraded: game.seats.includes(audienceSeatIds[0]) });
       nextArrival.current = 1;
       setTutorialVisible(true);
     }, 2000);
@@ -99,12 +103,12 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
       while (nextArrival.current < arrivalTimes.length && at >= arrivalTimes[nextArrival.current]) {
         const seat = nextArrival.current++;
         const profile = createNightAudience(game, phase).members[seat].profile;
-        dispatch({ type: 'audience-enter', seat, profile, at, upgraded: game.seats.includes(seat) });
+        dispatch({ type: 'audience-enter', seat, profile, at, upgraded: game.seats.includes(audienceSeatIds[seat]) });
       }
-      dispatch({ type: 'tick', at, stage, game, phase });
+      dispatch({ type: 'tick', at, stage, game, spentIncome, phase });
     }
     if (finished && performance.phase !== 'complete') dispatch({ type: 'complete' });
-  }, [arrivalTimes, game, level.seconds, performance.phase, stage]);
+  }, [arrivalTimes, game, level.seconds, performance.phase, spentIncome, stage]);
   const waiting = cards.filter(card => !drag.stage.includes(card.id));
   const compact = !!drag.flight && !drag.flight.fromStage &&
     (!drag.flight.target || 'slot' in drag.flight.target);
@@ -145,12 +149,13 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
     <section aria-label="观众席">
       {seatRows.flatMap((y, row) => seatColumns.map((x, column) => {
         const index = row * seatColumns.length + column;
-        const upgraded = game.seats.includes(index);
+        const upgraded = game.seats.includes(audienceSeatIds[index]);
         const seat = performance.seats[index];
-        return <div key={index} className="performance-seat" data-audience-seat={index} data-status={seat.status}
+        return <div key={audienceSeatIds[index]} className="performance-seat" data-audience-seat={index} data-status={seat.status}
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
-          <SpriteFrame sprite={upgraded ? art.upgradedSeat : art.seat} at={[x, y, 190]} />
-          <SpriteFrame className="performance-seat-badge" sprite={upgraded ? art.upgradedBadge : art.lockedArrow} at={[x + 138, y + 122, 79]} />
+          <SeatUpgrade x={x} y={y} number={index + 1} upgraded={upgraded}
+            eligible={interactive && index < level.seats && performance.phase !== 'complete'}
+            balance={game.gold + performance.income - spentIncome} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
           {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}
             name={seat.planned?.name} patience={seat.patience} leaving={seat.status === 'leaving'} paused={!interactive || hidden}>
             {seat.planned?.group === '儿童'

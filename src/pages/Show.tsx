@@ -1,3 +1,4 @@
+import { audienceSeatIds } from '../data/audienceSeats';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import { CardFan } from '../components/cards/CardFan';
@@ -76,7 +77,7 @@ export function Show() {
           const profile = audience.members[index]?.profile;
           const open = index < level.seats;
           return <div className={open ? 'seat' : 'seat locked'} key={index}>
-            <strong>{index + 1} 号席{game.seats.includes(index) ? ' · 已升级' : ''}</strong>
+            <strong>{index + 1} 号席{game.seats.includes(audienceSeatIds[index]) ? ' · 已升级' : ''}</strong>
             {profile ? <>
               <Placeholder label={profile.name} />
               <small>偏好 {profile.preferences.join('、')}</small>

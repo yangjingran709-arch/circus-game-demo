@@ -1,3 +1,4 @@
+import { audienceSeatIds } from '../../data/audienceSeats';
 import { createNightAudience, type NightAudience } from '../../mechanics/nightAudience';
 import { atTagThreshold, patienceRate, type AudienceMember, type PatienceStage } from '../../mechanics/audiencePatience';
 import type { NightPhase } from '../../data/nightPhases';
@@ -22,7 +23,7 @@ type PerformanceState = {
 
 export type PerformanceEvent =
   | { type: 'audience-enter'; seat: number; profile: AudienceMember; at: number; upgraded: boolean }
-  | { type: 'tick'; at: number; stage: PatienceStage; game: Session; phase: NightPhase }
+  | { type: 'tick'; at: number; stage: PatienceStage; game: Session; spentIncome: number; phase: NightPhase }
   | { type: 'complete' };
 
 export function createPerformance({ audience, seatCount }: { audience: NightAudience; seatCount: number }): PerformanceState {
@@ -58,7 +59,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
   }
 
   let income = state.income;
-  const { at, stage, game, phase } = event;
+  const { at, stage, game, spentIncome, phase } = event;
   const interval = atTagThreshold(stage.totals.势众, 5000, 4000, 3000);
   const seats = state.seats.map((seat, index): AudienceSeat => {
     if (seat.status === 'leaving') {
@@ -71,18 +72,18 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
       const incoming = createNightAudience({ ...game, audienceSeed }, phase).members;
       const profile = incoming[index % incoming.length].profile;
       income += profile.admission;
-      return admit(seat, profile, at, game.seats.includes(index));
+      return admit(seat, profile, at, game.seats.includes(audienceSeatIds[index]));
     }
     const profile = seat.planned;
     if (seat.status !== 'seated' || !profile || seat.patience === null || at <= seat.readyAt) return seat;
 
-    const rate = patienceRate(profile, stage, game.seats.includes(index));
+    const rate = patienceRate(profile, stage, game.seats.includes(audienceSeatIds[index]));
     const value = seat.patience + rate * patienceStepMs / 1000;
     const patience = value >= 100 - 1e-9 ? 100 : value <= -100 + 1e-9 ? -100 : value;
     if (Math.abs(patience) < 100) {
       if (profile.name === '小偷' && Math.floor((at - seat.readyAt) / 8000) >
         Math.floor((at - patienceStepMs - seat.readyAt) / 8000)) {
-        income -= Math.min(10, Math.max(0, game.gold + income));
+        income -= Math.min(10, Math.max(0, game.gold + income - spentIncome));
       }
       return { ...seat, patience };
     }

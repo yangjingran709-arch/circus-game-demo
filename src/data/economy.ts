@@ -1,5 +1,5 @@
 export const startingGold = 500;
-export const seatPrice = 120;
+export const seatPrice = 300;
 export const tierPrices = [
   { recruit: 100, growth2: 75, growth3: 150, heal: 60, summon: 75, sacrifice: 25 },
   { recruit: 180, growth2: 120, growth3: 240, heal: 100, summon: 130, sacrifice: 45 },

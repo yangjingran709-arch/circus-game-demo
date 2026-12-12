@@ -1,5 +1,7 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createNightAudience, type NightAudience } from '../mechanics/nightAudience';
+import { seatPrice } from '../data/economy';
+import { audienceSeatIds, type AudienceSeatId } from '../data/audienceSeats';
 import { levels } from '../data/levels';
 import { loadSession, newSession, saveSession, type Session } from './session';
 
@@ -8,6 +10,7 @@ type GameContextValue = {
   audience: NightAudience;
   hasSave: boolean;
   storageAvailable: boolean;
+  upgradeSeat: (id: AudienceSeatId, availableIncome?: number) => number | null;
   update: (session: Session) => void;
 };
 
@@ -18,6 +21,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [blank] = useState(newSession);
   const game = saved ?? blank;
+  const current = useRef(game);
   const { night, popular, owned, audienceSeed, mothBurn } = game;
   const audience = useMemo(() => createNightAudience({ night, popular, owned, audienceSeed, mothBurn }),
     [night, popular, owned, audienceSeed, mothBurn]);
@@ -26,7 +30,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
     audience,
     hasSave: saved !== null,
     storageAvailable,
+    upgradeSeat(id, availableIncome = 0) {
+      const session = current.current;
+      const index = audienceSeatIds.indexOf(id);
+      if (index < 0 || index >= levels[session.night - 1].seats || session.seats.includes(id) ||
+        session.gold + availableIncome < seatPrice) return null;
+      const advance = Math.max(0, seatPrice - session.gold);
+      const next = { ...session, gold: session.gold + advance - seatPrice, seats: [...session.seats, id] };
+      const written = saveSession(next);
+      setStorageAvailable(written);
+      if (!written) return null;
+      current.current = next;
+      setSaved(next);
+      return advance;
+    },
     update(session) {
+      current.current = session;
       setSaved(session);
       setStorageAvailable(saveSession(session));
     },

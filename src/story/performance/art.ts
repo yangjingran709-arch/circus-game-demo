@@ -1,3 +1,4 @@
+import availableArrow from '../../assets/story/performance/seat-available.webp';
 import patience from '../../assets/story/performance/patience.png';
 import audienceChild from '../../assets/story/performance/audience_character.png';
 import curtainClosed from '../../assets/story/performance/curtain_closed_reference.png';
@@ -9,9 +10,9 @@ import clockHand from '../../assets/story/performance/clock-hand.png';
 import panel from '../../assets/story/performance/panel.png';
 import stageSlot from '../../assets/story/performance/stage-slot.png';
 import seat from '../../assets/story/performance/seat.png';
-import upgradedSeat from '../../assets/story/performance/upgraded-seat.png';
-import lockedArrow from '../../assets/story/performance/locked-arrow.png';
-import upgradedBadge from '../../assets/story/performance/upgraded-badge.png';
+import upgradedSeat from '../../assets/story/performance/seat-upgraded.webp';
+import lockedArrow from '../../assets/story/performance/seat-unavailable.webp';
+import upgradedBadge from '../../assets/story/performance/seat-max.webp';
 import power from '../../assets/story/performance/power.png';
 import divine from '../../assets/story/performance/divine.png';
 import dazzling from '../../assets/story/performance/dazzling.png';
@@ -30,6 +31,7 @@ export const performanceArt = {
   stageSlot: { src: stageSlot, size: [619, 819], ink: [48, 57, 562, 778] },
   seat: { src: seat, size: [517, 517], ink: [29, 35, 471, 478] },
   upgradedSeat: { src: upgradedSeat, size: [519, 504], ink: [35, 30, 477, 473] },
+  availableArrow: { src: availableArrow, size: [311, 232], ink: [60, 8, 246, 210] },
   lockedArrow: { src: lockedArrow, size: [256, 234], ink: [30, 11, 216, 213] },
   upgradedBadge: { src: upgradedBadge, size: [263, 234], ink: [37, 15, 223, 217] },
   power: { src: power, size: [378, 334], ink: [57, 41, 308, 282] },
