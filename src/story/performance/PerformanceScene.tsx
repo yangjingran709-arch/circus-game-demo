@@ -115,24 +115,25 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   function applyHealthChange(next: Session, positions: Session['stage']) {
     if (next === game) return;
     const affected = Object.entries(next.injuries ?? {}).filter(([id, injury]) => injury !== game.injuries?.[id]);
-    if (affected.length) {
-      const ghosts = new Map<number, SelectionCard>();
-      for (const [id, injury] of affected) {
+    const deaths = new Map<number, SelectionCard>();
+    const injuries = new Set<string>();
+    for (const [id, injury] of affected) {
+      if (injury.state === 'injured') injuries.add(id);
+      else if (game.injuries?.[id]?.state !== 'dead') {
         const slot = positions.indexOf(id);
-        if (slot >= 0 && injury.state === 'dead') ghosts.set(slot, { id, level: animalGrowth(game, id), status: '伤残' });
+        if (slot >= 0) deaths.set(slot, { id, level: animalGrowth(game, id), status: cardHealth(game, id) });
       }
-      setFallen(ghosts);
-      setHits(new Set(affected.map(([id]) => id)));
+    }
+    if (deaths.size) setFallen(current => new Map([...current, ...deaths]));
+    if (injuries.size) {
+      setHits(injuries);
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => {
-        setHits(new Set());
-        setFallen(new Map());
-      }, 520);
+      timer.current = window.setTimeout(() => setHits(new Set()), 520);
     }
     onGameChange(next);
   }
 
-  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete' && !hits.size, game.stage,
+  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete' && !hits.size && !fallen.size, game.stage,
     positions => applyHealthChange(placeOnStage(game, positions), positions));
   const cardsById = new Map(cards.map(card => [card.id, card]));
   const totals = programTagTotals(drag.stage, cardsById);
@@ -151,10 +152,10 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
       }
       dispatch({ type: 'tick', at, stage, game, spentIncome, phase });
     }
-    if (finished && performance.phase !== 'complete') dispatch({ type: 'complete' });
-  }, [arrivalTimes, game, level.seconds, performance.phase, spentIncome, stage]);
+    if (finished && !fallen.size && performance.phase !== 'complete') dispatch({ type: 'complete' });
+  }, [arrivalTimes, fallen.size, game, level.seconds, performance.phase, spentIncome, stage]);
   useEffect(() => {
-    if (!playing || hits.size || drag.flight || performance.phase === 'complete') return;
+    if (!playing || hits.size || fallen.size || drag.flight || performance.phase === 'complete') return;
     applyHealthChange(burnMoth(game, lastTick.current), game.stage);
   });
 
@@ -179,7 +180,8 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
     </section>
     <section aria-label="演出位置">
       {drag.stage.map((id, index) => {
-        const card = id ? cardsById.get(id) : fallen.get(index);
+        const dying = fallen.get(index);
+        const card = dying ?? (id ? cardsById.get(id) : undefined);
         const x = stageColumns[index % 2];
         const y = stageRows[Math.floor(index / 2)];
         return <div key={index} className="story-sprite performance-stage-slot" data-stage-slot={index}
@@ -188,10 +190,20 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
           aria-label={`演出位 ${index + 1}`}>
           {card ? <AnimalCard animalId={card.id} status={card.status} level={card.level}
             scale={stageCardScale} style={stageCardStyle} inspectable={false}
-            data-injury-hit={hits.has(card.id) ? id ? true : 'fatal' : undefined}
+            data-injury-hit={hits.has(card.id) || undefined}
             data-dragging={drag.flight?.card.id === card.id || undefined}
-            onPointerDown={event => drag.start(event, card, true)}
-            onClick={event => drag.withdraw(card, event.currentTarget)} />
+            data-death-flip={dying?.id}
+            inert={!!dying}
+            onAnimationEnd={dying ? event => {
+              if (event.animationName !== 'performance-death-flip') return;
+              setFallen(current => {
+                const remaining = new Map(current);
+                remaining.delete(index);
+                return remaining;
+              });
+            } : undefined}
+            onPointerDown={dying ? undefined : event => drag.start(event, card, true)}
+            onClick={dying ? undefined : event => drag.withdraw(card, event.currentTarget)} />
             : <SpriteImage sprite={art.stageSlot} />}
         </div>;
       })}

@@ -410,3 +410,20 @@
 @media (prefers-reduced-motion: reduce) {
   .performance-seat { --paper-unfold-duration: 0ms; }
 }
+
+.performance-stage-slot > .animal-art-card[data-death-flip] {
+  pointer-events: none;
+}
+
+[data-death-flip] .animal-art-turn {
+  animation: performance-death-flip 720ms linear both;
+}
+
+@keyframes performance-death-flip {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(720deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-death-flip] .animal-art-turn { animation-duration: 1ms; }
+}
