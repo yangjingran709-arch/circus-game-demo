@@ -25,6 +25,7 @@ export const trainingLayout = {
   dialogue: [422, 198, 410],
   price: [977, 711, 182],
   confirm: [1201, 713, 305],
+  returnButton: [1540, 713, 246],
   placedCard: [1070, 202, 306],
 } satisfies Record<string, Placement>;
 

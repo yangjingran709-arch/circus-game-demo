@@ -35,6 +35,7 @@ export function ActOne() {
   const [spentIncome, setSpentIncome] = useState(0);
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
+  const [trainingLeaving, setTrainingLeaving] = useState(false);
   const [trainingEntrance, setTrainingEntrance] = useState<Promise<void> | null>(null);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
   const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal } = useGame();
@@ -48,6 +49,10 @@ export function ActOne() {
   const transition = useSceneTransition(directMap || directTraining || directSelection || directPerformance || directMerchant);
   const mapTransition = useMapTransition();
   const completedNight = game.completedNight ?? game.night - 1;
+  useEffect(() => {
+    if (!directTraining) setTrainingLeaving(false);
+  }, [directTraining]);
+
   const onMap = transition.phase === 'map';
 
   useEffect(() => {
@@ -122,6 +127,11 @@ export function ActOne() {
     });
   }
 
+  const leaveTraining = useCallback(() => {
+    setMenu(null);
+    setTrainingLeaving(true);
+  }, []);
+
   if (directTraining && hasSave && (game.checkpoint !== paths.map || game.recruitmentPending)) {
     return <Navigate to={game.checkpoint} replace />;
   }
@@ -151,7 +161,7 @@ export function ActOne() {
 
   const owned = onMap ? game.owned : selected;
   const hud = <StoryHud gold={directPerformance && game.checkpoint === paths.performance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
-    if (mapTransition.phase === 'clear' && !trainingEntrance) setMenu(next);
+    if (mapTransition.phase === 'clear' && !trainingEntrance && !trainingLeaving) setMenu(next);
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directTraining ? 'training' : directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
@@ -160,7 +170,8 @@ export function ActOne() {
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
-    training={directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal} />}
+    training={directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
+      leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />}
     map={<div className="training-map-exit" inert={trainingEntrance !== null} data-leaving={trainingEntrance !== null || undefined}
       onAnimationEnd={async event => {
         if (event.target !== event.currentTarget || !trainingEntrance) return;
@@ -181,7 +192,7 @@ export function ActOne() {
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : directTraining ? '返回训练' : '返回剧情'}</Button>
           {directPerformance && menu === 'pause' && <Button onClick={() => { setPerformanceIncome(0); spentIncomeRef.current = 0; setSpentIncome(0); update({ ...game, stage: game.stage.map(() => null) }); setPerformanceAttempt(attempt => attempt + 1); setMenu(null); }}>重新开始本夜</Button>}
-          {(directSelection || directTraining) && menu === 'pause' && <Button onClick={returnToMap}>返回地图</Button>}
+          {(directSelection || directTraining) && menu === 'pause' && <Button onClick={directTraining ? leaveTraining : returnToMap}>返回地图</Button>}
           {menu === 'collection' && (directMap || directSelection) && <ActionLink to={paths.animals}>动物管理与治疗</ActionLink>}
           {menu === 'pause' && <ActionLink to={paths.home}>返回主页</ActionLink>}</div>
       </Modal>}
