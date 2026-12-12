@@ -75,7 +75,7 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
     const timer = window.setTimeout(() => {
       const profile = createNightAudience(game, '入夜').members.find(item => item.profile.group === '儿童')?.profile
         ?? { ...tutorialChild, preferences: [...tutorialChild.preferences], tagRequirements: [] };
-      dispatch({ type: 'audience-enter', seat: 0, profile, at: 0, upgraded: game.seats.includes(audienceSeatIds[0]) });
+      dispatch({ type: 'audience-enter', night: game.night, seat: 0, profile, at: 0, upgraded: game.seats.includes(audienceSeatIds[0]) });
       nextArrival.current = 1;
       setTutorialVisible(true);
     }, 2000);
@@ -104,7 +104,7 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
       while (nextArrival.current < arrivalTimes.length && at >= arrivalTimes[nextArrival.current]) {
         const seat = nextArrival.current++;
         const profile = createNightAudience(game, phase).members[seat].profile;
-        dispatch({ type: 'audience-enter', seat, profile, at, upgraded: game.seats.includes(audienceSeatIds[seat]) });
+        dispatch({ type: 'audience-enter', night: game.night, seat, profile, at, upgraded: game.seats.includes(audienceSeatIds[seat]) });
       }
       dispatch({ type: 'tick', at, stage, game, spentIncome, phase });
     }
