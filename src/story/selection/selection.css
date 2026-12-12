@@ -35,21 +35,23 @@
 }
 
 .selection-card-queue { animation: selection-cards-in var(--selection-card-duration) cubic-bezier(.2,.65,.35,1) both; }
-.selection-card-scroll {
+.selection-hand {
   position: absolute;
-  right: 24px;
-  bottom: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  padding: 8px 4px 10px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #70564a #f2dec0;
+  left: 885px;
+  right: 48px;
+  top: 806px;
 }
-.selection-card-scroll > .animal-art-card { flex: 0 0 auto; max-width: none; }
-.selection-card-queue[data-ready="true"] .selection-card-scroll { pointer-events: auto; }
+/* Keep the hit area under the pointer while the face lifts. */
+.selection-card-queue[data-ready="true"]:not([data-drag-active="true"]) [data-fan-card]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  rotate: var(--card-rest-angle);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
 
 .selection-finish { pointer-events: auto; }
 .selection-finish:disabled { cursor: default; }
@@ -79,12 +81,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .selection-blackout, .selection-panel, .selection-card-queue { animation-duration: 1ms !important; }
-}
-
-.selection-card-queue[data-ready="true"] .selection-card-scroll > .animal-art-card {
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
 }
 
 .selection-card-queue [data-dragging="true"] .animal-art-face { opacity: 0; }

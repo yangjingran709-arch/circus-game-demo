@@ -4,7 +4,7 @@ import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
-export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, hits, compact = false, onGrab }: {
+export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, hits, compact = false, interactive = true, inspectionInset, onGrab }: {
   animals: Array<{ id: string; status?: AnimalStatus; level?: Growth }>;
   height?: number;
   exposure?: number;
@@ -12,6 +12,8 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
   dragging?: string;
   hits?: ReadonlySet<string>;
   compact?: boolean;
+  interactive?: boolean;
+  inspectionInset?: number;
   onGrab?: (event: PointerEvent<HTMLElement>, id: string) => void;
   curve?: Parameters<typeof fanLayout>[3];
 }) {
@@ -38,8 +40,8 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
       const { x, y, angle } = layoutById.get(id) ?? { x: 0, y: 0, angle: 0 };
       const order = ordered.findIndex(card => card.id === id);
       return <AnimalCard key={id} animalId={id} level={level} status={status} scale={handScale} liftOnHover
-        inspectable={!dragging} data-injury-hit={hits?.has(id) || undefined} data-fan-card={id} data-dragging={dragging === id || undefined}
-        onPointerDown={onGrab && (event => onGrab(event, id))}
+        inspectable={interactive && !dragging} data-inspection-canvas-inset={inspectionInset} data-injury-hit={hits?.has(id) || undefined} data-fan-card={id} data-dragging={dragging === id || undefined}
+        onPointerDown={interactive && onGrab ? (event => onGrab(event, id)) : undefined}
         style={{
           left: `calc(50% + ${x - handCardWidth / 2}px)`,
           top: (exposure === undefined ? 44 : -height * exposure) + y,

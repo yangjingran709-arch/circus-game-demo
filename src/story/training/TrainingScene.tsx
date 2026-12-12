@@ -137,16 +137,12 @@ export function TrainingScene({ game, paused, train, leaving, onReturn, onExit }
             <SpriteImage sprite={artwork.reply} /><span>训练</span>
           </button>
         </div>}
-        <button type="button" className="story-sprite story-hit story-reply training-return"
-          style={spriteStyle(artwork.reply, layout.returnButton)} disabled={!ready || paused || leaving} onClick={onReturn}>
-          <SpriteImage sprite={artwork.reply} /><span>返回地图</span>
-        </button>
         {upgrade && <UpgradeBadge level={upgrade.to} onLand={() => setUpgrade(null)} />}
       </div>
       <div className="training-hand" data-card-return-zone
         onAnimationEnd={event => { if (event.target === event.currentTarget) setReady(true); }}>
         <SelectionCardList cards={cards.filter(card => card.id !== placed?.id)} carryLimit={cards.length} ready={ready}
-          paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} grid origin={{ left: 664, top: 831 }} />
+          paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} />
       </div>
     </div>
     {!leaving && drag.overlay}
