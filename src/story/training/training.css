@@ -37,3 +37,19 @@
   .training-map-exit[data-leaving], .training-trainer, .training-stage, .training-hand,
   .training-price, .training-controls > .story-reply { animation-duration: 1ms; }
 }
+
+.training-upgrade-badge {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  animation: training-badge-land 440ms cubic-bezier(.2,.68,.37,1) both;
+}
+
+@keyframes training-badge-land {
+  from { transform: translate(var(--upgrade-x), var(--upgrade-y)) scale(var(--upgrade-scale)); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .training-upgrade-badge { animation-duration: 1ms; }
+}

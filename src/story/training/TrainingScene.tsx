@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
 import type { Growth } from '../../data/animals';
-import { AnimalCard } from '../../components/cards/AnimalCard';
-import { animalCardSize } from '../../components/cards/cardLayout';
+import { AnimalCard, Art } from '../../components/cards/AnimalCard';
+import { growthArtwork } from '../../components/cards/cardArtwork';
+import { animalCardLayout, animalCardSize, boxStyle } from '../../components/cards/cardLayout';
 import { animalGrowth, trainingPrice } from '../../mechanics/training';
 import type { Session } from '../../state/session';
 import { artwork } from '../art';
@@ -20,6 +21,38 @@ import './training.css';
 
 const greeting = '我保证让他们服服帖帖，尊敬的老板。';
 const cardScale = selectionLayout.cards.width * referenceScale / animalCardSize.width;
+const [cardX, cardY] = layout.placedCard;
+const placedCardStyle = {
+  left: cardX * referenceScale, top: cardY * referenceScale,
+};
+const placedCardWidth = animalCardSize.width * cardScale;
+const placedCardHeight = animalCardSize.height * cardScale;
+// Figure 1 uses the 2048 × 1152 reference frame. Figure 3 is the card's own badge box.
+const upgradeStart = { centerX: 1088, centerY: 294, width: 300 };
+
+function UpgradeBadge({ level, onLand }: { level: Growth; onLand: () => void }) {
+  const badge = growthArtwork[level];
+  const [left, top, right, bottom] = badge.ink;
+  const box = animalCardLayout.growth.box;
+  const percent = boxStyle(box);
+  const badgeWidth = placedCardWidth * parseFloat(percent.width as string) / 100;
+  const badgeHeight = placedCardHeight * parseFloat(percent.height as string) / 100;
+  const centerX = placedCardWidth * parseFloat(percent.left as string) / 100 + badgeWidth / 2;
+  const centerY = placedCardHeight * parseFloat(percent.top as string) / 100 + badgeHeight / 2;
+  const inkWidth = Math.min(badgeWidth, badgeHeight * (right - left) / (bottom - top));
+  return <div className="training-upgrade-badge" aria-hidden="true" data-upgrade-level={level}
+    style={{
+      ...placedCardStyle, width: placedCardWidth, height: placedCardHeight,
+      transformOrigin: `${centerX}px ${centerY}px`,
+      '--upgrade-x': `${upgradeStart.centerX * referenceScale - placedCardStyle.left - centerX}px`,
+      '--upgrade-y': `${upgradeStart.centerY * referenceScale - placedCardStyle.top - centerY}px`,
+      '--upgrade-scale': upgradeStart.width * referenceScale / inkWidth,
+    } as CSSProperties}
+    onAnimationEnd={event => { if (event.target === event.currentTarget) onLand(); }}>
+    <Art art={badge} {...animalCardLayout.growth} />
+  </div>;
+}
+
 
 function handPosition(index: number, count: number) {
   const startingX = count >= 4 ? 712 : 840 + (3 - count) * 116;
@@ -32,16 +65,23 @@ export function TrainingScene({ game, paused, train }: {
 }) {
   const [id, setId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [upgrade, setUpgrade] = useState<{ from: Growth; to: Growth; price: number } | null>(null);
+  const locked = paused || upgrade !== null;
   const { visibleText, complete, finish } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !ready || paused);
   const cards = [...new Set(game.owned)].flatMap<SelectionCard>(animalId =>
     trainingPrice(game, animalId) === null ? [] : [{ id: animalId, level: animalGrowth(game, animalId), status: '健康' }]);
-  const placed = cards.find(card => card.id === id);
-  const price = placed ? trainingPrice(game, placed.id) : null;
+  const placed: SelectionCard | undefined = id && game.owned.includes(id)
+    ? { id, level: upgrade?.from ?? animalGrowth(game, id), status: '健康' } : undefined;
+  const price = upgrade?.price ?? (placed ? trainingPrice(game, placed.id) : null);
+
+  function confirmTraining() {
+    if (!placed || price === null || locked || !train(placed.id, placed.level)) return;
+    setUpgrade({ from: placed.level, to: placed.level === 1 ? 2 : 3, price });
+  }
   const choose = useCallback((_slot: number, animalId: string) => setId(animalId), []);
   const remove = useCallback(() => setId(null), []);
-  const drag = useSelectionDrag([placed?.id ?? null], choose, ready && !paused, remove, true);
+  const drag = useSelectionDrag([placed?.id ?? null], choose, ready && !locked, remove, true);
   const stage = spriteStyle(art.stage, layout.stage);
-  const [x, y] = layout.placedCard;
   return <section aria-label="训练界面" className="training-scene" ref={drag.root} data-training-ready={ready}
     onPointerMove={drag.move} onPointerUp={event => drag.release(event)} onPointerCancel={event => drag.release(event, true)}
     onLostPointerCapture={event => drag.release(event, true)}>
@@ -56,15 +96,15 @@ export function TrainingScene({ game, paused, train }: {
         data-drop-target={drag.floating?.slot === 0 || undefined} aria-label="训练戏台">
         <SpriteImage sprite={art.stage} />
         <span data-drop-landing aria-hidden="true" style={{
-          left: x * referenceScale - Number(stage.left), top: y * referenceScale - Number(stage.top),
-          width: animalCardSize.width * cardScale, height: animalCardSize.height * cardScale,
+          left: placedCardStyle.left - Number(stage.left), top: placedCardStyle.top - Number(stage.top),
+          width: placedCardWidth, height: placedCardHeight,
         }} />
       </div>
       {placed && <AnimalCard animalId={placed.id} level={placed.level} scale={cardScale} inspectable={false}
         className="training-placed-card" data-training-card={placed.id} data-dragging={drag.floating?.card.id === placed.id || undefined}
-        style={{ left: x * referenceScale, top: y * referenceScale }}
+        style={placedCardStyle}
         onPointerDown={event => drag.grab(event, placed)}
-        onClick={() => { if (ready && !paused && !drag.floating) remove(); }} />}
+        onClick={() => { if (ready && !locked && !drag.floating) remove(); }} />}
       {placed && price !== null && <div className="training-controls" key={placed.id}>
         <div className="story-sprite training-price" style={spriteStyle(art.price, layout.price)} aria-label={`训练费用 ${price} 金币`}>
           <SpriteImage sprite={art.price} />
@@ -72,16 +112,17 @@ export function TrainingScene({ game, paused, train }: {
           <span>×{price}</span>
         </div>
         <button className="story-sprite story-hit story-reply" type="button" style={spriteStyle(artwork.reply, layout.confirm)}
-          disabled={game.gold < price || !ready || paused || !!drag.floating}
-          onClick={() => { if (train(placed.id, placed.level)) remove(); }}>
+          disabled={game.gold < price || !ready || locked || !!drag.floating}
+          onClick={confirmTraining}>
           <SpriteImage sprite={artwork.reply} /><span>训练</span>
         </button>
       </div>}
+      {upgrade && <UpgradeBadge level={upgrade.to} onLand={() => setUpgrade(null)} />}
     </div>
     <div className="training-hand" data-card-return-zone
       onAnimationEnd={event => { if (event.target === event.currentTarget) setReady(true); }}>
       <SelectionCardList cards={cards.filter(card => card.id !== placed?.id)} carryLimit={cards.length} ready={ready}
-        paused={paused} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} position={handPosition} />
+        paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} position={handPosition} />
     </div>
     {drag.overlay}
   </section>;

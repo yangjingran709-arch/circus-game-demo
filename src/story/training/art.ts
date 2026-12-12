@@ -1,3 +1,4 @@
+import { growthArtwork } from '../../components/cards/cardArtwork';
 import portrait from '../../assets/story/training/trainer.webp';
 import stage from '../../assets/story/training/stage.webp';
 import note from '../../assets/story/training/note.webp';
@@ -28,7 +29,7 @@ export const trainingLayout = {
 } satisfies Record<string, Placement>;
 
 export async function preloadTrainingArt() {
-  await Promise.all(Object.values(trainingArt).map(async ({ src }) => {
+  await Promise.all([...Object.values(trainingArt), growthArtwork[2], growthArtwork[3]].map(async ({ src }) => {
     const img = new Image();
     img.src = src;
     await img.decode().catch(() => {});
