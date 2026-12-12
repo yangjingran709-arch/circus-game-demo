@@ -17,7 +17,8 @@
 }
 
 .card-inspection-card { width: var(--inspection-card-width); z-index: 1; }
-.card-inspection-card[data-shifted] { pointer-events: auto; }
+.card-inspection-card[data-shifted],
+.card-inspection[data-draggable] .card-inspection-card { pointer-events: auto; }
 .card-inspection[data-closing] .card-inspection-composition { translate: 0 0; }
 .card-inspection[data-closing] .card-inspection-card,
 .card-inspection[data-closing] .card-inspection-paper { pointer-events: none; }
@@ -35,6 +36,8 @@
   transition: opacity 120ms ease-out;
   pointer-events: auto;
 }
+
+.card-inspection[data-draggable] .card-inspection-paper { pointer-events: none; }
 
 .card-inspection-paper img {
   position: absolute;

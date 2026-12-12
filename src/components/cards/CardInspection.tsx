@@ -20,7 +20,7 @@ const frameGap = 10;
 const viewportInset = 8;
 
 type CardPreview = (scale: number) => ReactNode;
-type Inspection = { animalId: string; anchor: HTMLElement; lift: boolean; closing?: boolean; renderCard: CardPreview };
+type Inspection = { animalId: string; anchor: HTMLElement; lift: boolean; draggable: boolean; closing?: boolean; renderCard: CardPreview };
 type InspectionControl = {
   active: Inspection | null;
   open: (entry: Inspection) => void;
@@ -65,7 +65,7 @@ export function useDismissCardInspection() {
   return useContext(CardInspectionContext)?.dismiss;
 }
 
-export function useCardInspection(animalId: string, enabled = true, lift = false) {
+export function useCardInspection(animalId: string, enabled = true, lift = false, draggable = false) {
   const control = useContext(CardInspectionContext);
   const anchor = useRef<HTMLElement | null>(null);
   const dismiss = control?.dismiss;
@@ -82,7 +82,7 @@ export function useCardInspection(animalId: string, enabled = true, lift = false
     enter(event: PointerEvent<HTMLElement>, renderCard: CardPreview) {
       if (!enabled || event.pointerType !== 'mouse') return;
       anchor.current = event.currentTarget;
-      control?.open({ animalId, anchor: event.currentTarget, lift, renderCard });
+      control?.open({ animalId, anchor: event.currentTarget, lift, draggable, renderCard });
     },
     leave(event: PointerEvent<HTMLElement>) {
       if (event.pointerType === 'mouse' && anchor.current) control?.closeSoon(anchor.current);
@@ -139,7 +139,7 @@ function InspectionPanel({ panel, entry, keep, closeSoon, dismiss }: Pick<Inspec
   }, [anchor, dismiss, entry.lift]);
 
   if (!animal) return null;
-  return <aside ref={panel} className="card-inspection" role="tooltip" data-closing={entry.closing || undefined} style={{
+  return <aside ref={panel} className="card-inspection" role="tooltip" data-draggable={entry.draggable || undefined} data-closing={entry.closing || undefined} style={{
     left: position.left,
     top: position.top,
     '--inspection-card-width': `${position.width}px`,

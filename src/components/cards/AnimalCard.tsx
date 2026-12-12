@@ -37,13 +37,13 @@ type AnimalCardProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
 };
 
 export function AnimalCard({ animalId, level, status = '健康', skillLevel, price, flipped = false,
-  selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, liftOnHover = false, style, onPointerEnter, onPointerLeave, ...events }: AnimalCardProps) {
-  const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover);
+  selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, liftOnHover = false, style, onPointerEnter, onPointerLeave, onPointerDown, ...events }: AnimalCardProps) {
+  const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover, !!onPointerDown);
   const display = useCardDisplay(liftOnHover && inspection.inspecting);
   const art = getCardArtwork(animalId, status);
   const badges = animalId === 'fox' ? foxBadgeLayout : layout;
   const label = art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
-  return <article {...events}
+  return <article {...events} onPointerDown={onPointerDown}
     onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event, previewScale => <AnimalCard animalId={animalId} level={level} status={status}
       skillLevel={skillLevel} price={price} selected={selected} scale={previewScale} inspectable={false} />); }}
     onPointerLeave={event => { onPointerLeave?.(event); inspection.leave(event); }}
