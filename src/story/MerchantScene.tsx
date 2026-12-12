@@ -14,9 +14,7 @@ import './merchant.css';
 const speaker = '奇珍商人';
 const greeting = '我这里可有不少好货，就看你有没有眼光了。';
 const reply = '选好了';
-const merchantPortrait = { src: portrait, size: [542, 751], ink: [8, 8, 534, 743] } satisfies Sprite;
-const [portraitX, portraitY, portraitSize] = actOne.layout.portrait;
-const portraitWidth = portraitSize * (534 - 8) / (743 - 8);
+const merchantPortrait = { src: portrait, size: [542, 751], ink: [8, 227, 534, 743] } satisfies Sprite;
 
 export function preloadMerchantArt() {
   return Promise.all([document.fonts.load('28px "Act One KuaiLe"', speaker + greeting + reply),
@@ -77,14 +75,14 @@ export function MerchantScene({ hud, arriving, revealed, paused, game, onBuy, on
       <SpriteFrame className="story-background" sprite={actOne.background} at={actOne.layout.background} />
       {hud}
     </div>
-    {visible && <div inert={paused}>
+    {dialogueArrived && <div inert={paused || !cardsArrived}>
       <RecruitmentArea choosing={!paused} selected={game.owned} offers={offers} balance={game.gold}
         onSelect={onBuy} onReady={() => setCardsArrived(true)} onFlight={setFlightsActive} />
     </div>}
     {visible && <div className="merchant-dialogue" inert={!dialogueArrived} onAnimationEnd={event => {
       if (event.target === event.currentTarget) setDialogueArrived(true);
     }}>
-      <DialoguePortrait sprite={merchantPortrait} at={[portraitX + (portraitSize - portraitWidth) / 2, portraitY, portraitWidth]}
+      <DialoguePortrait sprite={merchantPortrait} at={actOne.layout.portrait}
         paused={paused} animate={false} />
       <DialogueBox speaker={speaker} text={visibleText} reply={reply} complete={complete} allowed={canFinish} immediate advance={advance}
         dialogueAt={actOne.layout.dialogue} nameAt={actOne.layout.nameplate} replyAt={actOne.layout.reply} />

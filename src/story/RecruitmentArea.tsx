@@ -14,6 +14,13 @@ import './recruitment.css';
 
 const tagTop = animalCardSize.height / referenceScale - layout.tagUnderlap;
 const tagAt = [layout.tagLeftOffset, tagTop, layout.tagWidth] as const;
+const merchantCardSlots: Readonly<Record<number, readonly number[]>> = {
+  1: [1219],
+  2: [1100, 1338],
+  3: [981, 1219, 1457],
+  4: layout.cardLeft,
+  5: [831, 1025, 1219, 1413, 1607],
+};
 
 export function RecruitmentArea({ choosing, selected, onSelect, offers, balance = 0, onReady, onFlight }: {
   choosing: boolean; selected: string[]; onSelect: (id: string) => void;
@@ -24,6 +31,7 @@ export function RecruitmentArea({ choosing, selected, onSelect, offers, balance 
 
   const paid = offers !== undefined;
   const animals = offers ?? starters;
+  const positions = paid ? merchantCardSlots[animals.length] ?? layout.cardLeft : layout.cardLeft;
   const flightCount = useRef(0);
 
   return <div className="story-recruitment" aria-label="招募区域" data-layout="row"
@@ -36,9 +44,10 @@ export function RecruitmentArea({ choosing, selected, onSelect, offers, balance 
     }}>
     <SpriteFrame sprite={artwork.rack} at={layout.rack} />
     {animals.filter(animal => !departed.includes(animal.id)).map((animal, slot) => {
+      const position = paid ? animals.indexOf(animal) : slot;
       const price = paid ? tierPrices[animal.tier].recruit : 0;
       return <RecruitmentCard key={animal.id} animal={animal} slot={slot} selected={selected}
-        paid={paid} priceAmount={price} count={animals.length}
+        paid={paid} priceAmount={price} count={animals.length} left={positions[position]}
         choosing={choosing && (!paid || balance >= price)} revealed={revealed}
         onSelect={id => {
           if (paid) onFlight?.(++flightCount.current > 0);
@@ -53,8 +62,8 @@ export function RecruitmentArea({ choosing, selected, onSelect, offers, balance 
   </div>;
 }
 
-function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect, onReveal, onExit, paid, priceAmount, count }: {
-  paid: boolean; priceAmount: number; count: number;
+function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect, onReveal, onExit, paid, priceAmount, count, left }: {
+  paid: boolean; priceAmount: number; count: number; left: number;
   animal: Animal; slot: number; choosing: boolean; revealed: boolean; selected: string[];
   onSelect: (id: string) => void; onReveal: () => void; onExit: () => void;
 }) {
@@ -77,7 +86,7 @@ function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect,
     onClick={event => choose(event.currentTarget)}
     style={{
       ...cardMotionStyle,
-      left: (count > layout.cardLeft.length ? 800 + slot * (layout.cardLeft[3] - 800) / (count - 1) : layout.cardLeft[slot]) * referenceScale,
+      left: left * referenceScale,
       top: layout.cardTop * referenceScale,
       width: animalCardSize.width,
       height: animalCardSize.height,

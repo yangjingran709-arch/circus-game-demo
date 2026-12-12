@@ -11,7 +11,7 @@
   z-index: 3;
   animation: merchant-slide-in 450ms cubic-bezier(.2,.65,.35,1) both;
 }
-.merchant-dialogue .story-portrait[data-static] { animation: none; }
+.merchant-dialogue .story-portrait[data-static] { animation: none; clip-path: inset(0); }
 
 @keyframes merchant-slide-in { from { transform: translateX(-100%); } }
 

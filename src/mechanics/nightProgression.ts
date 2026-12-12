@@ -6,7 +6,7 @@ import type { Session } from '../state/session';
 import { popularSkills } from './demo';
 
 const recruitmentWeights = [
-  [30, 55, 15, 0, 0], [25, 50, 25, 0, 0], [15, 35, 40, 10, 0],
+  [30, 55, 15, 0, 0], [20, 45, 30, 5, 0], [10, 30, 40, 18, 2],
   [8, 22, 35, 28, 7], [5, 15, 30, 35, 15], [5, 10, 25, 35, 25], [5, 10, 20, 30, 35],
 ];
 
@@ -15,23 +15,23 @@ export function recruitForNight(game: Session, random = Math.random): string[] {
   const weights = recruitmentWeights[Math.floor((game.night - 1) / 2)];
   const ownedSkills = new Set(game.owned.map(id => animalsById[id]?.skill));
   const mothUnavailable = (game.mothBurn?.injuries ?? 0) >= mothSelfBurn.injuriesBeforeDeath;
-  const pool = animals.filter(animal => weights[animal.tier] > 0 && !game.owned.includes(animal.id) &&
+  const pool = animals.filter(animal => !game.owned.includes(animal.id) &&
     !(mothUnavailable && animal.id === mothSelfBurn.animalId));
   const offers: string[] = [];
   const count = levels[game.night - 1].shopSize;
 
   function draw(candidates: typeof animals) {
     const tiers = weights.flatMap((weight, tier) =>
-      candidates.some(animal => animal.tier === tier) ? [{ tier, weight }] : []);
-    let roll = random() * tiers.reduce((sum, tier) => sum + tier.weight, 0);
+      weight > 0 && candidates.some(animal => animal.tier === tier) ? [{ tier, weight }] : []);
+    let roll = tiers.length ? random() * tiers.reduce((sum, tier) => sum + tier.weight, 0) : 0;
     const selected = tiers.find(tier => (roll -= tier.weight) < 0) ?? tiers[tiers.length - 1];
-    const options = candidates.filter(animal => animal.tier === selected.tier);
+    const options = selected ? candidates.filter(animal => animal.tier === selected.tier) : candidates;
     const animal = options[Math.floor(random() * options.length)];
     offers.push(animal.id);
     pool.splice(pool.indexOf(animal), 1);
   }
 
-  const newSkills = pool.filter(animal => !ownedSkills.has(animal.skill));
+  const newSkills = pool.filter(animal => weights[animal.tier] > 0 && !ownedSkills.has(animal.skill));
   if (game.night <= 3 && newSkills.length) draw(newSkills);
   while (offers.length < count && pool.length) draw(pool);
   return offers;
