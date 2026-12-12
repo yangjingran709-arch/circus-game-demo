@@ -1,3 +1,9 @@
+/* The tutorial paper and seat-price paper use the same unfolding tempo. */
+.story-scene {
+  --paper-unfold-duration: 300ms;
+  --paper-unfold-easing: ease-out;
+}
+
 @font-face {
   font-family: 'Act One KuaiLe';
   src: url('../assets/story/fonts/zcool-kuaile-act-one.woff') format('woff');

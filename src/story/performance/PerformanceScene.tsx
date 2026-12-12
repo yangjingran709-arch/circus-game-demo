@@ -214,7 +214,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
         }
         return <div key={audienceSeatIds[index]} className="performance-seat" data-audience-seat={index} data-status={seat.status}
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
-          <SeatUpgrade x={x} y={y} number={index + 1} upgraded={upgraded}
+          <SeatUpgrade x={x} y={y} rowLeft={seatColumns[0]} number={index + 1} upgraded={upgraded}
             eligible={interactive && index < level.seats && performance.phase !== 'complete'}
             seatPrice={seatUpgradePrice(game.seats.length)} balance={game.gold + performance.income - spentIncome} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
           {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}

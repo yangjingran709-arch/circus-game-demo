@@ -1,3 +1,4 @@
+import seatUpgradePaper from '../../assets/story/performance/seat-upgrade-paper.webp';
 import audienceC3 from '../../assets/story/performance/portraits/audience_C3.png';
 import audienceC2 from '../../assets/story/performance/portraits/audience_C2.png';
 import audienceC1 from '../../assets/story/performance/portraits/audience_C1.png';
@@ -47,6 +48,7 @@ export const performanceArt = {
   upgradedSeat: { src: upgradedSeat, size: [750, 770], ink: seatInk },
   availableArrow: { src: availableArrow, size: [311, 232], ink: [60, 8, 246, 210] },
   lockedArrow: { src: lockedArrow, size: [256, 234], ink: [30, 11, 216, 213] },
+  seatUpgradePaper: { src: seatUpgradePaper, size: [869, 682], ink: [218, 146, 662, 477] },
   upgradedBadge: { src: upgradedBadge, size: [263, 234], ink: [37, 15, 223, 217] },
   power: { src: power, size: [378, 334], ink: [57, 41, 308, 282] },
   divine: { src: divine, size: [418, 328], ink: [97, 60, 328, 299] },

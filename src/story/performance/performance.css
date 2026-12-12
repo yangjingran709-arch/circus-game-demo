@@ -358,3 +358,55 @@
 .performance-audience-info h2 { font-size: 25px; line-height: 1.14; }
 .performance-audience-info h3 { font-size: 18px; }
 .performance-audience-info header p { color: #504261; font-size: 18px; }
+
+.performance-seat > .performance-seat-price {
+  z-index: 4;
+  visibility: hidden;
+  transition: visibility 0s var(--paper-unfold-duration);
+}
+
+.performance-seat-badge:not([data-upgrade="available"]) + .performance-seat-price {
+  transition: none;
+}
+
+/* Reveal the original-width image from its right edge, keeping the art in proportion. */
+.performance-seat-price-reveal {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path var(--paper-unfold-duration) var(--paper-unfold-easing);
+}
+
+.performance-seat-price-text {
+  position: absolute;
+  inset: 10px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  color: #292d27;
+  text-align: left;
+  visibility: hidden;
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.performance-seat-price-text strong { font-size: 26px; }
+.performance-seat-price-amount { display: flex; align-items: center; gap: 7px; }
+.performance-seat-price-coin { position: relative; width: 30px; height: 30px; }
+
+.performance-seat-badge[data-upgrade="available"]:enabled[data-price-hover] + .performance-seat-price {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.performance-seat-badge[data-upgrade="available"]:enabled[data-price-hover] + .performance-seat-price .performance-seat-price-reveal {
+  clip-path: inset(0);
+}
+.performance-seat-badge[data-upgrade="available"]:enabled[data-price-hover] + .performance-seat-price .performance-seat-price-text {
+  visibility: visible;
+  transition: visibility 0s var(--paper-unfold-duration);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-seat { --paper-unfold-duration: 0ms; }
+}
