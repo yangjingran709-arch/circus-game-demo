@@ -13,17 +13,28 @@ export function TutorialFrame({ paused, lines, placement, label, dismissible = f
   dismissible?: boolean;
   onComplete: () => void;
 }) {
+  const [fontReady, setFontReady] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [line, setLine] = useState(0);
-  const { visibleText, complete, finish } = useTypewriter(line, lines[line], 48, paused || !expanded);
+  const { visibleText, complete, finish } = useTypewriter(line, lines[line], 48, paused || !expanded || !fontReady);
   const atLastLine = expanded && complete && line === lines.length - 1;
 
   function advance() {
-    if (!expanded || paused) return;
+    if (!expanded || paused || !fontReady) return;
     if (!complete) finish();
     else if (!atLastLine) setLine(line + 1);
     else if (dismissible) onComplete();
   }
+
+  useEffect(() => {
+    let active = true;
+    function showText() {
+      if (active) setFontReady(true);
+    }
+    document.fonts.load('700 24px "Act One KuaiLe"', lines.join('') + mapTutorialHint)
+      .then(showText, showText);
+    return () => { active = false; };
+  }, [lines]);
 
   useEffect(() => {
     if (atLastLine && !dismissible) onComplete();
@@ -48,7 +59,7 @@ export function TutorialFrame({ paused, lines, placement, label, dismissible = f
       <SpriteImage sprite={mapArt.tutorial} />
       <span className="map-tutorial-text">{visibleText}</span>
     </button>
-    <p className="map-tutorial-hint">{mapTutorialHint}</p>
+    {fontReady && <p className="map-tutorial-hint">{mapTutorialHint}</p>}
     {complete && <span className="story-sr-only" role="status">{visibleText}</span>}
   </div>;
 }

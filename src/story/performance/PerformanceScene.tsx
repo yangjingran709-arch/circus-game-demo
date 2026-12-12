@@ -132,7 +132,7 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
         return <div key={index} className="performance-seat" data-audience-seat={index} data-status={seat.status}
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
           <SpriteFrame sprite={upgraded ? art.upgradedSeat : art.seat} at={[x, y, 190]} />
-          <SpriteFrame sprite={upgraded ? art.upgradedBadge : art.lockedArrow} at={[x + 138, y + 122, 79]} />
+          <SpriteFrame className="performance-seat-badge" sprite={upgraded ? art.upgradedBadge : art.lockedArrow} at={[x + 138, y + 122, 79]} />
           {seat.status === 'seated' && <AudienceArrival key={seat.arrival} at={[x, y, 190]} name={seat.planned?.name}>
             {seat.planned?.group === '儿童'
               ? <SpriteFrame sprite={art.audienceChild} at={[2, 2, 186]} />

@@ -20,6 +20,11 @@
   z-index: 1;
 }
 
+/* Keep the badge above the arrival layer and the hand. */
+.performance-seat > .performance-seat-badge {
+  z-index: 3;
+}
+
 .performance-hand {
   position: absolute;
   left: 12%;
