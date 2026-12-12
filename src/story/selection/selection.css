@@ -35,8 +35,21 @@
 }
 
 .selection-card-queue { animation: selection-cards-in var(--selection-card-duration) cubic-bezier(.2,.65,.35,1) both; }
-.selection-card-queue > .animal-art-card { position: absolute; }
-.selection-card-queue[data-ready="true"] > .animal-art-card { pointer-events: auto; }
+.selection-card-scroll {
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 8px 4px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #70564a #f2dec0;
+}
+.selection-card-scroll > .animal-art-card { flex: 0 0 auto; max-width: none; }
+.selection-card-queue[data-ready="true"] .selection-card-scroll { pointer-events: auto; }
 
 .selection-finish { pointer-events: auto; }
 .selection-finish:disabled { cursor: default; }
@@ -68,11 +81,10 @@
   .selection-blackout, .selection-panel, .selection-card-queue { animation-duration: 1ms !important; }
 }
 
-.selection-card-queue[data-ready="true"] > .animal-art-card {
+.selection-card-queue[data-ready="true"] .selection-card-scroll > .animal-art-card {
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: left 300ms cubic-bezier(.25,.46,.45,.94);
 }
 
 .selection-card-queue [data-dragging="true"] .animal-art-face { opacity: 0; }
@@ -132,7 +144,6 @@
 @keyframes program-portrait-out { from { opacity: 1; } to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .selection-card-queue[data-ready="true"] > .animal-art-card { transition: none; }
   .program-portrait[data-withdrawing], .program-portrait { animation-duration: 1ms; }
 }
 

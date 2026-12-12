@@ -84,9 +84,9 @@
 
 .map-training-label {
   position: absolute;
-  left: 22%;
-  right: 22%;
-  bottom: 9%;
+  left: 50%;
+  top: 73%;
+  transform: translate(-50%, -50%);
   text-align: center;
   color: #36322a;
   font-size: 23px;

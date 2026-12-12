@@ -54,12 +54,6 @@ function UpgradeBadge({ level, onLand }: { level: Growth; onLand: () => void }) 
 }
 
 
-function handPosition(index: number, count: number) {
-  const startingX = count >= 4 ? 712 : 840 + (3 - count) * 116;
-  const interval = count > 1 ? Math.min(238, (1465 - startingX) / (count - 1)) : 0;
-  return { left: (startingX + index * interval) * referenceScale, top: 847 * referenceScale };
-}
-
 export function TrainingScene({ game, paused, train }: {
   game: Session; paused: boolean; train: (id: string, expectedGrowth: Growth) => boolean;
 }) {
@@ -122,7 +116,7 @@ export function TrainingScene({ game, paused, train }: {
     <div className="training-hand" data-card-return-zone
       onAnimationEnd={event => { if (event.target === event.currentTarget) setReady(true); }}>
       <SelectionCardList cards={cards.filter(card => card.id !== placed?.id)} carryLimit={cards.length} ready={ready}
-        paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} position={handPosition} />
+        paused={locked} dragging={drag.floating?.card.id} onGrab={drag.grab} onArrive={() => {}} origin={{ left: 712, top: 847 }} />
     </div>
     {drag.overlay}
   </section>;

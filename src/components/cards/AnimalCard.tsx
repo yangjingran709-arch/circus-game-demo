@@ -62,8 +62,8 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
           <div className="animal-art-face" aria-hidden={flipped}>
             <Art art={art.tier.frame} {...layout.frame} />
             {art.portrait && <Art art={art.portrait} box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}
-            {status === '伤残' && <div className="animal-bandage-window" style={boxStyle([26, 83, 510, 720], 2)}>
-              <Art art={bandageArtwork} box={[1, 315, 508, 275]} basis={[510, 720]} className="animal-bandage" />
+            {status === '伤残' && <div className="animal-bandage-window" style={boxStyle(layout.frame.box, 2)}>
+              <Art art={bandageArtwork} box={[0, 375, 562, 275]} basis={[562, 786]} className="animal-bandage" />
             </div>}
             <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
             <Art art={art.tier.skillPlate} {...badges.skillPlate} />
