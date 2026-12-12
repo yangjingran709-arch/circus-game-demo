@@ -336,3 +336,25 @@
 @media (prefers-reduced-motion: reduce) {
   .performance-objectives [data-sweep] [aria-hidden] > span { animation: none; }
 }
+
+.story-sprite.performance-audience-head { pointer-events: auto; }
+
+.performance-audience-info {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 24px;
+  color: #292d27;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.28;
+}
+
+.performance-audience-info :is(h2, h3, p) { margin: 0; }
+.performance-audience-info h2 { font-size: 25px; line-height: 1.14; }
+.performance-audience-info h3 { font-size: 18px; }
+.performance-audience-info header p { color: #504261; font-size: 18px; }

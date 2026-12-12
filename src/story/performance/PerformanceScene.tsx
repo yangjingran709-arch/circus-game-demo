@@ -1,3 +1,5 @@
+import { AudienceInfoPanel } from './AudienceInfoPanel';
+import { audienceHeadClip } from './audienceHead';
 import { ObjectivePanel } from './ObjectivePanel';
 import { loadPerformanceSnapshot, savePerformanceSnapshot } from './objectiveSave';
 import type { NightObjective } from './objectives';
@@ -23,7 +25,7 @@ import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
 import { audiencePortraitBoxRatios, audiencePortraits, performanceArt as art } from './art';
 import { stagePatienceContext } from '../../mechanics/audiencePatience';
-import { createPerformance, patienceStepMs, updatePerformance } from './state';
+import { entryPatience, createPerformance, patienceStepMs, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
 import { TutorialFrame } from '../map/MapTutorial';
 import { performanceTutorialLines, performanceTutorialPlacement } from './tutorial';
@@ -61,6 +63,14 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   const startElapsedMs = resume?.state.elapsedMs ?? 0;
   const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount, night: game.night },
     options => resume?.state ?? createPerformance(options));
+  const [hovered, setHovered] = useState<{ index: number; arrival: number } | null>(null);
+  const hoveredSeat = hovered ? performance.seats[hovered.index] : undefined;
+  const inspected = interactive && hoveredSeat?.status === 'seated' && hoveredSeat.arrival === hovered?.arrival
+    ? hoveredSeat : undefined;
+  useEffect(() => {
+    if (!inspected) setHovered(null);
+  }, [inspected]);
+
   const nextArrival = useRef(resume?.state.seats.filter(seat => seat.arrival > 0).length ?? 0);
   const lastTick = useRef(startElapsedMs);
   const runId = game.performanceRunId;
@@ -210,7 +220,16 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
           {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}
             name={seat.planned?.name} patience={seat.patience} leaving={seat.status === 'leaving'} paused={!interactive || hidden}>
             {portrait
-              ? <SpriteFrame sprite={portrait} at={portraitAt} />
+              ? <>
+                <SpriteFrame sprite={portrait} at={portraitAt} />
+                {interactive && seat.status === 'seated' && <div className="story-sprite performance-audience-head"
+                  aria-hidden="true" style={{ ...spriteStyle(portrait, portraitAt), clipPath: audienceHeadClip(identity, portrait) }}
+                  onPointerEnter={event => {
+                    if (event.pointerType === 'mouse') setHovered({ index, arrival: seat.arrival });
+                  }}
+                  onPointerLeave={() => setHovered(current =>
+                    current?.index === index && current.arrival === seat.arrival ? null : current)} />}
+              </>
               : <output>{seat.planned?.name}</output>}
           </AudienceArrival>}
         </div>;
@@ -220,6 +239,8 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
       <SpriteFrame sprite={art.panel} at={performancePanelAt} />
       <PerformanceClock night={game.night} seconds={level.seconds} paused={!playing} startElapsedMs={startElapsedMs} onTick={tick} />
       <ObjectivePanel objectives={performance.objectives} />
+      {inspected?.planned && hovered && <AudienceInfoPanel profile={inspected.planned}
+        initialPatience={inspected.initialPatience ?? entryPatience(inspected.planned, game.seats.includes(audienceSeatIds[hovered.index]))} />}
     </section>
     <div className="performance-hand" inert={!playing}>
       <div className="performance-return-zone" data-card-return-zone />

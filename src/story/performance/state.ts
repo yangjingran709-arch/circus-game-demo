@@ -7,6 +7,7 @@ import { atTagThreshold, patienceRate, type AudienceMember, type PatienceStage }
 import type { NightPhase } from '../../data/nightPhases';
 import type { Session } from '../../state/session';
 
+export const patienceLimit = 100;
 export const patienceStepMs = 100;
 export const curtainDurationMs = 2000;
 
@@ -14,6 +15,7 @@ type AudienceSeat = {
   planned: AudienceMember | null;
   status: 'waiting' | 'seated' | 'leaving' | 'departed';
   patience: number | null;
+  initialPatience?: number;
   arrival: number;
   readyAt: number;
   refresh: number;
@@ -46,9 +48,14 @@ export function createPerformance({ audience, seatCount, night }: { audience: Ni
   };
 }
 
+export function entryPatience(profile: AudienceMember, upgraded: boolean) {
+  return Math.min(patienceLimit, profile.patience + (upgraded ? 15 : 0));
+}
+
 function admit(seat: AudienceSeat, profile: AudienceMember, at: number, upgraded: boolean): AudienceSeat {
+  const initialPatience = entryPatience(profile, upgraded);
   return {
-    planned: profile, status: 'seated', patience: Math.min(100, profile.patience + (upgraded ? 15 : 0)),
+    planned: profile, status: 'seated', patience: initialPatience, initialPatience,
     arrival: seat.arrival + 1, readyAt: at + curtainDurationMs, refresh: 0,
   };
 }
@@ -98,8 +105,8 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
 
     const rate = patienceRate(profile, stage, game.seats.includes(audienceSeatIds[index]));
     const value = seat.patience + rate * patienceStepMs / 1000;
-    const patience = value >= 100 - 1e-9 ? 100 : value <= -100 + 1e-9 ? -100 : value;
-    if (Math.abs(patience) < 100) {
+    const patience = value >= patienceLimit - 1e-9 ? patienceLimit : value <= -patienceLimit + 1e-9 ? -patienceLimit : value;
+    if (Math.abs(patience) < patienceLimit) {
       if (profile.id === '小偷' && Math.floor((at - seat.readyAt) / 8000) >
         Math.floor((at - patienceStepMs - seat.readyAt) / 8000)) {
         const stolen = Math.min(10, Math.max(0, game.gold + income - spentIncome));
@@ -108,8 +115,8 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
       }
       return { ...seat, patience };
     }
-    if (patience === -100) unhappy = true;
-    if (patience === 100) {
+    if (patience === -patienceLimit) unhappy = true;
+    if (patience === patienceLimit) {
       ledger.satisfied++;
       const demanding = profile.group !== '儿童' && profile.group !== '低苛刻';
       const amount = Math.round(profile.reward * (profile.special && stage.totals.怪诞 >= 4 ? 1.2 : 1));
