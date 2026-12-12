@@ -28,7 +28,7 @@ export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
   hud: ReactNode; arriving: boolean; revealed: boolean; paused: boolean; onFinish: () => void;
 }) {
   const [ready, setReady] = useState(false);
-  const [backgroundSettled, setBackgroundSettled] = useState(false);
+  const [dialogueArrived, setDialogueArrived] = useState(false);
   const [visible, setVisible] = useState(false);
   const finished = useRef(false);
   const { visibleText, complete } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !visible || paused);
@@ -40,19 +40,19 @@ export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
   }, []);
 
   useEffect(() => {
-    if (!backgroundSettled || !revealed || paused) return;
+    if (!ready || !revealed || paused || visible) return;
     const timer = window.setTimeout(() => setVisible(true), 1000);
     return () => window.clearTimeout(timer);
-  }, [backgroundSettled, revealed, paused]);
+  }, [ready, revealed, paused, visible]);
 
   function advance() {
-    if (paused || finished.current) return;
+    if (!dialogueArrived || paused || finished.current) return;
     finished.current = true;
     onFinish();
   }
 
   useEffect(() => {
-    if (!visible || paused) return;
+    if (!dialogueArrived || paused) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== ' ' && event.key !== 'Enter') return;
       if (event.target instanceof HTMLElement &&
@@ -65,13 +65,13 @@ export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
   });
 
   return <section className="merchant-scene" aria-label="招募前对话">
-    <div className="merchant-background" data-arriving={ready && arriving} onAnimationEnd={event => {
-        if (event.target === event.currentTarget) setBackgroundSettled(true);
-      }}>
+    <div className="merchant-background" data-visible={ready && arriving}>
       <SpriteFrame className="story-background" sprite={actOne.background} at={actOne.layout.background} />
       {hud}
     </div>
-    {visible && <div className="merchant-dialogue">
+    {visible && <div className="merchant-dialogue" inert={!dialogueArrived} onAnimationEnd={event => {
+      if (event.target === event.currentTarget) setDialogueArrived(true);
+    }}>
       <DialoguePortrait sprite={merchantPortrait} at={[portraitX + (portraitSize - portraitWidth) / 2, portraitY, portraitWidth]}
         paused={paused} animate={false} />
       <DialogueBox speaker={speaker} text={visibleText} reply={reply} complete={complete} allowed immediate advance={advance}

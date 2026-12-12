@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDismissCardInspection } from '../components/cards/CardInspection';
 import { useOfferMotion } from '../components/cards/useOfferMotion';
@@ -16,6 +16,7 @@ export function Recruit() {
   const navigate = useNavigate();
   const { root, leaving, busy, purchase, startDrag, moveDrag, endDrag } = useOfferMotion();
   const offers = game.offers.filter(id => id === leaving || !game.owned.includes(id));
+  const [arrived, setArrived] = useState(false);
   const dismissInspection = useDismissCardInspection();
   // A night keeps its original slot spacing so surviving slots on the left stay fixed.
   const originalOfferCount = useRef(game.offers.length);
@@ -32,8 +33,11 @@ export function Recruit() {
   }
 
   return <Screen title="奇珍商人 · 动物招募" subtitle="点击卡牌招募，拖出展示区可移除本夜报价。"
-    footer={<Button primary onClick={finishRecruitment} disabled={busy}>完成招募</Button>}>
-    <div ref={root} className="recruit-offers" onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
+    footer={<Button primary onClick={finishRecruitment} disabled={!arrived || busy}>完成招募</Button>}>
+    <div ref={root} className="recruit-offers" data-entering={!arrived} inert={!arrived}
+      onAnimationEnd={event => {
+        if (event.target === event.currentTarget && event.animationName === 'recruit-offers-rise') setArrived(true);
+      }} onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
       onPointerMove={moveDrag} onPointerUp={event => endDrag(event, removeOffer)}
       onPointerCancel={event => endDrag(event)} onLostPointerCapture={event => endDrag(event)}>{offers.length === 0 ? <Panel title="本夜无剩余招募卡牌"><p>可以完成招募，返回地图。</p></Panel> :
       <CardRow count={originalOfferCount.current}>{offers.map(id => {

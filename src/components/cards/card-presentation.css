@@ -60,6 +60,16 @@
 
 .offer-flight[data-purchasing="true"] { z-index: 1001; }
 
+.recruit-offers[data-entering="true"] {
+  animation: recruit-offers-rise 550ms cubic-bezier(.2,.65,.35,1);
+}
+
+@keyframes recruit-offers-rise { from { transform: translateY(1080px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .recruit-offers[data-entering="true"] { animation-duration: 1ms; }
+}
+
 .recruit-offers .animal-card {
   touch-action: none;
   user-select: none;

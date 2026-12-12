@@ -6,19 +6,15 @@
 
 .merchant-scene { background: #000; }
 .merchant-background { visibility: hidden; }
-.merchant-background[data-arriving="true"] {
-  visibility: visible;
-  animation: merchant-scene-rise 575ms cubic-bezier(.2,.65,.35,1) both;
-}
+.merchant-background[data-visible="true"] { visibility: visible; }
 .merchant-dialogue {
   z-index: 3;
   animation: merchant-slide-in 450ms cubic-bezier(.2,.65,.35,1) both;
 }
 .merchant-dialogue .story-portrait[data-static] { animation: none; }
 
-@keyframes merchant-scene-rise { from { transform: translateY(100%); } }
 @keyframes merchant-slide-in { from { transform: translateX(-100%); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .merchant-background[data-arriving="true"], .merchant-dialogue { animation-duration: 1ms; }
+  .merchant-dialogue { animation-duration: 1ms; }
 }
