@@ -8,8 +8,7 @@ import { Screen } from '../components/Layout';
 import { Button, Panel } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { tierPrices } from '../data/economy';
-import { popularSkills } from '../mechanics/demo';
-import { paths } from '../routes/paths';
+import { closeRecruitment } from '../mechanics/nightProgression';
 import { useGame } from '../state/GameContext';
 
 export function Recruit() {
@@ -25,17 +24,18 @@ export function Recruit() {
     update({ ...game, offers: game.offers.filter(offer => offer !== id) });
   }
 
-  function nextNight() {
-    const night = game.night + 1;
-    update({ ...game, night, popular: popularSkills(night, game.owned), result: null, offers: [], checkpoint: paths.briefing });
-    navigate(paths.briefing, { replace: true });
+  function finishRecruitment() {
+    const next = closeRecruitment(game);
+    if (next === game) return;
+    update(next);
+    navigate(next.checkpoint, { replace: true });
   }
 
   return <Screen title="动物招募" subtitle="点击卡牌招募，拖出展示区可移除本夜报价。"
-    footer={<Button primary onClick={nextNight} disabled={busy}>下一夜 →</Button>}>
+    footer={<Button primary onClick={finishRecruitment} disabled={busy}>完成招募</Button>}>
     <div ref={root} className="recruit-offers" onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
       onPointerMove={moveDrag} onPointerUp={event => endDrag(event, removeOffer)}
-      onPointerCancel={event => endDrag(event)} onLostPointerCapture={event => endDrag(event)}>{offers.length === 0 ? <Panel title="本夜无剩余招募卡牌"><p>可以继续下一夜。</p></Panel> :
+      onPointerCancel={event => endDrag(event)} onLostPointerCapture={event => endDrag(event)}>{offers.length === 0 ? <Panel title="本夜无剩余招募卡牌"><p>可以完成招募，返回地图。</p></Panel> :
       <CardRow count={originalOfferCount.current}>{offers.map(id => {
         const animal = animalsById[id];
         const price = tierPrices[animal.tier].recruit;

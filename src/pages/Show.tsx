@@ -8,7 +8,7 @@ import { animalsById } from '../data/animals';
 import { mothSelfBurn } from '../data/animalFears';
 import { applyMothStageExposure } from '../mechanics/mothBurn';
 import { seatCount } from '../data/levels';
-import { recruitSamples } from '../mechanics/demo';
+import { settleNight } from '../mechanics/nightProgression';
 import { useShowClock } from '../mechanics/useShowClock';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
@@ -35,16 +35,9 @@ export function Show() {
   }, [game, secondsOnStage, update]);
 
   function finish(success: boolean) {
-    const next = applyMothStageExposure(game, secondsOnStage);
-    const excluded = (next.mothBurn?.injuries ?? 0) >= mothSelfBurn.injuriesBeforeDeath
-      ? [...next.owned, mothSelfBurn.animalId] : next.owned;
-    update({
-      ...next,
-      result: { success, income: success ? level.target : 0 },
-      offers: success ? recruitSamples(excluded, level.shopSize) : [],
-      checkpoint: paths.result,
-    });
-    navigate(paths.result, { replace: true });
+    const next = settleNight(applyMothStageExposure(game, secondsOnStage), success ? level.target : 0);
+    update(next);
+    navigate(next.checkpoint, { replace: true });
   }
 
   return <Screen title={`第 ${level.night} 夜 · 正式演出`} subtitle="演出界面样例 · 计时可用，耐心变化与收入为占位。"

@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { startingGold } from '../data/economy';
-import { recruitSamples } from '../mechanics/demo';
+import { closeRecruitment, settleNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 import { actOne } from '../story/config';
@@ -28,11 +28,12 @@ export function ActOne() {
   const [selected, setSelected] = useState<string[]>([]);
   const [performanceIncome, setPerformanceIncome] = useState(0);
   const spentIncomeRef = useRef(0);
+  const nightSettled = useRef(false);
   const [spentIncome, setSpentIncome] = useState(0);
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, level, audience, hasSave, update, upgradeSeat } = useGame();
+  const { game, audience, hasSave, update, upgradeSeat } = useGame();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -47,16 +48,12 @@ export function ActOne() {
   }, [onMap, directMap, directSelection, directPerformance, navigate]);
 
   const finishPerformance = useCallback((income: number) => {
-    const success = income >= level.target;
-    update({
-      ...game,
-      gold: success ? game.gold + income - spentIncomeRef.current + level.reward : game.gold,
-      result: { success, income, actual: true },
-      offers: success ? recruitSamples(game.owned, level.shopSize) : [],
-      checkpoint: paths.result,
-    });
-    navigate(paths.result, { replace: true });
-  }, [game, level, navigate, update]);
+    if (nightSettled.current) return;
+    nightSettled.current = true;
+    const next = settleNight(game, income, spentIncomeRef.current);
+    update(next);
+    navigate(next.checkpoint, { replace: true });
+  }, [game, navigate, update]);
 
   function buySeat(id: AudienceSeatId) {
     const advanced = upgradeSeat(id, performanceIncome - spentIncomeRef.current);
@@ -76,7 +73,14 @@ export function ActOne() {
     transition.begin();
   }
 
+  function openRecruitment() {
+    if (!game.recruitmentPending) return;
+    update({ ...game, checkpoint: paths.recruit });
+    navigate(paths.recruit);
+  }
+
   function openSelection() {
+    if (game.recruitmentPending) return;
     const assetsReady = preloadSelectionArt();
     mapTransition.start(async () => {
       await assetsReady;
@@ -92,6 +96,10 @@ export function ActOne() {
     mapTransition.start(async () => {
       const blackHold = new Promise<void>(resolve => setTimeout(resolve, performanceTransition.hold));
       await Promise.all([assetsReady, afterPaint()]);
+      nightSettled.current = false;
+      spentIncomeRef.current = 0;
+      setSpentIncome(0);
+      setPerformanceIncome(0);
       const stage = game.stage.map(() => null);
       update({ ...game, carried, stage, checkpoint: paths.performance });
       navigate(paths.performance);
@@ -107,7 +115,7 @@ export function ActOne() {
     return <Navigate to={paths.home} replace />;
   }
 
-  if ((directSelection || directPerformance) && game.checkpoint !== pathname) return <Navigate to={game.checkpoint} replace />;
+  if ((directMap || directSelection || directPerformance) && game.checkpoint !== pathname) return <Navigate to={game.checkpoint} replace />;
 
   function returnToMap() {
     setMenu(null);
@@ -122,6 +130,8 @@ export function ActOne() {
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
+      completedNight={game.completedNight ?? game.night - 1} recruitmentPending={game.recruitmentPending === true}
+      onRecruit={openRecruitment} onSkipRecruitment={() => update(closeRecruitment(game))}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
       <StoryHud gold={directPerformance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {

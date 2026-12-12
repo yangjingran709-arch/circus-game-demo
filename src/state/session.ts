@@ -9,6 +9,8 @@ export type Checkpoint = typeof paths.map | typeof paths.selection | typeof path
 export interface Session {
   night: number;
   audienceSeed?: number;
+  completedNight?: number;
+  recruitmentPending?: boolean;
   gold: number;
   owned: string[];
   carried: string[];
@@ -57,6 +59,13 @@ export function loadSession(): Session | null {
     if (resultCheckpoints.has(save.checkpoint) &&
       (!save.result || typeof save.result.success !== 'boolean' || !Number.isFinite(save.result.income))) {
       return null;
+    }
+    save.completedNight ??= save.result?.success ? save.night : save.night - 1;
+    if (save.checkpoint === paths.result) {
+      save.checkpoint = save.result?.success && save.night === levels.length ? paths.final : paths.map;
+      save.recruitmentPending = save.checkpoint === paths.map && save.result?.success === true;
+    } else if (save.checkpoint === paths.recruit) {
+      save.recruitmentPending ??= true;
     }
     return save;
   } catch {

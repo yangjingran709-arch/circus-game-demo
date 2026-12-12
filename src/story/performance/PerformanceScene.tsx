@@ -1,3 +1,4 @@
+import { seatUpgradePrice } from '../../data/economy';
 import { audienceSeatIds, type AudienceSeatId } from '../../data/audienceSeats';
 import { SeatUpgrade } from './SeatUpgrade';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -166,7 +167,7 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
           <SeatUpgrade x={x} y={y} number={index + 1} upgraded={upgraded}
             eligible={interactive && index < level.seats && performance.phase !== 'complete'}
-            balance={game.gold + performance.income - spentIncome} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
+            seatPrice={seatUpgradePrice(game.seats.length)} balance={game.gold + performance.income - spentIncome} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
           {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}
             name={seat.planned?.name} patience={seat.patience} leaving={seat.status === 'leaving'} paused={!interactive || hidden}>
             {portrait

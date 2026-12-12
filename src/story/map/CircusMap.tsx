@@ -5,8 +5,9 @@ import { mapArt as art, mapLayout as layout } from './mapArt';
 import { ProgressBoard } from './ProgressBoard';
 import './map.css';
 
-export function CircusMap({ currentDay, arrived, canSelect, onArrived, onSelect, onFeature }: {
+export function CircusMap({ currentDay, completedNight, arrived, canSelect, onArrived, onSelect, onFeature }: {
   currentDay: number;
+  completedNight: number;
   arrived: boolean;
   canSelect: boolean;
   onArrived: () => void;
@@ -20,6 +21,6 @@ export function CircusMap({ currentDay, arrived, canSelect, onArrived, onSelect,
     <button type="button" className="story-sprite story-hit map-current-location"
       style={currentLocationStyle} aria-label="当前位置" disabled={!canSelect} onClick={onSelect} />
     <MapFeatures disabled={!arrived} onOpen={onFeature} />
-    <ProgressBoard currentDay={currentDay} />
+    <ProgressBoard currentDay={currentDay} completedNight={completedNight} />
   </div>;
 }

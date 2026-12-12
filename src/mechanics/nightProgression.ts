@@ -1,0 +1,65 @@
+import { animals, animalsById } from '../data/animals';
+import { mothSelfBurn } from '../data/animalFears';
+import { levels } from '../data/levels';
+import { paths } from '../routes/paths';
+import type { Session } from '../state/session';
+import { popularSkills } from './demo';
+
+const recruitmentWeights = [
+  [30, 55, 15, 0, 0], [25, 50, 25, 0, 0], [15, 35, 40, 10, 0],
+  [8, 22, 35, 28, 7], [5, 15, 30, 35, 15], [5, 10, 25, 35, 25], [5, 10, 20, 30, 35],
+];
+
+export function recruitForNight(game: Session, random = Math.random): string[] {
+  if (game.night >= levels.length) return [];
+  const weights = recruitmentWeights[Math.floor((game.night - 1) / 2)];
+  const ownedSkills = new Set(game.owned.map(id => animalsById[id]?.skill));
+  const mothUnavailable = (game.mothBurn?.injuries ?? 0) >= mothSelfBurn.injuriesBeforeDeath;
+  const pool = animals.filter(animal => weights[animal.tier] > 0 && !game.owned.includes(animal.id) &&
+    !(mothUnavailable && animal.id === mothSelfBurn.animalId));
+  const offers: string[] = [];
+  const count = levels[game.night - 1].shopSize;
+
+  function draw(candidates: typeof animals) {
+    const tiers = weights.flatMap((weight, tier) =>
+      candidates.some(animal => animal.tier === tier) ? [{ tier, weight }] : []);
+    let roll = random() * tiers.reduce((sum, tier) => sum + tier.weight, 0);
+    const selected = tiers.find(tier => (roll -= tier.weight) < 0) ?? tiers[tiers.length - 1];
+    const options = candidates.filter(animal => animal.tier === selected.tier);
+    const animal = options[Math.floor(random() * options.length)];
+    offers.push(animal.id);
+    pool.splice(pool.indexOf(animal), 1);
+  }
+
+  const newSkills = pool.filter(animal => !ownedSkills.has(animal.skill));
+  if (game.night <= 3 && newSkills.length) draw(newSkills);
+  while (offers.length < count && pool.length) draw(pool);
+  return offers;
+}
+
+export function settleNight(game: Session, income: number, spentIncome = 0): Session {
+  const level = levels[game.night - 1];
+  const success = income >= level.target;
+  const result = { success, income, actual: true } as const;
+  if (!success) return { ...game, result, offers: [], checkpoint: paths.map };
+
+  const final = game.night === levels.length;
+  return {
+    ...game, result,
+    gold: game.gold + income - spentIncome + level.reward,
+    completedNight: game.night,
+    recruitmentPending: !final,
+    offers: final ? [] : recruitForNight(game),
+    checkpoint: final ? paths.final : paths.map,
+  };
+}
+
+export function closeRecruitment(game: Session): Session {
+  if (!game.recruitmentPending || game.night >= levels.length) return game;
+  const night = game.night + 1;
+  return {
+    ...game, night, recruitmentPending: false,
+    popular: popularSkills(night, game.owned), result: null, offers: [],
+    carried: [], stage: game.stage.map(() => null), checkpoint: paths.map,
+  };
+}

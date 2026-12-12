@@ -4,7 +4,7 @@ import { Screen } from '../components/Layout';
 import { ActionLink, Button, Panel } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { audienceGroups } from '../data/audience';
-import { seatPrice } from '../data/economy';
+import { seatUpgradePrice } from '../data/economy';
 import { carryLimit, ritualNight } from '../data/levels';
 import { pageSession, paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
@@ -12,6 +12,7 @@ import { useGame } from '../state/GameContext';
 export function Prepare() {
   const { game, level, update, upgradeSeat } = useGame();
   const navigate = useNavigate();
+  const seatPrice = seatUpgradePrice(game.seats.length);
 
   function toggleCarry(id: string) {
     const removing = game.carried.includes(id);
@@ -55,7 +56,7 @@ export function Prepare() {
         </label>)}</div>
       </Panel>
       <Panel title="座椅升级" className="seat-prep">
-        <p>每席 {seatPrice} 金币 · 永久升级一次</p>
+        <p>下次升级 {seatPrice} 金币 · 永久升级一次</p>
         <div className="seat-buttons">{Array.from({ length: level.seats }, (_, index) =>
           <Button key={index} disabled={game.seats.includes(audienceSeatIds[index]) || game.gold < seatPrice}
             onClick={() => upgradeSeat(audienceSeatIds[index])}>

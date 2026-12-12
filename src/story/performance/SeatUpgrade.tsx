@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { seatPrice } from '../../data/economy';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
 import { performanceArt as art } from './art';
 
-export function SeatUpgrade({ x, y, number, upgraded, eligible, balance, onUpgrade }: {
+export function SeatUpgrade({ x, y, number, upgraded, eligible, balance, seatPrice, onUpgrade }: {
   x: number; y: number; number: number; upgraded: boolean; eligible: boolean;
-  balance: number; onUpgrade: () => boolean;
+  balance: number; seatPrice: number; onUpgrade: () => boolean;
 }) {
   const [animating, setAnimating] = useState(false);
   const affordable = eligible && balance >= seatPrice;

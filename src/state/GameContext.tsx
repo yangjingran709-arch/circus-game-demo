@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createNightAudience, type NightAudience } from '../mechanics/nightAudience';
-import { seatPrice } from '../data/economy';
+import { seatUpgradePrice } from '../data/economy';
 import { audienceSeatIds, type AudienceSeatId } from '../data/audienceSeats';
 import { levels } from '../data/levels';
 import { loadSession, newSession, saveSession, type Session } from './session';
@@ -33,6 +33,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     upgradeSeat(id, availableIncome = 0) {
       const session = current.current;
       const index = audienceSeatIds.indexOf(id);
+      const seatPrice = seatUpgradePrice(session.seats.length);
       if (index < 0 || index >= levels[session.night - 1].seats || session.seats.includes(id) ||
         session.gold + availableIncome < seatPrice) return null;
       const advance = Math.max(0, seatPrice - session.gold);

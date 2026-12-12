@@ -81,3 +81,13 @@
 
 .map-progress p:first-of-type { top: 29%; }
 .map-progress p:last-of-type { top: 59%; }
+
+.map-night-actions {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 2;
+  right: 64px;
+  top: 156px;
+  display: flex;
+  gap: 12px;
+}
