@@ -11,10 +11,10 @@ export function Result() {
   if (!game.result) return null;
 
   const { success, income, actual } = game.result;
-  const target = success ? level.night === levels.length ? paths.final : paths.recruit : paths.prep;
+  const target = success ? level.night === levels.length ? paths.final : paths.merchant : paths.prep;
   const label = success ? target === paths.final ? '最终结算 →' : '动物招募 →' : '重新准备';
   return <Screen title={success ? '演出成功' : '演出失败'} subtitle={`第 ${level.night} 夜 · ${actual ? '演出结算' : '演示结算'}`}
-    footer={<Button primary onClick={() => { update({ ...game, checkpoint: target }); navigate(target, { replace: true }); }}>{label}</Button>}>
+    footer={<Button primary onClick={() => { update({ ...game, checkpoint: target, recruitmentPending: target === paths.merchant }); navigate(target, { replace: true }); }}>{label}</Button>}>
     <div className="split">
       <Panel title="当夜经营净收入">
         <div className="stat-number">{income.toLocaleString('zh-CN')}<small>{actual ? '金币' : '金币 · 演示值'}</small></div>

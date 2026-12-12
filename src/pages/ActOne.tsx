@@ -5,7 +5,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { startingGold } from '../data/economy';
-import { closeRecruitment, settleNight } from '../mechanics/nightProgression';
+import { settleNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 import { actOne } from '../story/config';
@@ -88,12 +88,6 @@ export function ActOne() {
     transition.begin();
   }
 
-  function openRecruitment() {
-    if (!game.recruitmentPending) return;
-    update({ ...game, checkpoint: paths.merchant });
-    navigate(paths.merchant);
-  }
-
   function openSelection() {
     if (game.recruitmentPending) return;
     const assetsReady = preloadSelectionArt();
@@ -130,7 +124,9 @@ export function ActOne() {
     return <Navigate to={paths.home} replace />;
   }
 
-  if ((directMap || directSelection || directPerformance || directMerchant) && game.checkpoint !== pathname) return <Navigate to={game.checkpoint} replace />;
+  // The save can update before the router commits the new scene during a blackout.
+  if (mapTransition.phase === 'clear' && (directMap || directSelection || directPerformance || directMerchant) &&
+      game.checkpoint !== pathname) return <Navigate to={game.checkpoint} replace />;
 
   function returnToMap() {
     setMenu(null);
@@ -149,14 +145,13 @@ export function ActOne() {
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
-    merchant={directMerchant && <MerchantScene hud={hud} revealed={mapTransition.phase === 'clear'}
+    merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={mapNight}
-      completedNight={completedNight} recruitmentPending={game.recruitmentPending === true}
-      onRecruit={openRecruitment} onSkipRecruitment={() => update(closeRecruitment(game))}
+      completedNight={completedNight}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
       {!directMerchant && hud}

@@ -62,8 +62,12 @@ export function loadSession(): Session | null {
     }
     save.completedNight ??= save.result?.success ? save.night : save.night - 1;
     if (save.checkpoint === paths.result) {
-      save.checkpoint = save.result?.success && save.night === levels.length ? paths.final : paths.map;
-      save.recruitmentPending = save.checkpoint === paths.map && save.result?.success === true;
+      save.checkpoint = save.result?.success
+        ? (save.night === levels.length ? paths.final : paths.merchant)
+        : paths.map;
+      save.recruitmentPending = save.checkpoint === paths.merchant;
+    } else if (save.checkpoint === paths.map && save.recruitmentPending && save.result?.success) {
+      save.checkpoint = save.night === levels.length ? paths.final : paths.merchant;
     } else if (save.checkpoint === paths.recruit || save.checkpoint === paths.merchant) {
       save.recruitmentPending ??= true;
     }
