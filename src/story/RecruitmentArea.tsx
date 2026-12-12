@@ -6,6 +6,7 @@ import { useCardInspection } from '../components/cards/CardInspection';
 import { useCardSelectionFlight } from '../components/cards/useCardSelectionFlight';
 import { useCardDisplay } from '../components/cards/useCardDisplay';
 import { starters, type Animal } from '../data/animals';
+import { tierPrices } from '../data/economy';
 import { artwork } from './art';
 import { storyLayout as layout, referenceScale } from './layout';
 import { SpriteFrame, spriteStyle } from './SpriteFrame';
@@ -14,23 +15,46 @@ import './recruitment.css';
 const tagTop = animalCardSize.height / referenceScale - layout.tagUnderlap;
 const tagAt = [layout.tagLeftOffset, tagTop, layout.tagWidth] as const;
 
-export function RecruitmentArea({ choosing, selected, onSelect }: {
+export function RecruitmentArea({ choosing, selected, onSelect, offers, balance = 0, onReady, onFlight }: {
   choosing: boolean; selected: string[]; onSelect: (id: string) => void;
+  offers?: Animal[]; balance?: number; onReady?: () => void; onFlight?: (active: boolean) => void;
 }) {
   const [revealed, setRevealed] = useState(false);
   const [departed, setDeparted] = useState<string[]>([]);
 
-  return <div className="story-recruitment" aria-label="招募区域" data-layout="row" data-revealed={revealed}>
+  const paid = offers !== undefined;
+  const animals = offers ?? starters;
+  const flightCount = useRef(0);
+
+  return <div className="story-recruitment" aria-label="招募区域" data-layout="row"
+    data-merchant={paid || undefined} data-revealed={revealed}
+    onAnimationEnd={event => {
+      if (paid && event.target === event.currentTarget) {
+        setRevealed(true);
+        onReady?.();
+      }
+    }}>
     <SpriteFrame sprite={artwork.rack} at={layout.rack} />
-    {starters.filter(animal => !departed.includes(animal.id)).map((animal, slot) =>
-      <RecruitmentCard key={animal.id} animal={animal} slot={slot} selected={selected}
-        choosing={choosing} revealed={revealed} onSelect={onSelect}
-        onExit={() => setDeparted(ids => [...ids, animal.id])}
-        onReveal={() => setRevealed(true)} />)}
+    {animals.filter(animal => !departed.includes(animal.id)).map((animal, slot) => {
+      const price = paid ? tierPrices[animal.tier].recruit : 0;
+      return <RecruitmentCard key={animal.id} animal={animal} slot={slot} selected={selected}
+        paid={paid} priceAmount={price} count={animals.length}
+        choosing={choosing && (!paid || balance >= price)} revealed={revealed}
+        onSelect={id => {
+          if (paid) onFlight?.(++flightCount.current > 0);
+          onSelect(id);
+        }}
+        onExit={() => {
+          setDeparted(ids => [...ids, animal.id]);
+          if (paid) onFlight?.(--flightCount.current > 0);
+        }}
+        onReveal={() => setRevealed(true)} />;
+    })}
   </div>;
 }
 
-function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect, onReveal, onExit }: {
+function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect, onReveal, onExit, paid, priceAmount, count }: {
+  paid: boolean; priceAmount: number; count: number;
   animal: Animal; slot: number; choosing: boolean; revealed: boolean; selected: string[];
   onSelect: (id: string) => void; onReveal: () => void; onExit: () => void;
 }) {
@@ -40,38 +64,42 @@ function RecruitmentCard({ animal, slot, choosing, revealed, selected, onSelect,
   const active = selected.includes(animal.id);
   const inspection = useCardInspection(animal.id, revealed && !active, true);
   const display = useCardDisplay(inspection.inspecting);
+  const label = paid ? `招募${animal.name}，${priceAmount} 金币` : animal.name;
+
+  function choose(anchor: HTMLElement) {
+    if (!choosing || !revealed || active || (!paid && selected.length >= 3) || !motion.current || !price.current) return;
+    launch(animal.id, anchor, { group: motion.current, tail: price.current, onExit });
+    onSelect(animal.id);
+  }
+
   return <div className="story-card" data-claimed={active || undefined} data-inspection-source={inspection.inspecting || undefined} data-card-lift={inspection.inspecting} data-card-display={display}
     onPointerEnter={event => inspection.enter(event, scale => <AnimalCard animalId={animal.id} level={1} selected={active} scale={scale} inspectable={false} />)} onPointerLeave={inspection.leave}
-    onClick={event => {
-      if (!choosing || !revealed || active || selected.length >= 3 || !motion.current || !price.current) return;
-      launch(animal.id, event.currentTarget, { group: motion.current, tail: price.current, onExit });
-      onSelect(animal.id);
-    }}
+    onClick={event => choose(event.currentTarget)}
     style={{
       ...cardMotionStyle,
-      left: layout.cardLeft[slot] * referenceScale,
+      left: (count > layout.cardLeft.length ? 800 + slot * (layout.cardLeft[3] - 800) / (count - 1) : layout.cardLeft[slot]) * referenceScale,
       top: layout.cardTop * referenceScale,
       width: animalCardSize.width,
       height: animalCardSize.height,
       '--gift-reflow-duration': `${cardPresentation.purchaseReflowMs}ms`,
       '--gift-reflow-easing': cardPresentation.purchaseReflowEasing,
-      '--card-rest-layer': starters.length - slot,
-      '--card-display-layer': starters.length + 1,
+      '--card-rest-layer': count - slot,
+      '--card-display-layer': count + 1,
     } as CSSProperties}>
     <div className="card-lift-motion" ref={motion}>
       <AnimalCard animalId={animal.id} level={1} selected={active} inspectable={false}
-        className="story-recruitment-card" turnClassName="story-card-turn"
+        className="story-recruitment-card" turnClassName={paid ? undefined : 'story-card-turn'}
         onAnimationEnd={event => {
           if (slot === 0 && event.animationName === 'story-card-reveal') onReveal();
         }} />
       <SpriteFrame sprite={artwork.tag} at={tagAt} />
       <SpriteFrame sprite={artwork.coin} at={[layout.tagLeftOffset + 28, tagTop + layout.tagCoinTopOffset, 42]} />
-      <div ref={price} className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label="见面礼，0 金币">
-        <span>×0</span>
+      <div ref={price} className="story-sprite story-card-price" style={spriteStyle(artwork.tag, tagAt)} aria-label={paid ? `${priceAmount} 金币` : "见面礼，0 金币"}>
+        <span>×{priceAmount}</span>
       </div>
-      {choosing && revealed && !active && <button className="story-sprite story-hit story-card-choice"
+      {revealed && !active && (paid || choosing) && <button className="story-sprite story-hit story-card-choice"
         style={spriteStyle(artwork.tag, tagAt)}
-        aria-label={animal.name} disabled={selected.length >= 3} />}
+        aria-label={label} disabled={!choosing || (!paid && selected.length >= 3)} />}
     </div>
   </div>;
 }

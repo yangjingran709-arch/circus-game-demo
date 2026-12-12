@@ -58,3 +58,16 @@
     animation-delay: 0ms;
   }
 }
+
+.story-recruitment[data-merchant] {
+  animation-name: merchant-recruitment-enter;
+}
+
+@keyframes merchant-recruitment-enter {
+  from { transform: translateY(var(--recruitment-drop)); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-recruitment[data-merchant] { animation-duration: 1ms; }
+}

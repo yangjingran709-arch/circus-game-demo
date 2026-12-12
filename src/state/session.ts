@@ -69,6 +69,7 @@ export function loadSession(): Session | null {
     } else if (save.checkpoint === paths.map && save.recruitmentPending && save.result?.success) {
       save.checkpoint = save.night === levels.length ? paths.final : paths.merchant;
     } else if (save.checkpoint === paths.recruit || save.checkpoint === paths.merchant) {
+      save.checkpoint = paths.merchant;
       save.recruitmentPending ??= true;
     }
     return save;

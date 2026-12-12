@@ -8,7 +8,6 @@ import { Briefing } from '../pages/Briefing';
 import { Final } from '../pages/Final';
 import { Home } from '../pages/Home';
 import { Prepare } from '../pages/Prepare';
-import { Recruit } from '../pages/Recruit';
 import { Result } from '../pages/Result';
 import { Ritual } from '../pages/Ritual';
 import { Show } from '../pages/Show';
@@ -48,7 +47,7 @@ export function GameRoutes() {
     <Route path={paths.prep} element={<Guard><Prepare /></Guard>} />
     <Route path={paths.show} element={<Guard><Show /></Guard>} />
     <Route path={paths.result} element={<Guard><Result /></Guard>} />
-    <Route path={paths.recruit} element={<Guard><Recruit /></Guard>} />
+    <Route path={paths.recruit} element={<Navigate to={paths.merchant} replace />} />
     <Route path={paths.ritual} element={<Guard><Ritual /></Guard>} />
     <Route path={paths.final} element={<Guard><Final /></Guard>} />
     <Route path="*" element={<Navigate to={paths.home} replace />} />

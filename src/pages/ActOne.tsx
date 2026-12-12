@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
-import { startingGold } from '../data/economy';
-import { settleNight } from '../mechanics/nightProgression';
+import { startingGold, tierPrices } from '../data/economy';
+import { closeRecruitment, settleNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 import { actOne } from '../story/config';
@@ -134,8 +134,17 @@ export function ActOne() {
   }
 
   function finishMerchant() {
-    update({ ...game, checkpoint: paths.recruit });
-    navigate(paths.recruit, { replace: true });
+    if (game.checkpoint !== paths.merchant) return;
+    const next = closeRecruitment(game);
+    if (next === game) return;
+    update(next);
+    navigate(paths.map, { replace: true });
+  }
+
+  function buyOffer(id: string) {
+    if (game.checkpoint !== paths.merchant || !game.offers.includes(id) || game.owned.includes(id)) return;
+    const price = tierPrices[animalsById[id].tier].recruit;
+    if (game.gold >= price) update({ ...game, gold: game.gold - price, owned: [...game.owned, id] });
   }
 
   const owned = onMap ? game.owned : selected;
@@ -145,7 +154,7 @@ export function ActOne() {
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
     style={recruitmentMotionStyle} phase={directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
-      arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} onFinish={finishMerchant} />}
+      arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
@@ -155,6 +164,7 @@ export function ActOne() {
     overlay={<>
       {!directMerchant && hud}
       <MapTransition phase={mapTransition.phase} onFinish={mapTransition.finish}
+        fullViewport={game.checkpoint === paths.merchant}
         timing={leavingSelection || directPerformance || directMerchant ? performanceTransition : undefined} />
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}

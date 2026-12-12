@@ -50,6 +50,11 @@
   animation-timing-function: ease-in-out;
 }
 
+.selection-blackout[data-full-viewport] {
+  position: fixed;
+  z-index: 2000;
+}
+
 .selection-blackout[data-fade="out"] { animation-name: selection-darken; }
 .selection-blackout[data-fade="in"] { animation-name: selection-lighten; }
 

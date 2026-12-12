@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import portrait from '../assets/story/characters/animal_merchant_portrait.png';
+import { animalsById } from '../data/animals';
+import type { Session } from '../state/session';
+import { RecruitmentArea } from './RecruitmentArea';
 import { artwork, type Sprite } from './art';
 import { actOne } from './config';
 import { DialogueBox } from './DialogueBox';
@@ -10,27 +13,32 @@ import './merchant.css';
 
 const speaker = '奇珍商人';
 const greeting = '我这里可有不少好货，就看你有没有眼光了。';
-const reply = '继续';
+const reply = '选好了';
 const merchantPortrait = { src: portrait, size: [542, 751], ink: [8, 8, 534, 743] } satisfies Sprite;
 const [portraitX, portraitY, portraitSize] = actOne.layout.portrait;
 const portraitWidth = portraitSize * (534 - 8) / (743 - 8);
 
 export function preloadMerchantArt() {
   return Promise.all([document.fonts.load('28px "Act One KuaiLe"', speaker + greeting + reply),
-    ...[portrait, actOne.background.src, artwork.dialogue.src, artwork.nameplate.src, artwork.reply.src].map(src => {
+    ...[portrait, actOne.background.src, artwork.dialogue.src, artwork.nameplate.src, artwork.reply.src, artwork.rack.src, artwork.tag.src].map(src => {
       const image = new Image();
       image.src = src;
       return image.decode().catch(() => {});
     })]).catch(() => {});
 }
 
-export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
-  hud: ReactNode; arriving: boolean; revealed: boolean; paused: boolean; onFinish: () => void;
+export function MerchantScene({ hud, arriving, revealed, paused, game, onBuy, onFinish }: {
+  hud: ReactNode; arriving: boolean; revealed: boolean; paused: boolean;
+  game: Session; onBuy: (id: string) => void; onFinish: () => void;
 }) {
   const [ready, setReady] = useState(false);
   const [dialogueArrived, setDialogueArrived] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [cardsArrived, setCardsArrived] = useState(false);
+  const [flightsActive, setFlightsActive] = useState(false);
+  const [offers] = useState(() => game.offers.filter(id => !game.owned.includes(id)).map(id => animalsById[id]));
   const finished = useRef(false);
+  const canFinish = dialogueArrived && cardsArrived && !flightsActive && !paused;
   const { visibleText, complete } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !visible || paused);
 
   useEffect(() => {
@@ -46,13 +54,13 @@ export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
   }, [ready, revealed, paused, visible]);
 
   function advance() {
-    if (!dialogueArrived || paused || finished.current) return;
+    if (!canFinish || finished.current) return;
     finished.current = true;
     onFinish();
   }
 
   useEffect(() => {
-    if (!dialogueArrived || paused) return;
+    if (!canFinish) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== ' ' && event.key !== 'Enter') return;
       if (event.target instanceof HTMLElement &&
@@ -64,17 +72,21 @@ export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  return <section className="merchant-scene" aria-label="招募前对话">
+  return <section className="merchant-scene" aria-label="奇珍商人招募">
     <div className="merchant-background" data-visible={ready && arriving}>
       <SpriteFrame className="story-background" sprite={actOne.background} at={actOne.layout.background} />
       {hud}
     </div>
+    {visible && <div inert={paused}>
+      <RecruitmentArea choosing={!paused} selected={game.owned} offers={offers} balance={game.gold}
+        onSelect={onBuy} onReady={() => setCardsArrived(true)} onFlight={setFlightsActive} />
+    </div>}
     {visible && <div className="merchant-dialogue" inert={!dialogueArrived} onAnimationEnd={event => {
       if (event.target === event.currentTarget) setDialogueArrived(true);
     }}>
       <DialoguePortrait sprite={merchantPortrait} at={[portraitX + (portraitSize - portraitWidth) / 2, portraitY, portraitWidth]}
         paused={paused} animate={false} />
-      <DialogueBox speaker={speaker} text={visibleText} reply={reply} complete={complete} allowed immediate advance={advance}
+      <DialogueBox speaker={speaker} text={visibleText} reply={reply} complete={complete} allowed={canFinish} immediate advance={advance}
         dialogueAt={actOne.layout.dialogue} nameAt={actOne.layout.nameplate} replyAt={actOne.layout.reply} />
     </div>}
   </section>;

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { animalsById } from '../data/animals';
-import { artwork } from '../story/art';
 import { GameHeaderMenu, type StoryMenu } from '../story/StoryHud';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
@@ -47,9 +46,7 @@ export function Layout() {
   }
 
   return <div className="viewport" ref={viewport}>
-    <div className="canvas" style={pathname === paths.recruit
-      ? { scale, backgroundImage: `url("${artwork.curtain.src}")`, backgroundSize: '100% 100%' }
-      : { scale }}>
+    <div className="canvas" style={{ scale }}>
       {pathname === paths.actOne || pathname === paths.map || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet /> : <>
       <header className="topbar">
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
