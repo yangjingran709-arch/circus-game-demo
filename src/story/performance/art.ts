@@ -18,8 +18,8 @@ import type { Sprite } from '../art';
 import clockHand from '../../assets/story/performance/clock-hand.png';
 import panel from '../../assets/story/performance/panel.png';
 import stageSlot from '../../assets/story/performance/stage-slot.png';
-import seat from '../../assets/story/performance/seat.png';
-import upgradedSeat from '../../assets/story/performance/seat-upgraded.webp';
+import seat from '../../assets/story/performance/seat_unupgraded.png';
+import upgradedSeat from '../../assets/story/performance/seat_upgraded.png';
 import lockedArrow from '../../assets/story/performance/seat-unavailable.webp';
 import upgradedBadge from '../../assets/story/performance/seat-max.webp';
 import power from '../../assets/story/performance/power.png';
@@ -27,6 +27,12 @@ import divine from '../../assets/story/performance/divine.png';
 import dazzling from '../../assets/story/performance/dazzling.png';
 import crowd from '../../assets/story/performance/crowd.png';
 import oddity from '../../assets/story/performance/oddity.png';
+
+// The shared display box keeps the previous seat geometry. The new PNGs are
+// positioned in that box at their native aspect ratio, including transparent padding.
+const seatHeight = 750;
+const seatHalfWidth = seatHeight * 442 / 443 / 2;
+const seatInk = [376 - seatHalfWidth, 10.5, 376 + seatHalfWidth, 10.5 + seatHeight] as const;
 
 export const performanceArt = {
   background: { src: background, size: [5086, 2862], ink: [0, 0, 5086, 2862] },
@@ -37,8 +43,8 @@ export const performanceArt = {
   clockHand: { src: clockHand, size: [214, 252], ink: [37, 106, 174, 168] },
   panel: { src: panel, size: [759, 1861], ink: [60, 117, 671, 1768] },
   stageSlot: { src: stageSlot, size: [619, 819], ink: [48, 57, 562, 778] },
-  seat: { src: seat, size: [517, 517], ink: [29, 35, 471, 478] },
-  upgradedSeat: { src: upgradedSeat, size: [519, 504], ink: [35, 30, 477, 473] },
+  seat: { src: seat, size: [750, 770], ink: seatInk },
+  upgradedSeat: { src: upgradedSeat, size: [750, 770], ink: seatInk },
   availableArrow: { src: availableArrow, size: [311, 232], ink: [60, 8, 246, 210] },
   lockedArrow: { src: lockedArrow, size: [256, 234], ink: [30, 11, 216, 213] },
   upgradedBadge: { src: upgradedBadge, size: [263, 234], ink: [37, 15, 223, 217] },
