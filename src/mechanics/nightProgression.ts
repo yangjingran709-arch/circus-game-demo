@@ -37,9 +37,8 @@ export function recruitForNight(game: Session, random = Math.random): string[] {
   return offers;
 }
 
-export function settleNight(game: Session, income: number, spentIncome = 0): Session {
+export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0): Session {
   const level = levels[game.night - 1];
-  const success = income >= level.target;
   const result = { success, income, actual: true } as const;
   if (!success) return { ...game, result, offers: [], checkpoint: paths.map };
 

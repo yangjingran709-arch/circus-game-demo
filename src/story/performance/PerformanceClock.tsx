@@ -67,8 +67,8 @@ export function PerformanceClock({ night, seconds, paused, onTick }: {
   }, [night]);
 
   useEffect(() => {
-    if (!paused) onTick(elapsedMs, phase, progress === 1);
-  }, [elapsedMs, phase, progress, paused, onTick]);
+    if (!paused) onTick(elapsedMs, phase, elapsedMs >= seconds * 1000);
+  }, [elapsedMs, phase, seconds, paused, onTick]);
 
   return <div className="performance-clock" role="timer" aria-label={`${phase}，剩余 ${secondsLeft} 秒`}
     data-night-phase={phase} data-seconds-left={secondsLeft}

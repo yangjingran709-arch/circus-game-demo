@@ -35,7 +35,7 @@ export function Show() {
   }, [game, secondsOnStage, update]);
 
   function finish(success: boolean) {
-    const next = settleNight(applyMothStageExposure(game, secondsOnStage), success ? level.target : 0);
+    const next = settleNight(applyMothStageExposure(game, secondsOnStage), success ? level.target : 0, success);
     update(next);
     navigate(next.checkpoint, { replace: true });
   }

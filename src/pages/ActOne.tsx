@@ -1,4 +1,3 @@
-import { levels } from '../data/levels';
 import type { AudienceSeatId } from '../data/audienceSeats';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -45,7 +44,6 @@ export function ActOne() {
   const transition = useSceneTransition(directMap || directSelection || directPerformance || directMerchant);
   const mapTransition = useMapTransition();
   const completedNight = game.completedNight ?? game.night - 1;
-  const mapNight = Math.min(levels.length, Math.max(game.night, completedNight + 1));
   const onMap = transition.phase === 'map';
 
   useEffect(() => {
@@ -55,15 +53,16 @@ export function ActOne() {
   const finishPerformance = useCallback((income: number) => {
     if (nightSettled.current) return;
     nightSettled.current = true;
-    const next = settleNight(game, income, spentIncomeRef.current);
+    // Temporary playtest rule: the clock's full revolution is a successful night.
+    const next = settleNight(game, income, true, spentIncomeRef.current);
     if (next.checkpoint === paths.merchant) {
       const assetsReady = preloadMerchantArt();
       mapTransition.start(async () => {
         await assetsReady;
-        update(next);
         navigate(paths.merchant, { replace: true });
         await afterPaint();
       });
+      update(next);
       return;
     }
     update(next);
@@ -140,7 +139,7 @@ export function ActOne() {
   }
 
   const owned = onMap ? game.owned : selected;
-  const hud = <StoryHud gold={directPerformance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
+  const hud = <StoryHud gold={directPerformance && game.checkpoint === paths.performance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
     if (mapTransition.phase === 'clear') setMenu(next);
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
@@ -150,7 +149,7 @@ export function ActOne() {
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
-    map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={mapNight}
+    map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
       completedNight={completedNight}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
