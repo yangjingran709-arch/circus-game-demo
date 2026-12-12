@@ -1,5 +1,5 @@
 import { SpriteFrame } from '../SpriteFrame';
-import { currentLocationStyle } from './currentLocation';
+import { MapRoute } from './MapRoute';
 import { MapFeatures, type MapFeature } from './MapFeatures';
 import { mapArt as art, mapLayout as layout } from './mapArt';
 import { ProgressBoard } from './ProgressBoard';
@@ -17,10 +17,8 @@ export function CircusMap({ currentDay, completedNight, arrived, canSelect, onAr
   return <div className="act-two-map" aria-label="马戏团地图" data-map-stage
     onAnimationEnd={event => { if (event.target === event.currentTarget) onArrived(); }}>
     <SpriteFrame sprite={art.board} at={layout.board} />
-    <SpriteFrame sprite={art.route} at={layout.route} />
-    <button type="button" className="story-sprite story-hit map-current-location"
-      style={currentLocationStyle} aria-label="当前位置" disabled={!canSelect} onClick={onSelect} />
+    <MapRoute night={currentDay} canSelect={canSelect} onSelect={onSelect} />
     <MapFeatures disabled={!arrived} onOpen={onFeature} />
-    <ProgressBoard currentDay={currentDay} completedNight={completedNight} />
+    <ProgressBoard completedNight={completedNight} />
   </div>;
 }

@@ -38,11 +38,9 @@ export function MapChapter({ paused, currentDay, completedNight, recruitmentPend
   return <>
     <CircusMap currentDay={currentDay} completedNight={completedNight} arrived={arrived} canSelect={canSelect}
       onArrived={() => setArrived(true)} onSelect={selectCurrentLocation} onFeature={setFeature} />
-    {arrived && completedNight > 0 && <div className="map-night-actions">
-      {recruitmentPending ? <>
+    {arrived && recruitmentPending && <div className="map-night-actions">
         <Button primary disabled={paused || feature !== null} onClick={onRecruit}>动物招募</Button>
         <Button disabled={paused || feature !== null} onClick={onSkipRecruitment}>跳过招募</Button>
-      </> : <Button primary disabled={!canSelect} onClick={selectCurrentLocation}>第 {currentDay} 夜</Button>}
     </div>}
     {showTutorial && !tutorialComplete && <MapTutorial paused={paused || feature !== null} onReady={setReady} />}
     {feature && <Modal title={mapFeatures[feature]} close={() => setFeature(null)}>

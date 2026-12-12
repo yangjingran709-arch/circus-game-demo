@@ -1,3 +1,4 @@
+import { levels } from '../data/levels';
 import type { AudienceSeatId } from '../data/audienceSeats';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -41,6 +42,8 @@ export function ActOne() {
   const directPerformance = pathname === paths.performance;
   const transition = useSceneTransition(directMap || directSelection || directPerformance);
   const mapTransition = useMapTransition();
+  const completedNight = game.completedNight ?? game.night - 1;
+  const mapNight = Math.min(levels.length, Math.max(game.night, completedNight + 1));
   const onMap = transition.phase === 'map';
 
   useEffect(() => {
@@ -129,8 +132,8 @@ export function ActOne() {
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
-    map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={game.night}
-      completedNight={game.completedNight ?? game.night - 1} recruitmentPending={game.recruitmentPending === true}
+    map={<MapChapter paused={menu !== null || mapTransition.phase !== 'clear'} currentDay={mapNight}
+      completedNight={completedNight} recruitmentPending={game.recruitmentPending === true}
       onRecruit={openRecruitment} onSkipRecruitment={() => update(closeRecruitment(game))}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
