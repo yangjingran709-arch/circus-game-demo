@@ -15,7 +15,7 @@ export function AudienceArrival({ at, name, patience, leaving, paused, children 
     data-curtain-active={!finished || undefined} data-leaving={leaving || undefined} data-paused={paused || undefined} role="group" aria-label={name}>
     <div className="performance-arrival-content" inert={!finished}>{children}</div>
     {(leaving || finished) && <div className="story-sprite performance-patience"
-      style={{ ...spriteStyle(art.patience, [0, 0, width]), top: 'auto', bottom: 'calc(100% - 1px)' }} role="meter"
+      style={spriteStyle(art.patience, [0, 0, width])} role="meter"
       aria-label={`${name ?? '观众'}耐心`} aria-valuemin={-100} aria-valuemax={100} aria-valuenow={patience}>
       <SpriteImage sprite={art.patience} />
       <div className="performance-patience-fill" aria-hidden="true">

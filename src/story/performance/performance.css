@@ -187,27 +187,39 @@
   animation-play-state: paused;
 }
 
-.performance-arrival[data-leaving] :is(.performance-arrival-content, .performance-patience) {
-  animation: patience-departure var(--curtain-duration) step-end both;
+.performance-arrival[data-leaving] .performance-arrival-content {
+  animation: performance-portrait-departure var(--curtain-duration) step-end both;
+}
+
+.performance-arrival[data-leaving] .performance-patience {
+  animation: patience-contract var(--curtain-duration) ease-in-out both;
 }
 
 .performance-arrival[data-leaving][data-paused] :is(.performance-arrival-content, .performance-patience) {
   animation-play-state: paused;
 }
 
-@keyframes patience-departure {
+@keyframes performance-portrait-departure {
   0% { visibility: visible; }
   25%, 100% { visibility: hidden; }
 }
 
 .performance-patience {
+  z-index: 1;
+  transform: translateY(-50%);
   overflow: hidden;
   animation: patience-expand 280ms ease-out both;
 }
 
 @keyframes patience-expand {
-  from { clip-path: inset(0 44%); }
+  from { clip-path: inset(0 50%); }
   to { clip-path: inset(0); }
+}
+
+/* The last quarter of the curtain timeline is the reopening motion. */
+@keyframes patience-contract {
+  0%, 75% { clip-path: inset(0); }
+  100% { clip-path: inset(0 50%); }
 }
 
 .performance-patience-side {
