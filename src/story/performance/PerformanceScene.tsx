@@ -5,8 +5,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { CardFan } from '../../components/cards/CardFan';
 import { animalCardSize } from '../../components/cards/cardLayout';
-import { mothSelfBurn } from '../../data/animalFears';
-import type { AnimalStatus } from '../../data/animals';
+import { burnMoth, cardHealth, placeOnStage } from '../../mechanics/animalHealth';
 import { audienceProfiles } from '../../data/audienceProfiles';
 import { levels, seatCount } from '../../data/levels';
 import { nightPhaseAt } from '../../data/nightPhases';
@@ -43,10 +42,11 @@ const badges = [
 const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
-export function PerformanceScene({ game, audience, interactive, onTutorialComplete, onIncome, onFinish, onUpgradeSeat, spentIncome }: {
+export function PerformanceScene({ game, audience, interactive, onGameChange, onTutorialComplete, onIncome, onFinish, onUpgradeSeat, spentIncome }: {
   game: Session;
   audience: NightAudience;
   interactive: boolean;
+  onGameChange: (next: Session) => void;
   onTutorialComplete: () => void;
   onIncome: (income: number) => void;
   onFinish: (income: number) => void;
@@ -85,12 +85,34 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
   const arrivalTimes = useMemo(() => audienceArrivalTimes(game.audienceSeed ?? 0, game.night, activeSeats),
     [game.audienceSeed, game.night, activeSeats]);
   const level = levels[game.night - 1];
-  const cards = game.carried.map<SelectionCard>(id => {
-    const injuries = id === mothSelfBurn.animalId ? game.mothBurn?.injuries ?? 0 : 0;
-    const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
-    return { id, status, level: 1 };
-  });
-  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete', game.stage);
+  const [hits, setHits] = useState<ReadonlySet<string>>(new Set());
+  const [fallen, setFallen] = useState(new Map<number, SelectionCard>());
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const cards = game.carried.map<SelectionCard>(id => ({ id, level: 1, status: cardHealth(game, id) }));
+
+  function applyHealthChange(next: Session, positions: Session['stage']) {
+    if (next === game) return;
+    const affected = Object.entries(next.injuries ?? {}).filter(([id, injury]) => injury !== game.injuries?.[id]);
+    if (affected.length) {
+      const ghosts = new Map<number, SelectionCard>();
+      for (const [id, injury] of affected) {
+        const slot = positions.indexOf(id);
+        if (slot >= 0 && injury.state === 'dead') ghosts.set(slot, { id, level: 1, status: '伤残' });
+      }
+      setFallen(ghosts);
+      setHits(new Set(affected.map(([id]) => id)));
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
+        setHits(new Set());
+        setFallen(new Map());
+      }, 520);
+    }
+    onGameChange(next);
+  }
+
+  const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete' && !hits.size, game.stage,
+    positions => applyHealthChange(placeOnStage(game, positions), positions));
   const cardsById = new Map(cards.map(card => [card.id, card]));
   const totals = programTagTotals(drag.stage, cardsById);
   const stage = stagePatienceContext(drag.stage.flatMap(id => {
@@ -110,6 +132,11 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
     }
     if (finished && performance.phase !== 'complete') dispatch({ type: 'complete' });
   }, [arrivalTimes, game, level.seconds, performance.phase, spentIncome, stage]);
+  useEffect(() => {
+    if (!playing || hits.size || drag.flight || performance.phase === 'complete') return;
+    applyHealthChange(burnMoth(game, lastTick.current), game.stage);
+  });
+
   const waiting = cards.filter(card => !drag.stage.includes(card.id));
   const compact = !!drag.flight && !drag.flight.fromStage &&
     (!drag.flight.target || 'slot' in drag.flight.target);
@@ -131,15 +158,16 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
     </section>
     <section aria-label="演出位置">
       {drag.stage.map((id, index) => {
-        const card = id ? cardsById.get(id) : undefined;
+        const card = id ? cardsById.get(id) : fallen.get(index);
         const x = stageColumns[index % 2];
         const y = stageRows[Math.floor(index / 2)];
         return <div key={index} className="story-sprite performance-stage-slot" data-stage-slot={index}
           style={spriteStyle(art.stageSlot, [x, y, 212])}
-          data-stage-animal={card?.id} data-drop-target={drag.targetSlot === index || undefined}
+          data-stage-animal={id ?? undefined} data-drop-target={drag.targetSlot === index || undefined}
           aria-label={`演出位 ${index + 1}`}>
           {card ? <AnimalCard animalId={card.id} status={card.status} level={card.level}
             scale={stageCardScale} style={stageCardStyle} inspectable={false}
+            data-injury-hit={hits.has(card.id) ? id ? true : 'fatal' : undefined}
             data-dragging={drag.flight?.card.id === card.id || undefined}
             onPointerDown={event => drag.start(event, card, true)}
             onClick={event => drag.withdraw(card, event.currentTarget)} />
@@ -183,7 +211,7 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
     </section>
     <div className="performance-hand" inert={!playing}>
       <div className="performance-return-zone" data-card-return-zone />
-      <CardFan animals={waiting} height={handHeight} curve={handCurve} exposure={.59} leftInFront
+      <CardFan animals={waiting} hits={hits} height={handHeight} curve={handCurve} exposure={.59} leftInFront
         dragging={drag.flight?.card.id} compact={compact} onGrab={(event, id) => {
           const card = cardsById.get(id);
           if (card) drag.start(event, card);

@@ -1,5 +1,4 @@
 import { animals, animalsById } from '../data/animals';
-import { mothSelfBurn } from '../data/animalFears';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
 import type { Session } from '../state/session';
@@ -14,9 +13,8 @@ export function recruitForNight(game: Session, random = Math.random): string[] {
   if (game.night >= levels.length) return [];
   const weights = recruitmentWeights[Math.floor((game.night - 1) / 2)];
   const ownedSkills = new Set(game.owned.map(id => animalsById[id]?.skill));
-  const mothUnavailable = (game.mothBurn?.injuries ?? 0) >= mothSelfBurn.injuriesBeforeDeath;
   const pool = animals.filter(animal => !game.owned.includes(animal.id) &&
-    !(mothUnavailable && animal.id === mothSelfBurn.animalId));
+    game.injuries?.[animal.id]?.state !== 'dead');
   const offers: string[] = [];
   const count = levels[game.night - 1].shopSize;
 

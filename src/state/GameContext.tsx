@@ -22,9 +22,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const [blank] = useState(newSession);
   const game = saved ?? blank;
   const current = useRef(game);
-  const { night, popular, owned, audienceSeed, mothBurn } = game;
-  const audience = useMemo(() => createNightAudience({ night, popular, owned, audienceSeed, mothBurn }),
-    [night, popular, owned, audienceSeed, mothBurn]);
+  const { night, popular, owned, audienceSeed } = game;
+  const audience = useMemo(() => createNightAudience({ night, popular, owned, audienceSeed }),
+    [night, popular, owned, audienceSeed]);
   return <GameContext.Provider value={{
     game,
     audience,

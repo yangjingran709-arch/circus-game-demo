@@ -5,7 +5,7 @@ import { CardFan } from '../components/cards/CardFan';
 import { Screen } from '../components/Layout';
 import { Button, Modal, Panel, Placeholder } from '../components/UI';
 import { animalsById } from '../data/animals';
-import { mothSelfBurn } from '../data/animalFears';
+import { cardHealth } from '../mechanics/animalHealth';
 import { applyMothStageExposure } from '../mechanics/mothBurn';
 import { seatCount } from '../data/levels';
 import { settleNight } from '../mechanics/nightProgression';
@@ -26,8 +26,6 @@ export function Show() {
   const reserves = game.carried.filter(id => !game.stage.includes(id));
 
   const secondsOnStage = level.seconds - secondsLeft;
-  const mothBurn = game.mothBurn;
-  const mothDied = (mothBurn?.injuries ?? 0) >= mothSelfBurn.injuriesBeforeDeath;
 
   useEffect(() => {
     const next = applyMothStageExposure(game, secondsOnStage);
@@ -48,18 +46,18 @@ export function Show() {
         <div className="stage-grid">{game.stage.map((id, index) => <div key={index} className={level.stage.includes(index) ? 'position' : 'position locked'}>
           <span>演出位 {index + 1}</span>
           {level.stage.includes(index)
-            ? <Placeholder label={id ? `${animalsById[id].name}立绘${id === mothSelfBurn.animalId && mothBurn ? ' · 伤残' : ''}` : '空演出位'} />
+            ? <Placeholder label={id ? `${animalsById[id].name}立绘${cardHealth(game, id) === '伤残' ? ' · 伤残' : ''}` : '空演出位'} />
             : <small>未解锁</small>}
         </div>)}</div>
         {game.carried.length > 0 && <CardFan animals={game.carried.map(id => ({
           id,
-          status: id === mothSelfBurn.animalId && mothBurn ? (mothDied ? '灵魂' : '伤残') : undefined,
+          status: cardHealth(game, id),
         }))} />}
       </Panel>
       <Panel title="演出时钟" className="show-side">
         <div className="clock" aria-hidden="true"><div className="clock-hand" style={{ rotate: `${progress * 360}deg` }} /></div>
         <p className="time-value">{Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</p>
-        {mothBurn?.lastBurnNight === game.night && <p role="status">白灯蛾灼伤自己，{mothDied ? '已死亡' : '已伤残'}。</p>}
+        {game.mothBurnNight === game.night && <p role="status">白灯蛾已自灼受伤。</p>}
         {secondsLeft === 0 && <p role="status">计时结束，请选择演示结果。</p>}
         <dl className="facts"><div><dt>金币</dt><dd>{game.gold}</dd></div><div><dt>当夜净收入（占位）</dt><dd>0 / {level.target}</dd></div></dl>
         <h2>替补动物</h2>

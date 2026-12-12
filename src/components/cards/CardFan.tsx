@@ -4,12 +4,13 @@ import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
-export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, compact = false, onGrab }: {
+export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, hits, compact = false, onGrab }: {
   animals: Array<{ id: string; status?: AnimalStatus }>;
   height?: number;
   exposure?: number;
   leftInFront?: boolean;
   dragging?: string;
+  hits?: ReadonlySet<string>;
   compact?: boolean;
   onGrab?: (event: PointerEvent<HTMLElement>, id: string) => void;
   curve?: Parameters<typeof fanLayout>[3];
@@ -37,7 +38,7 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
       const { x, y, angle } = layoutById.get(id) ?? { x: 0, y: 0, angle: 0 };
       const order = ordered.findIndex(card => card.id === id);
       return <AnimalCard key={id} animalId={id} level={1} status={status} scale={handScale} liftOnHover
-        inspectable={!dragging} data-fan-card={id} data-dragging={dragging === id || undefined}
+        inspectable={!dragging} data-injury-hit={hits?.has(id) || undefined} data-fan-card={id} data-dragging={dragging === id || undefined}
         onPointerDown={onGrab && (event => onGrab(event, id))}
         style={{
           left: `calc(50% + ${x - handCardWidth / 2}px)`,

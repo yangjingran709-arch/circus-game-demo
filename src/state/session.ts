@@ -1,3 +1,4 @@
+import { removeDeadAnimals, type Injury } from '../mechanics/animalHealth';
 import { normalizeAudienceSeats, type AudienceSeatId } from '../data/audienceSeats';
 import { animalsById } from '../data/animals';
 import { levels, stageSize } from '../data/levels';
@@ -22,6 +23,8 @@ export interface Session {
   checkpoint: Checkpoint;
   mapTutorialComplete?: boolean;
   performanceTutorialComplete?: boolean;
+  injuries?: Record<string, Injury>;
+  mothBurnNight?: number;
   mothBurn?: { injuries: number; lastBurnNight: number };
 }
 
@@ -52,8 +55,8 @@ export function loadSession(): Session | null {
     save.carried = save.carried.filter(id => id !== 'gecko');
     save.offers = save.offers.filter(id => id !== 'gecko');
     save.stage = save.stage.map(id => id === 'gecko' ? null : id);
-    if (save.owned.length < 3 ||
-      ![...save.owned, ...save.carried, ...save.offers, ...save.stage.filter(id => id !== null)].every(id => Object.hasOwn(animalsById, id))) {
+    const savedAnimalIds = [...save.owned, ...save.carried, ...save.offers, ...save.stage.filter(id => id !== null)];
+    if (!savedAnimalIds.every(id => Object.hasOwn(animalsById, id))) {
       return null;
     }
     if (resultCheckpoints.has(save.checkpoint) &&
@@ -72,7 +75,15 @@ export function loadSession(): Session | null {
       save.checkpoint = paths.merchant;
       save.recruitmentPending ??= true;
     }
-    return save;
+    if (save.mothBurn) {
+      const { injuries, lastBurnNight } = save.mothBurn;
+      if (injuries > 0 && !save.injuries?.moth) {
+        save.injuries = { ...save.injuries, moth: { state: injuries >= 2 ? 'dead' : 'injured', source: 'self-burn', night: lastBurnNight } };
+      }
+      save.mothBurnNight ??= lastBurnNight;
+      delete save.mothBurn;
+    }
+    return removeDeadAnimals(save);
   } catch {
     return null;
   }

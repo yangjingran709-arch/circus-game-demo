@@ -1,5 +1,4 @@
 import { animals, type Animal } from '../data/animals';
-import { mothSelfBurn } from '../data/animalFears';
 import { audienceGroups } from '../data/audience';
 import { audienceProfiles, type AudienceProfile } from '../data/audienceProfiles';
 import { audienceProgression } from '../data/audienceProgression';
@@ -17,7 +16,7 @@ export type NightAudience = {
   popular: readonly Skill[];
 };
 
-type AudienceInput = Pick<Session, 'night' | 'popular' | 'owned' | 'audienceSeed' | 'mothBurn'>;
+type AudienceInput = Pick<Session, 'night' | 'popular' | 'owned' | 'audienceSeed'>;
 
 function matchesTag(animal: Animal, tag: Tag) {
   return animal.tags.includes(`${tag}×2`) ? 2 : Number(animal.tags.includes(tag));
@@ -54,15 +53,13 @@ export function audienceArrivalTimes(seed: number, night: number, count: number)
 }
 
 export function createNightAudience(
-  { night, popular, owned, audienceSeed = 0, mothBurn }: AudienceInput,
+  { night, popular, owned, audienceSeed = 0 }: AudienceInput,
   phase?: NightPhase,
 ): NightAudience {
   const { seats } = levels[night - 1];
   const progress = [...audienceProgression].reverse().find(stage => night >= stage.firstNight)!;
   const unlocked = animals.filter(animal => animal.tier <= progress.abilityTier);
-  const available = animals.filter(animal => owned.includes(animal.id) &&
-    (animal.id !== mothSelfBurn.animalId || (mothBurn?.injuries ?? 0) < mothSelfBurn.injuriesBeforeDeath ||
-      mothBurn?.lastBurnNight === night));
+  const available = animals.filter(animal => owned.includes(animal.id));
   const unlockedSkills = [...new Set(unlocked.map(animal => animal.skill))];
   const unlockedTags = tags.filter(tag => unlocked.some(animal => matchesTag(animal, tag)));
   const ownedSkills = new Set(available.map(animal => animal.skill));

@@ -40,3 +40,35 @@
 @media (prefers-reduced-motion: reduce) {
   .animal-art-turn { transition: none; }
 }
+
+.animal-bandage-window { position: absolute; overflow: hidden; pointer-events: none; }
+[data-injury-hit] .animal-art-face { animation: animal-hit 220ms ease-out; }
+[data-injury-hit] .animal-art-face::after {
+  content: '';
+  position: absolute;
+  inset: 31% 15% 22% 11%;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(ellipse, #ffcc73b5, transparent 68%);
+  animation: animal-hit-flash 180ms ease-out both;
+}
+[data-injury-hit="true"] .animal-bandage { animation: animal-bandage-in 270ms 220ms ease-out both; }
+[data-healing] .animal-bandage { animation: animal-bandage-out 240ms ease-in both; }
+
+@keyframes animal-hit {
+  25% { translate: -2.2% 1.1%; }
+  58% { translate: 1.5% -.6%; }
+}
+@keyframes animal-hit-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes animal-bandage-in {
+  from { translate: -125% -25%; }
+  78% { translate: 3% 1%; }
+}
+@keyframes animal-bandage-out { to { translate: -125% -25%; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-injury-hit] .animal-art-face, [data-injury-hit] .animal-art-face::after,
+  [data-injury-hit="true"] .animal-bandage, [data-healing] .animal-bandage {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}

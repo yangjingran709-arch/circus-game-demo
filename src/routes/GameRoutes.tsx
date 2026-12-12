@@ -25,7 +25,7 @@ function Guard({ children }: { children: ReactNode }) {
   const allowed =
     location.pathname === checkpoint ||
     (preparing && location.pathname === paths.briefing) ||
-    ((preparing || checkpoint === paths.briefing) && location.pathname === paths.animals) ||
+    ((preparing || checkpoint === paths.briefing || checkpoint === paths.map || checkpoint === paths.selection) && location.pathname === paths.animals) ||
     (preparing && game.night >= ritualNight && location.pathname === paths.ritual) ||
     (preparing && location.pathname === paths.show && location.state?.pageSession === pageSession);
 

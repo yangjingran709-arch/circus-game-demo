@@ -3,8 +3,7 @@ import type { NightAudience } from '../../mechanics/nightAudience';
 import { selectionRoster } from '../../mechanics/selectionRoster';
 import { useCallback, useMemo, useState, type AnimationEvent, type CSSProperties } from 'react';
 import type { Session } from '../../state/session';
-import { mothSelfBurn } from '../../data/animalFears';
-import type { AnimalStatus } from '../../data/animals';
+import { cardHealth } from '../../mechanics/animalHealth';
 import { SpriteFrame } from '../SpriteFrame';
 import { selectionArt } from './art';
 import { IntelVendorPanel } from './IntelVendorPanel';
@@ -24,9 +23,7 @@ export function SelectionScene({ game, audience, start, paused, onConfirm }: { g
   const place = useCallback((slot: number, id: string) => setSlots(current => placeInProgram(current, slot, id)), []);
   const drag = useSelectionDrag(slots, place, ready && !paused);
   const cards = roster.eligible.map<SelectionCard>(id => {
-    const injuries = id === mothSelfBurn.animalId ? game.mothBurn?.injuries ?? 0 : 0;
-    const status: AnimalStatus = injuries >= mothSelfBurn.injuriesBeforeDeath ? '灵魂' : injuries ? '伤残' : '健康';
-    return { id, status, level: 1 };
+    return { id, status: cardHealth(game, id), level: 1 };
   });
 
   const selected = slots.filter((id): id is string => id !== null);

@@ -32,8 +32,9 @@ function contains(rect: DOMRect, x: number, y: number) {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
 
-export function usePerformanceCards(limit: number, enabled: boolean, initialStage: readonly (string | null)[]) {
-  const [stage, setStage] = useState<ProgramSlots>(() => [...initialStage]);
+export function usePerformanceCards(limit: number, enabled: boolean, stage: ProgramSlots, onStage: (stage: ProgramSlots) => void) {
+  const stageCommit = useRef(onStage);
+  useLayoutEffect(() => { stageCommit.current = onStage; }, [onStage]);
   const [flight, setFlight] = useState<Flight | null>(null);
   const [targetSlot, setTargetSlot] = useState<number | null>(null);
   const current = useRef<Flight | null>(null);
@@ -47,11 +48,11 @@ export function usePerformanceCards(limit: number, enabled: boolean, initialStag
     setFlight(next);
   }
 
-  function validSlot(x: number, y: number) {
-    if (stage.filter(id => id !== null).length >= limit) return null;
+  function validSlot(x: number, y: number, fromStage: boolean) {
+    if (!fromStage && stage.filter(id => id !== null).length >= limit) return null;
     for (const element of Array.from(root.current?.querySelectorAll<HTMLElement>('[data-stage-slot]') ?? [])) {
       const slot = Number(element.dataset.stageSlot);
-      if (stage[slot] === null && contains(element.getBoundingClientRect(), x, y)) return slot;
+      if ((fromStage || stage[slot] === null) && contains(element.getBoundingClientRect(), x, y)) return slot;
     }
     return null;
   }
@@ -79,13 +80,13 @@ export function usePerformanceCards(limit: number, enabled: boolean, initialStag
     const active = current.current;
     if (!active) return;
     show({ ...active, pose: { ...active.pose, x: liveOffset.current.x + dx, y: liveOffset.current.y + dy } });
-    setTargetSlot(grip.fromStage ? null : validSlot(event.clientX, event.clientY));
+    setTargetSlot(validSlot(event.clientX, event.clientY, grip.fromStage));
   }
 
   function withdraw(card: SelectionCard, element: HTMLElement) {
     if (!enabled || current.current || grab.current) return;
     show({ card, pose: measure(element), fromStage: true, target: { hand: true } });
-    setStage(slots => slots.map(id => id === card.id ? null : id));
+    onStage(stage.map(id => id === card.id ? null : id));
   }
 
   function finish(event: PointerEvent<HTMLDivElement>, cancel = false) {
@@ -97,10 +98,10 @@ export function usePerformanceCards(limit: number, enabled: boolean, initialStag
     if (!active) return;
     setTargetSlot(null);
     const success = !cancel && enabled;
-    const slot = success && !grip.fromStage ? validSlot(event.clientX, event.clientY) : null;
+    const slot = success ? validSlot(event.clientX, event.clientY, grip.fromStage) : null;
     const returnZone = root.current?.querySelector('[data-card-return-zone]')?.getBoundingClientRect();
     const returnToHand = grip.fromStage && success && returnZone && contains(returnZone, event.clientX, event.clientY);
-    if (returnToHand) setStage(slots => slots.map(id => id === grip.card.id ? null : id));
+    if (returnToHand && slot === null) onStage(stage.map(id => id === grip.card.id ? null : id));
     show({
       ...active,
       target: slot !== null ? { slot } : grip.fromStage && !returnToHand ? { home: measure(grip.source) } : { hand: true },
@@ -153,8 +154,18 @@ export function usePerformanceCards(limit: number, enabled: boolean, initialStag
       });
       await animation.finished.catch(() => {});
       if (cancelled) return;
-      if ('slot' in target) setStage(slots => slots.filter(Boolean).length < limit
-        ? placeInProgram(slots, target.slot, active!.card.id) : slots);
+      if ('slot' in target) {
+        if (active!.fromStage) {
+          const slots = [...stage];
+          const from = slots.indexOf(active!.card.id);
+          if (from >= 0) {
+            [slots[from], slots[target.slot]] = [slots[target.slot], slots[from]];
+            stageCommit.current(slots);
+          }
+        } else if (stage.filter(Boolean).length < limit) {
+          stageCommit.current(placeInProgram(stage, target.slot, active!.card.id));
+        }
+      }
       show(null);
     }
 

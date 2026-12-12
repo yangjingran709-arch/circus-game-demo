@@ -2,8 +2,8 @@ import { animalsById } from './animals';
 
 export const animalCounters: Readonly<Record<string, readonly string[]>> = {
   frog: ['firefly'],
-  nightjar: ['beetle'],
-  bat: ['firefly'],
+  nightjar: ['firefly', 'moth'],
+  bat: ['moth'],
   viper: ['frog'],
   owl: ['aye-aye', 'bushbaby'],
   panther: ['aardvark', 'wombat'],
@@ -12,9 +12,7 @@ export const animalCounters: Readonly<Record<string, readonly string[]>> = {
 export const mothSelfBurn = {
   animalId: 'moth',
   stageSeconds: 30,
-  burnsPerNight: 1,
-  injuriesBeforeDeath: 2,
-  fear: '我每隔30秒就会灼伤自己',
+  fear: '我每晚第30秒可能会灼伤自己',
 } as const;
 
 export function animalFear(animalId: string) {
