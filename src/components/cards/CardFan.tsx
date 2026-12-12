@@ -4,12 +4,13 @@ import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
-export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, onGrab }: {
+export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, compact = false, onGrab }: {
   animals: Array<{ id: string; status?: AnimalStatus }>;
   height?: number;
   exposure?: number;
   leftInFront?: boolean;
   dragging?: string;
+  compact?: boolean;
   onGrab?: (event: PointerEvent<HTMLElement>, id: string) => void;
   curve?: Parameters<typeof fanLayout>[3];
 }) {
@@ -26,19 +27,23 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
     return () => observer.disconnect();
   }, []);
 
-  const positions = width === null ? [] : fanLayout(animals.length, handCardWidth, width, curve);
+  const ordered = animals.filter(card => !compact || card.id !== dragging);
+  const positions = width === null ? [] : fanLayout(ordered.length, handCardWidth, width, curve);
+  const layoutById = new Map(ordered.map((card, index) => [card.id, positions[index]]));
   return <div ref={area} className="animal-card-fan" data-layout="fan" role="group" aria-label="携带动物"
     style={{ '--hand-card-height': `${height}px` } as CSSProperties}>
-    {width !== null && animals.map(({ id, status }, index) => {
-      const { x, y, angle } = positions[index];
+    {width !== null && animals.map(({ id, status }) => {
+      // Keep the hidden source mounted while it owns pointer capture.
+      const { x, y, angle } = layoutById.get(id) ?? { x: 0, y: 0, angle: 0 };
+      const order = ordered.findIndex(card => card.id === id);
       return <AnimalCard key={id} animalId={id} level={1} status={status} scale={handScale} liftOnHover
-        inspectable={!dragging} data-dragging={dragging === id || undefined}
+        inspectable={!dragging} data-fan-card={id} data-dragging={dragging === id || undefined}
         onPointerDown={onGrab && (event => onGrab(event, id))}
         style={{
           left: `calc(50% + ${x - handCardWidth / 2}px)`,
           top: (exposure === undefined ? 44 : -height * exposure) + y,
           '--card-rest-angle': `${angle}deg`,
-          '--card-rest-layer': leftInFront ? animals.length - index : index + 1,
+          '--card-rest-layer': leftInFront ? ordered.length - order : order + 1,
           '--card-display-layer': animals.length + 1,
         } as CSSProperties} />;
     })}
