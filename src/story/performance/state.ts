@@ -81,7 +81,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
     const value = seat.patience + rate * patienceStepMs / 1000;
     const patience = value >= 100 - 1e-9 ? 100 : value <= -100 + 1e-9 ? -100 : value;
     if (Math.abs(patience) < 100) {
-      if (profile.name === '小偷' && Math.floor((at - seat.readyAt) / 8000) >
+      if (profile.id === '小偷' && Math.floor((at - seat.readyAt) / 8000) >
         Math.floor((at - patienceStepMs - seat.readyAt) / 8000)) {
         income -= Math.min(10, Math.max(0, game.gold + income - spentIncome));
       }

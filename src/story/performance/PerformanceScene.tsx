@@ -17,7 +17,7 @@ import { selectionLayout } from '../selection/layout';
 import { programTagTotals, type SelectionCard } from '../selection/programSelection';
 import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
-import { audiencePortraits, performanceArt as art } from './art';
+import { audiencePortraitBoxRatios, audiencePortraits, performanceArt as art } from './art';
 import { stagePatienceContext } from '../../mechanics/audiencePatience';
 import { createPerformance, patienceStepMs, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
@@ -151,12 +151,15 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
         const index = row * seatColumns.length + column;
         const upgraded = game.seats.includes(audienceSeatIds[index]);
         const seat = performance.seats[index];
-        const portrait = audiencePortraits.get(seat.planned?.name ?? '');
+        const identity = seat.planned?.id ?? '';
+        const portrait = audiencePortraits.get(identity);
         let portraitAt: Placement = [2, 2, 186];
-        if (portrait && seat.planned?.name !== '儿童') {
+        const boxRatio = audiencePortraitBoxRatios.get(identity);
+        if (portrait && boxRatio !== undefined) {
           const [left, top, right, bottom] = portrait.ink;
           const ratio = (right - left) / (bottom - top);
-          const width = Math.min(186, 186 * ratio);
+          const boxWidth = Math.min(186, 186 * boxRatio);
+          const width = Math.min(boxWidth, boxWidth / boxRatio * ratio);
           portraitAt = [(190 - width) / 2, 188 - width / ratio, width];
         }
         return <div key={audienceSeatIds[index]} className="performance-seat" data-audience-seat={index} data-status={seat.status}

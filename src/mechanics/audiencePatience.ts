@@ -55,7 +55,7 @@ export function patienceRate(profile: AudienceMember, stage: PatienceStage, upgr
     }] : [];
   });
   const best = profile.group === '儿童' || profile.group === '低苛刻';
-  const requiredLevel = profile.name === '国王' ? 2 : profile.name === '批评家' ? 3 : 1;
+  const requiredLevel = profile.id === '国王' ? 2 : profile.id === '批评家' ? 3 : 1;
   const allTags = profile.tagRequirements.every(({ tag, count }) => totals[tag] >= count);
   const fulfilled = special ? special.length > 0 :
     matches.some(match => match.level >= requiredLevel) &&
@@ -66,7 +66,7 @@ export function patienceRate(profile: AudienceMember, stage: PatienceStage, upgr
     return Math.min(30, profile.gain * ability / 100 * (special ? 1 : atTagThreshold(totals.强力, 1, 1.1, 1.25)));
   }
   const partial = !special && (matches.length > 0 || profile.tagRequirements.some(({ tag, count }) => totals[tag] >= count));
-  const identity = profile.name === '主教' && spirits.length ? 1.25 : 1;
+  const identity = profile.id === '主教' && spirits.length ? 1.25 : 1;
   return -profile.loss * (partial ? .6 : 1) * (upgraded ? .8 : 1) *
     atTagThreshold(totals.炫目, 1, .85, .7) * identity;
 }

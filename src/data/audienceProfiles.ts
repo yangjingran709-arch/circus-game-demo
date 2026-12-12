@@ -25,5 +25,5 @@ const prototypeDefaults: Record<string, ProfileDefaults> = {
   灵媒: { group: '灵媒', weight: 1, preferences: ['变魔术', '空中吊环'], special: 'spirits' },
 };
 
-export const audienceProfiles = audience.map(person => ({ ...person, ...prototypeDefaults[person.name] }));
+export const audienceProfiles = audience.map(person => ({ ...person, ...prototypeDefaults[person.id] }));
 export type AudienceProfile = typeof audienceProfiles[number];

@@ -51,15 +51,28 @@ export const performanceArt = {
 
 export const audiencePortraits = new Map<string, Sprite>([
   ['儿童', { src: audienceChild, size: [477, 529], ink: [19, 43, 456, 479] }],
-  ['主教', { src: audienceA1, size: [224, 224], ink: [19, 25, 204, 198] }],
-  ['商人', { src: audienceA2, size: [224, 224], ink: [20, 23, 204, 200] }],
-  ['批评家', { src: audienceA3, size: [224, 224], ink: [20, 19, 203, 204] }],
-  ['农夫', { src: audienceB1, size: [224, 224], ink: [12, 30, 212, 193] }],
-  ['国王', { src: audienceB2, size: [224, 224], ink: [25, 23, 199, 201] }],
-  ['灵媒', { src: audienceB3, size: [224, 224], ink: [20, 22, 203, 202] }],
-  ['士兵', { src: audienceC1, size: [224, 224], ink: [20, 20, 204, 203] }],
-  ['小偷', { src: audienceC2, size: [224, 224], ink: [19, 21, 205, 202] }],
-  ['猎奇', { src: audienceC3, size: [224, 224], ink: [26, 24, 197, 199] }],
+  ['主教', { src: audienceA1, size: [460, 460], ink: [15, 45, 446, 445] }],
+  ['商人', { src: audienceA2, size: [460, 460], ink: [15, 33, 443, 445] }],
+  ['批评家', { src: audienceA3, size: [460, 460], ink: [22, 17, 440, 445] }],
+  ['农夫', { src: audienceB1, size: [460, 460], ink: [15, 65, 443, 441] }],
+  ['国王', { src: audienceB2, size: [460, 460], ink: [26, 29, 434, 441] }],
+  ['灵媒', { src: audienceB3, size: [460, 460], ink: [17, 21, 441, 437] }],
+  ['士兵', { src: audienceC1, size: [460, 460], ink: [17, 16, 446, 442] }],
+  ['小偷', { src: audienceC2, size: [460, 460], ink: [16, 24, 444, 444] }],
+  ['猎奇', { src: audienceC3, size: [460, 460], ink: [32, 40, 431, 444] }],
+]);
+
+// Original silhouette proportions reserve the same display area for each portrait.
+export const audiencePortraitBoxRatios = new Map<string, number>([
+  ['主教', 185 / 173],
+  ['商人', 184 / 177],
+  ['批评家', 183 / 185],
+  ['农夫', 200 / 163],
+  ['国王', 174 / 178],
+  ['灵媒', 183 / 180],
+  ['士兵', 184 / 183],
+  ['小偷', 186 / 181],
+  ['猎奇', 171 / 175],
 ]);
 
 export function preloadPerformanceArt() {
