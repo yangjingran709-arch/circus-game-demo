@@ -31,7 +31,7 @@ export function Recruit() {
     navigate(next.checkpoint, { replace: true });
   }
 
-  return <Screen title="动物招募" subtitle="点击卡牌招募，拖出展示区可移除本夜报价。"
+  return <Screen title="奇珍商人 · 动物招募" subtitle="点击卡牌招募，拖出展示区可移除本夜报价。"
     footer={<Button primary onClick={finishRecruitment} disabled={busy}>完成招募</Button>}>
     <div ref={root} className="recruit-offers" onDragStart={event => event.preventDefault()} onPointerDown={startDrag}
       onPointerMove={moveDrag} onPointerUp={event => endDrag(event, removeOffer)}

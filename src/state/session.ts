@@ -5,7 +5,7 @@ import { startingGold } from '../data/economy';
 import type { Skill } from '../data/skills';
 import { paths } from '../routes/paths';
 
-export type Checkpoint = typeof paths.map | typeof paths.selection | typeof paths.performance | typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.recruit | typeof paths.final;
+export type Checkpoint = typeof paths.map | typeof paths.selection | typeof paths.performance | typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.merchant | typeof paths.recruit | typeof paths.final;
 export interface Session {
   night: number;
   audienceSeed?: number;
@@ -34,8 +34,8 @@ export function newSession(): Session {
 }
 
 const storageKey = 'circus-demo-v1';
-const resultCheckpoints = new Set<string>([paths.result, paths.recruit, paths.final]);
-const checkpoints = new Set<string>([paths.map, paths.selection, paths.performance, paths.briefing, paths.prep, paths.result, paths.recruit, paths.final]);
+const resultCheckpoints = new Set<string>([paths.result, paths.merchant, paths.recruit, paths.final]);
+const checkpoints = new Set<string>([paths.map, paths.selection, paths.performance, paths.briefing, paths.prep, paths.result, paths.merchant, paths.recruit, paths.final]);
 
 export function loadSession(): Session | null {
   try {
@@ -64,7 +64,7 @@ export function loadSession(): Session | null {
     if (save.checkpoint === paths.result) {
       save.checkpoint = save.result?.success && save.night === levels.length ? paths.final : paths.map;
       save.recruitmentPending = save.checkpoint === paths.map && save.result?.success === true;
-    } else if (save.checkpoint === paths.recruit) {
+    } else if (save.checkpoint === paths.recruit || save.checkpoint === paths.merchant) {
       save.recruitmentPending ??= true;
     }
     return save;

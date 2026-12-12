@@ -1,0 +1,81 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import portrait from '../assets/story/characters/animal_merchant_portrait.png';
+import { artwork, type Sprite } from './art';
+import { actOne } from './config';
+import { DialogueBox } from './DialogueBox';
+import { DialoguePortrait } from './DialoguePortrait';
+import { SpriteFrame } from './SpriteFrame';
+import { useTypewriter } from './useTypewriter';
+import './merchant.css';
+
+const speaker = '奇珍商人';
+const greeting = '我这里可有不少好货，就看你有没有眼光了。';
+const reply = '继续';
+const merchantPortrait = { src: portrait, size: [542, 751], ink: [8, 8, 534, 743] } satisfies Sprite;
+const [portraitX, portraitY, portraitSize] = actOne.layout.portrait;
+const portraitWidth = portraitSize * (534 - 8) / (743 - 8);
+
+export function preloadMerchantArt() {
+  return Promise.all([document.fonts.load('28px "Act One KuaiLe"', speaker + greeting + reply),
+    ...[portrait, actOne.background.src, artwork.dialogue.src, artwork.nameplate.src, artwork.reply.src].map(src => {
+      const image = new Image();
+      image.src = src;
+      return image.decode().catch(() => {});
+    })]).catch(() => {});
+}
+
+export function MerchantScene({ hud, arriving, revealed, paused, onFinish }: {
+  hud: ReactNode; arriving: boolean; revealed: boolean; paused: boolean; onFinish: () => void;
+}) {
+  const [ready, setReady] = useState(false);
+  const [backgroundSettled, setBackgroundSettled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const finished = useRef(false);
+  const { visibleText, complete } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !visible || paused);
+
+  useEffect(() => {
+    let active = true;
+    void preloadMerchantArt().then(() => { if (active) setReady(true); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!backgroundSettled || !revealed || paused) return;
+    const timer = window.setTimeout(() => setVisible(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [backgroundSettled, revealed, paused]);
+
+  function advance() {
+    if (paused || finished.current) return;
+    finished.current = true;
+    onFinish();
+  }
+
+  useEffect(() => {
+    if (!visible || paused) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== ' ' && event.key !== 'Enter') return;
+      if (event.target instanceof HTMLElement &&
+          event.target.closest('button:not([data-story-reply]):not(.story-dialogue), a')) return;
+      event.preventDefault();
+      if (!event.repeat) advance();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
+
+  return <section className="merchant-scene" aria-label="招募前对话">
+    <div className="merchant-background" data-arriving={ready && arriving} onAnimationEnd={event => {
+        if (event.target === event.currentTarget) setBackgroundSettled(true);
+      }}>
+      <SpriteFrame className="story-background" sprite={actOne.background} at={actOne.layout.background} />
+      {hud}
+    </div>
+    {visible && <div className="merchant-dialogue">
+      <DialoguePortrait sprite={merchantPortrait} at={[portraitX + (portraitSize - portraitWidth) / 2, portraitY, portraitWidth]}
+        paused={paused} animate={false} />
+      <DialogueBox speaker={speaker} text={visibleText} reply={reply} complete={complete} allowed immediate advance={advance}
+        dialogueAt={actOne.layout.dialogue} nameAt={actOne.layout.nameplate} replyAt={actOne.layout.reply} />
+    </div>}
+  </section>;
+}

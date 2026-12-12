@@ -50,7 +50,7 @@ export function settleNight(game: Session, income: number, spentIncome = 0): Ses
     completedNight: game.night,
     recruitmentPending: !final,
     offers: final ? [] : recruitForNight(game),
-    checkpoint: final ? paths.final : paths.map,
+    checkpoint: final ? paths.final : paths.merchant,
   };
 }
 

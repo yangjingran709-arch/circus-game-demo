@@ -10,6 +10,7 @@ export const paths = {
   prep: '/prepare',
   show: '/show',
   result: '/result',
+  merchant: '/animal-merchant',
   recruit: '/recruit',
   ritual: '/ritual',
   final: '/final',

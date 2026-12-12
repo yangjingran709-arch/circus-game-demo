@@ -20,6 +20,7 @@ import { SelectionScene } from '../story/selection/SelectionScene';
 import { MapChapter } from '../story/map/MapChapter';
 import { createStarterSession } from '../story/createStarterSession';
 import { DialogueScene } from '../story/DialogueScene';
+import { MerchantScene, preloadMerchantArt } from '../story/MerchantScene';
 import { recruitmentMotion, recruitmentMotionStyle } from '../story/recruitmentMotion';
 
 const performanceTransition = { fadeOut: 400, hold: 1500, fadeIn: 600 };
@@ -40,23 +41,34 @@ export function ActOne() {
   const directMap = pathname === paths.map;
   const directSelection = pathname === paths.selection;
   const directPerformance = pathname === paths.performance;
-  const transition = useSceneTransition(directMap || directSelection || directPerformance);
+  const directMerchant = pathname === paths.merchant;
+  const transition = useSceneTransition(directMap || directSelection || directPerformance || directMerchant);
   const mapTransition = useMapTransition();
   const completedNight = game.completedNight ?? game.night - 1;
   const mapNight = Math.min(levels.length, Math.max(game.night, completedNight + 1));
   const onMap = transition.phase === 'map';
 
   useEffect(() => {
-    if (onMap && !directMap && !directSelection && !directPerformance) navigate(paths.map, { replace: true });
-  }, [onMap, directMap, directSelection, directPerformance, navigate]);
+    if (onMap && !directMap && !directSelection && !directPerformance && !directMerchant) navigate(paths.map, { replace: true });
+  }, [onMap, directMap, directSelection, directPerformance, directMerchant, navigate]);
 
   const finishPerformance = useCallback((income: number) => {
     if (nightSettled.current) return;
     nightSettled.current = true;
     const next = settleNight(game, income, spentIncomeRef.current);
+    if (next.checkpoint === paths.merchant) {
+      const assetsReady = preloadMerchantArt();
+      mapTransition.start(async () => {
+        await assetsReady;
+        update(next);
+        navigate(paths.merchant, { replace: true });
+        await afterPaint();
+      });
+      return;
+    }
     update(next);
     navigate(next.checkpoint, { replace: true });
-  }, [game, navigate, update]);
+  }, [game, mapTransition, navigate, update]);
 
   function buySeat(id: AudienceSeatId) {
     const advanced = upgradeSeat(id, performanceIncome - spentIncomeRef.current);
@@ -78,8 +90,8 @@ export function ActOne() {
 
   function openRecruitment() {
     if (!game.recruitmentPending) return;
-    update({ ...game, checkpoint: paths.recruit });
-    navigate(paths.recruit);
+    update({ ...game, checkpoint: paths.merchant });
+    navigate(paths.merchant);
   }
 
   function openSelection() {
@@ -113,12 +125,12 @@ export function ActOne() {
     });
   }
 
-  if (((directMap || directSelection || directPerformance) && !hasSave) ||
-    (pathname !== paths.actOne && !directMap && !directSelection && !directPerformance)) {
+  if (((directMap || directSelection || directPerformance || directMerchant) && !hasSave) ||
+    (pathname !== paths.actOne && !directMap && !directSelection && !directPerformance && !directMerchant)) {
     return <Navigate to={paths.home} replace />;
   }
 
-  if ((directMap || directSelection || directPerformance) && game.checkpoint !== pathname) return <Navigate to={game.checkpoint} replace />;
+  if ((directMap || directSelection || directPerformance || directMerchant) && game.checkpoint !== pathname) return <Navigate to={game.checkpoint} replace />;
 
   function returnToMap() {
     setMenu(null);
@@ -126,9 +138,19 @@ export function ActOne() {
     navigate(paths.map);
   }
 
+  function finishMerchant() {
+    update({ ...game, checkpoint: paths.recruit });
+    navigate(paths.recruit, { replace: true });
+  }
+
   const owned = onMap ? game.owned : selected;
+  const hud = <StoryHud gold={directPerformance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
+    if (mapTransition.phase === 'clear') setMenu(next);
+  }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
-    style={recruitmentMotionStyle} phase={directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
+    style={recruitmentMotionStyle} phase={directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
+    merchant={directMerchant && <MerchantScene hud={hud} revealed={mapTransition.phase === 'clear'}
+      arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
       onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
@@ -137,11 +159,9 @@ export function ActOne() {
       onRecruit={openRecruitment} onSkipRecruitment={() => update(closeRecruitment(game))}
       tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection} />}
     overlay={<>
-      <StoryHud gold={directPerformance ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
-        if (mapTransition.phase === 'clear') setMenu(next);
-      }} />
+      {!directMerchant && hud}
       <MapTransition phase={mapTransition.phase} onFinish={mapTransition.finish}
-        timing={leavingSelection || directPerformance ? performanceTransition : undefined} />
+        timing={leavingSelection || directPerformance || directMerchant ? performanceTransition : undefined} />
       {menu && <Modal title={menu === 'pause' ? (directPerformance ? '演出已暂停' : '剧情已暂停') : '已得卡牌'} close={() => setMenu(null)}>
         {menu === 'collection' && <p>{owned.length ? owned.map(id => animalsById[id].name).join('、') : '尚未选择演员。'}</p>}
         <div className="actions"><Button primary onClick={() => setMenu(null)}>{directPerformance ? '返回演出' : directSelection ? '返回选人界面' : '返回剧情'}</Button>
