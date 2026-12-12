@@ -12,12 +12,12 @@ import { nightPhaseAt } from '../../data/nightPhases';
 import { audienceArrivalTimes, createNightAudience, type NightAudience } from '../../mechanics/nightAudience';
 import type { Session } from '../../state/session';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
-import { referenceScale } from '../layout';
+import { referenceScale, type Placement } from '../layout';
 import { selectionLayout } from '../selection/layout';
 import { programTagTotals, type SelectionCard } from '../selection/programSelection';
 import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
-import { performanceArt as art } from './art';
+import { audiencePortraits, performanceArt as art } from './art';
 import { stagePatienceContext } from '../../mechanics/audiencePatience';
 import { createPerformance, patienceStepMs, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
@@ -151,6 +151,14 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
         const index = row * seatColumns.length + column;
         const upgraded = game.seats.includes(audienceSeatIds[index]);
         const seat = performance.seats[index];
+        const portrait = audiencePortraits.get(seat.planned?.name ?? '');
+        let portraitAt: Placement = [2, 2, 186];
+        if (portrait && seat.planned?.name !== '儿童') {
+          const [left, top, right, bottom] = portrait.ink;
+          const ratio = (right - left) / (bottom - top);
+          const width = Math.min(186, 186 * ratio);
+          portraitAt = [(190 - width) / 2, 188 - width / ratio, width];
+        }
         return <div key={audienceSeatIds[index]} className="performance-seat" data-audience-seat={index} data-status={seat.status}
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
           <SeatUpgrade x={x} y={y} number={index + 1} upgraded={upgraded}
@@ -158,8 +166,8 @@ export function PerformanceScene({ game, audience, interactive, onTutorialComple
             balance={game.gold + performance.income - spentIncome} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
           {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}
             name={seat.planned?.name} patience={seat.patience} leaving={seat.status === 'leaving'} paused={!interactive || hidden}>
-            {seat.planned?.group === '儿童'
-              ? <SpriteFrame sprite={art.audienceChild} at={[2, 2, 186]} />
+            {portrait
+              ? <SpriteFrame sprite={portrait} at={portraitAt} />
               : <output>{seat.planned?.name}</output>}
           </AudienceArrival>}
         </div>;
