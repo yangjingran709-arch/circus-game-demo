@@ -1,3 +1,4 @@
+import { useStageIdleMotion } from './useStageIdleMotion';
 import { AudienceInfoPanel } from './AudienceInfoPanel';
 import { audienceHeadClip } from './audienceHead';
 import { ObjectivePanel } from './ObjectivePanel';
@@ -135,6 +136,8 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
 
   const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete' && !hits.size && !fallen.size, game.stage,
     positions => applyHealthChange(placeOnStage(game, positions), positions));
+  const stopCardIdle = useStageIdleMotion(drag.root,
+    playing && performance.phase !== 'complete' && !hits.size && !fallen.size && !drag.flight, drag.stage);
   const cardsById = new Map(cards.map(card => [card.id, card]));
   const totals = programTagTotals(drag.stage, cardsById);
   const stage = stagePatienceContext(drag.stage.flatMap(id => {
@@ -202,7 +205,11 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
                 return remaining;
               });
             } : undefined}
-            onPointerDown={dying ? undefined : event => drag.start(event, card, true)}
+            onPointerEnter={dying ? undefined : event => stopCardIdle(event.currentTarget)}
+            onPointerDown={dying ? undefined : event => {
+              stopCardIdle(event.currentTarget);
+              drag.start(event, card, true);
+            }}
             onClick={dying ? undefined : event => drag.withdraw(card, event.currentTarget)} />
             : <SpriteImage sprite={art.stageSlot} />}
         </div>;
