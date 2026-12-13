@@ -2,7 +2,7 @@
 .doctor-table { z-index: 2; }
 .doctor-drop-zone[data-drop-target] + .doctor-table { filter: brightness(1.08); }
 .doctor-bottle, .doctor-drop { z-index: 3; }
-.doctor-drop { overflow: hidden; visibility: hidden; }
+.doctor-scene .doctor-drop { overflow: hidden; visibility: hidden; }
 .doctor-error { position: absolute; left: 1350px; top: 767px; }
 .doctor-buy:disabled { opacity: .75; }
 .doctor-price {
