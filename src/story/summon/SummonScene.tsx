@@ -86,18 +86,23 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
         <SpriteFrame sprite={art.book} at={[812, 310, 985]} />
         <div className="story-sprite summon-coin-note" style={spriteStyle(art.note, [820, 368, 275])}>
           <div className="summon-coin-note-art" aria-hidden="true"><SpriteImage sprite={art.note} /></div>
-          {hover && !card && !paused && <div className="summon-price">
-            <SpriteFrame sprite={artwork.coin} at={[0, 0, 52]} />
-            <span>×{priceOf(hover)}</span>
-          </div>}
+          {hover && game.injuries?.[hover]?.state === 'dead' && !game.souls?.includes(hover) && !card && !paused &&
+            <div className="summon-price">
+              <span className="summon-price-label">召唤所需金币</span>
+              <div className="summon-price-amount">
+                <SpriteFrame sprite={artwork.coin} at={[0, 0, 32]} />
+                <span>×{priceOf(hover)}</span>
+              </div>
+            </div>}
         </div>
         {[...soulEligibleAnimals].map((id, index) => {
           const at = positions[index];
           const portrait = animalPortraits[id];
-          const hidden = game.souls?.includes(id) || card?.id === id;
+          const dead = game.injuries?.[id]?.state === 'dead';
+          const summoned = game.souls?.includes(id);
           return <div key={id} className="summon-slot">
-            {hidden || !portrait ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
-              aria-label={animalsById[id].name} data-summon-animal={id} disabled={!ready || paused || !!card}
+            {!dead || !portrait ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
+              aria-label={animalsById[id].name} data-summon-animal={id} disabled={!ready || paused || !!card || summoned}
               style={spriteStyle(art.slot, at)}
               onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(current => current === id ? undefined : current)}
               onFocus={() => setHover(id)} onBlur={() => setHover(current => current === id ? undefined : current)}

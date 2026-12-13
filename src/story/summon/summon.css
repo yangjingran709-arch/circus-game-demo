@@ -7,15 +7,25 @@
 .summon-price {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 32px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 7px;
+  color: #000;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
-.summon-price > .story-sprite {
+.summon-price-label { font-size: 26px; }
+
+.summon-price-amount {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 23px;
+}
+
+.summon-price-amount > .story-sprite {
   position: relative;
   flex: none;
 }
