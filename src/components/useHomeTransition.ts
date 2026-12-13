@@ -9,7 +9,10 @@ export type HomeTransitionContext = {
   enterFromHome: (prepare: () => string) => void;
 };
 
-const openRadius = '72vmax';
+const openRadius = 'calc(hypot(50vw, 50vh) + 1px)';
+// Reference at 30 fps: iris closes around 4.07–4.67s and opens around 7.80–8.45s.
+// The roughly 3.17s black interval is shortened by 0.50s.
+const irisTiming = { close: 600, hold: 2670, open: 650 };
 const closedRadius = '0px';
 const wait = (duration: number) => new Promise<void>(resolve => window.setTimeout(resolve, duration));
 
@@ -61,8 +64,8 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
     }
 
     try {
-      await iris(openRadius, closedRadius, 400, 'cubic-bezier(.55,.05,.65,.35)');
-      const hold = wait(650);
+      await iris(openRadius, closedRadius, irisTiming.close, 'cubic-bezier(.36,.08,.62,.93)');
+      const hold = wait(irisTiming.hold);
       try {
         const destination = prepare();
         navigate(destination);
@@ -75,7 +78,7 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
         }
       }
       await hold;
-      await iris(closedRadius, openRadius, 460, 'cubic-bezier(.42,0,.25,1)');
+      await iris(closedRadius, openRadius, irisTiming.open, 'cubic-bezier(.38,.10,.72,.66)');
     } catch {
       setError('场景暂时无法打开，请重试。');
     } finally {
