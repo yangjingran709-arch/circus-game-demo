@@ -22,19 +22,29 @@ import './summon.css';
 
 const greeting = '咒语是什么来着？让我好好想想...';
 const bookAt = [812, 310, 985] as const;
-// The visible soul frame fits the height of the inset on the right page.
-// Anchor the ink rather than the full card footprint, which includes room for badges.
+// Anchor the visible card frame on the right page, excluding the room for badges.
 const bookFactor = bookAt[2] * referenceScale / (art.book.ink[2] - art.book.ink[0]);
-const opening = { centerX: 1484, top: 292, bottom: 884 };
+const cardOnPage = { centerX: 1484, top: 292, height: 592 };
 const frame = boxStyle(animalCardLayout.frame.box);
 const frameTop = parseFloat(frame.top as string) / 100;
 const frameHeight = parseFloat(frame.height as string) / 100;
 const frameWidth = parseFloat(frame.width as string) / 100;
-const scale = ((opening.bottom - opening.top) * bookFactor - 2) / (animalCardSize.height * frameHeight);
+const cardHeight = cardOnPage.height * bookFactor - 2;
+const scale = cardHeight / (animalCardSize.height * frameHeight);
+const cardWidth = animalCardSize.width * scale * frameWidth;
+const cardCenter = bookAt[0] * referenceScale + (cardOnPage.centerX - art.book.ink[0]) * bookFactor;
+const cardTop = bookAt[1] * referenceScale + (cardOnPage.top - art.book.ink[1]) * bookFactor + 1;
 const dock = {
-  left: bookAt[0] * referenceScale + (opening.centerX - art.book.ink[0]) * bookFactor - animalCardSize.width * scale * frameWidth / 2,
-  top: bookAt[1] * referenceScale + (opening.top - art.book.ink[1]) * bookFactor + 1 - animalCardSize.height * scale * frameTop,
+  left: cardCenter - cardWidth / 2,
+  top: cardTop - animalCardSize.height * scale * frameTop,
 };
+// Match the reference's button width and gap relative to the visible card.
+const buttonWidth = cardWidth * .69;
+const collectAt: Placement = [
+  (cardCenter - buttonWidth / 2) / referenceScale,
+  (cardTop + cardHeight * 1.15) / referenceScale,
+  buttonWidth / referenceScale,
+];
 const positions: Placement[] = [
   [1165, 428, 103], [852, 610, 103], [1007, 610, 103], [1165, 610, 103],
   [852, 790, 103], [1007, 790, 103], [1165, 790, 103],
@@ -128,7 +138,7 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
           onAnimationEnd={event => { if (event.currentTarget === event.target) finishFlight(event.animationName); }}>
           <AnimalCard animalId={card.id} status="灵魂" level={1} scale={scale} inspectable={false} />
         </div>}
-        <button type="button" className="story-sprite story-hit story-reply summon-collect" style={spriteStyle(art.button, [1458, 819, 180])}
+        <button type="button" className="story-sprite story-hit story-reply summon-collect" style={spriteStyle(art.button, collectAt)}
           disabled={card?.phase !== 'docked' || paused} onClick={() => {
             const current = pending.current;
             if (current?.phase !== 'docked' || summonSoul(game, current.id) === game) return;
