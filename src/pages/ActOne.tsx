@@ -2,7 +2,7 @@ import { SummonScene } from '../story/summon/SummonScene';
 import { preloadSummonArt } from '../story/summon/art';
 import { ritualNight } from '../data/levels';
 import { clearPerformanceSnapshot, loadPerformanceSnapshot } from '../story/performance/objectiveSave';
-import { createObjectives, type NightObjective } from '../story/performance/objectives';
+import { createObjectives, replaceLegacyObjectives, type NightObjective } from '../story/performance/objectives';
 import { TrainingScene } from '../story/training/TrainingScene';
 import { preloadTrainingArt } from '../story/training/art';
 import type { AudienceSeatId } from '../data/audienceSeats';
@@ -63,6 +63,8 @@ export function ActOne() {
     if (!directWorkshop) setTrainingLeaving(false);
   }, [directWorkshop]);
 
+  const savedObjectives = game.nightObjectives?.[game.night];
+  const legacyObjectives = savedObjectives?.some(goal => goal.kind === 'calm');
   const onMap = transition.phase === 'map';
 
   useEffect(() => {
@@ -71,13 +73,13 @@ export function ActOne() {
 
   useEffect(() => {
     if (directPerformance && hasSave && game.checkpoint === paths.performance &&
-        (!game.performanceRunId || !game.nightObjectives?.[game.night])) {
+        (!game.performanceRunId || !savedObjectives || legacyObjectives)) {
       update({
         ...game, performanceRunId: game.performanceRunId ?? crypto.randomUUID(),
-        nightObjectives: { ...game.nightObjectives, [game.night]: game.nightObjectives?.[game.night] ?? resume?.state.objectives ?? createObjectives(game.night) },
+        nightObjectives: { ...game.nightObjectives, [game.night]: replaceLegacyObjectives(game, savedObjectives ?? resume?.state.objectives ?? createObjectives(game)) },
       });
     }
-  }, [directPerformance, game, hasSave, resume, update]);
+  }, [directPerformance, game, hasSave, legacyObjectives, resume, savedObjectives, update]);
 
   const finishPerformance = useCallback((income: number, objectives: NightObjective[], earnedGold: number) => {
     if (nightSettled.current) return;
@@ -151,7 +153,7 @@ export function ActOne() {
       const stage = game.stage.map(() => null);
       update({
         ...game, carried, stage, result: null, checkpoint: paths.performance, performanceRunId: crypto.randomUUID(),
-        nightObjectives: { ...game.nightObjectives, [game.night]: game.nightObjectives?.[game.night] ?? createObjectives(game.night) },
+        nightObjectives: { ...game.nightObjectives, [game.night]: replaceLegacyObjectives({ ...game, carried }, savedObjectives ?? createObjectives({ ...game, carried })) },
       });
       navigate(paths.performance);
       await afterPaint();
@@ -168,7 +170,7 @@ export function ActOne() {
     setSpentIncome(0);
     update({
       ...game, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID(),
-      nightObjectives: { ...game.nightObjectives, [game.night]: objectives ?? createObjectives(game.night) },
+      nightObjectives: { ...game.nightObjectives, [game.night]: objectives ?? createObjectives(game) },
     });
     setPerformanceAttempt(attempt => attempt + 1);
     setMenu(null);
@@ -215,7 +217,7 @@ export function ActOne() {
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
-    performance={directPerformance && ((game.performanceRunId && game.nightObjectives?.[game.night]) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={!homeTransitionActive && menu === null && mapTransition.phase === 'clear'}
+    performance={directPerformance && ((game.performanceRunId && savedObjectives && !legacyObjectives) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={!homeTransitionActive && menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     training={directSummon ? <SummonScene game={game} paused={menu !== null} collect={collectSoul}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />

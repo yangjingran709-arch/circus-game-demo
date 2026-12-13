@@ -1,4 +1,5 @@
 import type { Session } from '../../state/session';
+import { replaceLegacyObjectives } from './objectives';
 import type { PerformanceState } from './state';
 
 const key = 'circus-performance-objectives-v1';
@@ -8,7 +9,12 @@ export function loadPerformanceSnapshot(game: Session): PerformanceSnapshot | nu
   if (!game.performanceRunId) return null;
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null') as PerformanceSnapshot | null;
-    return data?.runId === game.performanceRunId ? data : null;
+    if (data?.runId !== game.performanceRunId) return null;
+    const { state } = data;
+    const objectives = replaceLegacyObjectives(game, state.objectives);
+    if (objectives === state.objectives) return data;
+    const objectiveStart = state.objectiveStart?.filter(goal => goal.kind !== 'calm');
+    return { ...data, state: { ...state, objectives, objectiveStart } };
   } catch {
     return null;
   }
