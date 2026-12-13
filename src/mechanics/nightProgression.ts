@@ -10,6 +10,11 @@ const recruitmentWeights = [
   [8, 22, 35, 28, 7], [5, 15, 30, 35, 15], [5, 10, 25, 35, 25], [5, 10, 20, 30, 35],
 ];
 
+export function canRecruitAnimal(game: Session, id: string) {
+  return Object.hasOwn(animalsById, id) && !game.owned.includes(id) &&
+    !game.souls?.includes(id) && game.injuries?.[id]?.state !== 'dead';
+}
+
 export function recruitForNight(game: Session, random = Math.random): string[] {
   return fillOffers(game, [], random, true);
 }
@@ -18,8 +23,7 @@ function fillOffers(game: Session, remaining: string[], random: () => number, in
   if (game.night >= levels.length) return [];
   const weights = recruitmentWeights[Math.floor((game.night - 1) / 2)];
   const ownedSkills = new Set(game.owned.map(id => animalsById[id]?.skill));
-  const pool = animals.filter(animal => !game.owned.includes(animal.id) && !remaining.includes(animal.id) &&
-    game.injuries?.[animal.id]?.state !== 'dead');
+  const pool = animals.filter(animal => canRecruitAnimal(game, animal.id) && !remaining.includes(animal.id));
   const offers = [...remaining];
   const count = initial ? levels[game.night - 1].shopSize : remaining.length + 1;
 
@@ -42,33 +46,37 @@ function fillOffers(game: Session, remaining: string[], random: () => number, in
 
 export function purchaseRecruitmentOffer(game: Session, id: string, random = Math.random): Session {
   if (game.checkpoint !== paths.merchant || !game.recruitmentPending || !game.offers.includes(id) ||
-      game.owned.includes(id) || game.injuries?.[id]?.state === 'dead' || !animalsById[id]) return game;
+      !canRecruitAnimal(game, id)) return game;
   const price = tierPrices[animalsById[id].tier].recruit;
   if (game.gold < price) return game;
 
   const next = { ...game, gold: game.gold - price, owned: [...game.owned, id] };
-  const remaining = game.offers.filter(offer => !next.owned.includes(offer) && game.injuries?.[offer]?.state !== 'dead');
+  const remaining = game.offers.filter(offer => canRecruitAnimal(next, offer));
   return { ...next, offers: fillOffers(next, remaining, random, false) };
 }
 
 export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0): Session {
   const level = levels[game.night - 1];
   const result = { success, income, actual: true } as const;
-  if (!success) return { ...game, result, offers: [], checkpoint: paths.map };
+  if (!success) return { ...game, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
 
   const final = game.night === levels.length;
-  return {
-    ...game, result,
+  const offers = final ? [] : recruitForNight(game);
+  const settled: Session = {
+    ...game, result, offers,
     gold: game.gold + income - spentIncome + level.reward,
     completedNight: game.night,
-    recruitmentPending: !final,
-    offers: final ? [] : recruitForNight(game),
+    recruitmentPending: offers.length > 0,
     checkpoint: final ? paths.final : paths.merchant,
   };
+  return final || offers.length ? settled : advanceNight(settled);
 }
 
 export function closeRecruitment(game: Session): Session {
-  if (!game.recruitmentPending || game.night >= levels.length) return game;
+  return game.recruitmentPending && game.night < levels.length ? advanceNight(game) : game;
+}
+
+function advanceNight(game: Session): Session {
   const night = game.night + 1;
   return {
     ...game, night, recruitmentPending: false,

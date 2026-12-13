@@ -94,3 +94,15 @@
   line-height: 1;
   pointer-events: none;
 }
+
+.map-objective-failure {
+  position: absolute;
+  top: 116px;
+  left: 72px;
+  z-index: 3;
+  margin: 0;
+  padding: 8px 15px;
+  background: #f8edd1;
+  color: #562728;
+  pointer-events: none;
+}

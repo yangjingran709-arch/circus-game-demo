@@ -26,7 +26,7 @@ function Guard({ children }: { children: ReactNode }) {
     location.pathname === checkpoint ||
     (preparing && location.pathname === paths.briefing) ||
     ((preparing || checkpoint === paths.briefing || checkpoint === paths.map || checkpoint === paths.selection) && location.pathname === paths.animals) ||
-    (preparing && game.night >= ritualNight && location.pathname === paths.ritual) ||
+    ((preparing || checkpoint === paths.map) && game.night >= ritualNight && location.pathname === paths.ritual) ||
     (preparing && location.pathname === paths.show && location.state?.pageSession === pageSession);
 
   return allowed ? children : <Navigate to={checkpoint} replace />;

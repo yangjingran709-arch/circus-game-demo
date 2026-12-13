@@ -1,24 +1,53 @@
 import { useState } from 'react';
 import { Screen } from '../components/Layout';
-import { ActionLink, Button, Modal, Panel, Placeholder } from '../components/UI';
+import { ActionLink, Button, Panel } from '../components/UI';
+import { animalsById } from '../data/animals';
+import { tierPrices } from '../data/economy';
+import { sacrificeForRecruitment, summonSoul } from '../mechanics/animalRitual';
 import { paths } from '../routes/paths';
+import { useGame } from '../state/GameContext';
 
 export function Ritual() {
-  const [action, setAction] = useState<'召唤' | '献祭' | null>(null);
+  const { game, update } = useGame();
+  const [target, setTarget] = useState('');
+  const [donors, setDonors] = useState<string[]>([]);
+  const [returned, setReturned] = useState('');
+  const souls = (game.souls ?? []).filter(id => game.injuries?.[id]?.state === 'dead' && Object.hasOwn(animalsById, id));
+  const dead = Object.entries(game.injuries ?? {}).flatMap(([id, injury]) =>
+    injury.state === 'dead' && !souls.includes(id) && Object.hasOwn(animalsById, id) ? [id] : []);
+  const healthy = game.owned.filter(id => !game.injuries?.[id] && !game.souls?.includes(id));
+  const trade = sacrificeForRecruitment(game, target, donors);
 
-  return <Screen title="召唤与献祭" subtitle="第 5 夜开放此界面 · 召唤与献祭为操作预览。"
-    footer={<ActionLink to={paths.prep}>返回演出准备</ActionLink>}>
-    <div className="split ritual-grid">
-      <Panel title="死亡动物"><Placeholder label="死亡动物卡牌区 · 当前为空" /></Panel>
-      <Panel title="灵魂动物"><Placeholder label="灵魂动物卡牌区 · 当前为空" /></Panel>
-      <Panel title="操作区" className="ritual-actions"><div className="actions">
-        <Button onClick={() => setAction('召唤')}>预览召唤</Button>
-        <Button onClick={() => setAction('献祭')}>预览献祭</Button>
-      </div></Panel>
+  return <Screen title="召唤与献祭" subtitle="通过灵媒召唤灵魂，再与魔鬼交易，使动物回到商人的招募池。"
+    footer={<ActionLink to={game.checkpoint === paths.prep ? paths.prep : paths.map}>返回</ActionLink>}>
+    <div className="split">
+      <Panel title="灵媒召唤">
+        {dead.length === 0 && <p>暂无可召唤的死亡动物。</p>}
+        <div className="actions">{dead.map(id => {
+          const next = summonSoul(game, id);
+          return <Button key={id} disabled={next === game} onClick={() => update(next)}>
+            召唤{animalsById[id].name} · {tierPrices[animalsById[id].tier].summon} 金币
+          </Button>;
+        })}</div>
+      </Panel>
+      <Panel title="魔鬼交易">
+        <label>选择要送回招募池的灵魂 <select value={target} onChange={event => setTarget(event.target.value)}>
+          <option value="">请选择</option>
+          {souls.map(id => <option key={id} value={id}>{animalsById[id].name}</option>)}
+        </select></label>
+        <p>选择两只健康动物作为代价。它们会受伤，回归的动物需要向商人购买。</p>
+        <div className="actions">{healthy.map(id => <label key={id}><input type="checkbox"
+          checked={donors.includes(id)} disabled={donors.length === 2 && !donors.includes(id)}
+          onChange={event => setDonors(event.target.checked ? [...donors, id] : donors.filter(donor => donor !== id))} />
+          {animalsById[id].name}</label>)}</div>
+        <Button primary disabled={trade === game} onClick={() => {
+          update(trade);
+          setReturned(animalsById[target].name);
+          setTarget('');
+          setDonors([]);
+        }}>确认献祭</Button>
+        {returned && <p role="status">{returned}已回到招募池。</p>}
+      </Panel>
     </div>
-    {action && <Modal title={`${action}预览`} close={() => setAction(null)}>
-      <p>{action === '召唤' ? '此处将用于选择至多两只死亡动物并召唤为灵魂。' : '此处将用于选择献祭对象并查看金币回报。'}</p>
-      <p>该操作当前为界面占位。</p><Button onClick={() => setAction(null)}>关闭预览</Button>
-    </Modal>}
   </Screen>;
 }

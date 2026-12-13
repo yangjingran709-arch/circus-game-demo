@@ -5,6 +5,7 @@ import { animalsById, type Growth } from '../data/animals';
 import { levels, stageSize } from '../data/levels';
 import { startingGold } from '../data/economy';
 import type { Skill } from '../data/skills';
+import { canRecruitAnimal, closeRecruitment, recruitForNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 
 export type Checkpoint = typeof paths.map | typeof paths.selection | typeof paths.performance | typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.merchant | typeof paths.recruit | typeof paths.final;
@@ -69,7 +70,7 @@ export function loadSession(): Session | null {
       return null;
     }
     save.completedNight ??= save.result?.success ? save.night : save.night - 1;
-    if (save.checkpoint === paths.result && !save.result?.objectiveFailure) {
+    if (save.checkpoint === paths.result) {
       save.checkpoint = save.result?.success
         ? (save.night === levels.length ? paths.final : paths.merchant)
         : paths.map;
@@ -88,7 +89,15 @@ export function loadSession(): Session | null {
       save.mothBurnNight ??= lastBurnNight;
       delete save.mothBurn;
     }
-    return removeDeadAnimals(save);
+    const cleaned = removeDeadAnimals(save);
+    if (cleaned.checkpoint !== paths.merchant) return cleaned;
+    if (!cleaned.result?.success) return { ...cleaned, checkpoint: paths.map, recruitmentPending: false, offers: [] };
+    if (cleaned.night === levels.length) return { ...cleaned, checkpoint: paths.final, recruitmentPending: false, offers: [] };
+    const offers = cleaned.offers.filter(id => canRecruitAnimal(cleaned, id));
+    const available = offers.length ? offers : recruitForNight(cleaned);
+    return available.length
+      ? { ...cleaned, offers: available, recruitmentPending: true }
+      : closeRecruitment({ ...cleaned, offers: [], recruitmentPending: true });
   } catch {
     return null;
   }

@@ -81,12 +81,9 @@ export function ActOne() {
     else nightObjectives[game.night] = objectives;
     const next = settleNight({ ...game, performanceRunId: undefined, nightObjectives }, income, success, spentIncomeRef.current);
     if (!success) {
-      update({
-        ...next, checkpoint: paths.result, recruitmentPending: false,
-        result: { success: false, income, actual: true, objectiveFailure: true },
-      });
+      update({ ...next, result: { success: false, income, actual: true, objectiveFailure: true } });
       clearPerformanceSnapshot(game);
-      navigate(paths.result, { replace: true });
+      navigate(paths.map, { replace: true });
       return;
     }
     if (next.checkpoint === paths.merchant) {
@@ -222,8 +219,10 @@ export function ActOne() {
         setTrainingEntrance(null);
         navigate(paths.training);
       }}>
+      {game.result?.objectiveFailure && <p role="status" className="map-objective-failure">本夜目标未全部完成，请重试。</p>}
       <MapChapter paused={menu !== null || mapTransition.phase !== 'clear' || !!trainingEntrance} currentDay={game.night}
         completedNight={completedNight} tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection}
+        onRitual={() => navigate(paths.ritual)}
         onTraining={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance(preloadTrainingArt()); }} />
     </div>}
     overlay={<>

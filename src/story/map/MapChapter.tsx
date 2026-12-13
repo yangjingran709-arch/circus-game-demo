@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ritualNight } from '../../data/levels';
 import { Button, Modal } from '../../components/UI';
 import { CircusMap } from './CircusMap';
 import { MapTutorial } from './MapTutorial';
@@ -6,11 +7,12 @@ import { mapFeatures, type MapFeature } from './MapFeatures';
 
 const tutorialDelayMs = 500;
 
-export function MapChapter({ paused, currentDay, completedNight, tutorialComplete, onSelect, onTraining }: {
+export function MapChapter({ paused, currentDay, completedNight, tutorialComplete, onSelect, onTraining, onRitual }: {
   paused: boolean;
   currentDay: number;
   completedNight: number;
   tutorialComplete: boolean;
+  onRitual: () => void;
   onTraining: () => void;
   onSelect: () => void;
 }) {
@@ -35,7 +37,12 @@ export function MapChapter({ paused, currentDay, completedNight, tutorialComplet
 
   return <>
     <CircusMap currentDay={currentDay} completedNight={completedNight} arrived={arrived} canSelect={canSelect}
-      onArrived={() => setArrived(true)} onSelect={selectCurrentLocation} onFeature={item => { if (!paused) item === 'training' ? onTraining() : setFeature(item); }} />
+      onArrived={() => setArrived(true)} onSelect={selectCurrentLocation} onFeature={item => {
+        if (paused) return;
+        if (item === 'training') onTraining();
+        else if (currentDay >= ritualNight && (item === 'summon' || item === 'sacrifice')) onRitual();
+        else setFeature(item);
+      }} />
     {showTutorial && !tutorialComplete && <MapTutorial paused={paused || feature !== null} onReady={setReady} />}
     {feature && <Modal title={mapFeatures[feature]} close={() => setFeature(null)}>
       <p>功能开发中。</p>
