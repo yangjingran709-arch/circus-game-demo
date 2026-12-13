@@ -10,7 +10,7 @@ export function DialogueBox({ speaker, text, reply, complete, allowed, advance, 
   return <div className="story-dialogue-layer">
     <SpriteFrame sprite={dialogueArt} at={dialogueAt} />
     <div className="story-sprite story-name" style={spriteStyle(nameArt, nameAt)}>
-      <SpriteImage sprite={nameArt} /><strong>{speaker}</strong>
+      <SpriteImage sprite={nameArt} paper="sheet" /><strong>{speaker}</strong>
     </div>
     {immediate ? <div className="story-sprite story-dialogue" style={spriteStyle(dialogueArt, dialogueAt)}>
       <span>{text}</span>

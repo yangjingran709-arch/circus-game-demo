@@ -1,3 +1,4 @@
+import { PaperImage, type PaperSurface } from '../PaperImage';
 import bandage from '../../assets/story/characters/injury-bandage.webp';
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { tiers, type AnimalStatus, type Growth } from '../../data/animals';
@@ -22,7 +23,7 @@ function CardHit({ art, box, clipPath }: { art: CardArt; box: Box; clipPath: str
   }} />;
 }
 
-export function Art({ art, box, layer, growth, className = '', basis }: { art: CardArt; box: Box; layer?: number; growth?: Growth; className?: string; basis?: [number, number] }) {
+export function Art({ art, box, layer, growth, className = '', basis, paper = 'icon' }: { art: CardArt; box: Box; layer?: number; growth?: Growth; className?: string; basis?: [number, number]; paper?: PaperSurface }) {
   const [left, top, right, bottom] = art.ink;
   const fit = inkScale(art, box);
   const width = fit * (right - left);
@@ -33,7 +34,7 @@ export function Art({ art, box, layer, growth, className = '', basis }: { art: C
     '--art-width': `${art.canvas[0] * fit * 100 / box[2]}%`,
   } as CSSProperties;
   return <div className={`animal-art-layer ${className}`} style={{ ...boxStyle(box, layer, basis), ...style }} data-growth={growth}>
-    <img className="animal-art-ink" src={art.src} alt="" draggable={false} />
+    <PaperImage className="animal-art-ink" src={art.src} paper={paper} />
   </div>;
 }
 
@@ -83,10 +84,10 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
       <div className="card-layout-pose">
         <div className={`animal-art-turn ${turnClassName}`} data-flipped={flipped}>
           <div className="animal-art-face" aria-hidden={flipped}>
-            <Art art={art.tier.frame} {...layout.frame} />
-            {art.portrait && <Art art={art.portrait} box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}
+            <Art art={art.tier.frame} paper="card" {...layout.frame} />
+            {art.portrait && <Art art={art.portrait} paper="print" box={portraitBox(animalId)} layer={layout.portrait.layer} className="animal-art-portrait" />}
             {status === '伤残' && <div className="animal-bandage-window" style={boxStyle(layout.frame.box, 2)}>
-              <Art art={bandageArtwork} box={[0, 375, 562, 275]} basis={[562, 786]} className="animal-bandage" />
+              <Art art={bandageArtwork} paper="card" box={[0, 375, 562, 275]} basis={[562, 786]} className="animal-bandage" />
             </div>}
             {!soul && <>
               <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
@@ -107,7 +108,7 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
             </>}
           </div>
           <div className="animal-art-face animal-art-back" aria-hidden={!flipped}>
-            <Art art={art.tier.back} {...layout.back} />
+            <Art art={art.tier.back} paper="card" {...layout.back} />
           </div>
         </div>
       </div>

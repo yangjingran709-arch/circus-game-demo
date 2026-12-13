@@ -63,8 +63,8 @@
   pointer-events: none;
 }
 
-.map-feature:not(:disabled):hover > img { filter: brightness(1.08); }
-.map-feature:not(:disabled):active > img { translate: 0 2px; }
+.map-feature:not(:disabled):hover > .paper-image { filter: brightness(1.08); }
+.map-feature:not(:disabled):active > .paper-image { translate: 0 2px; }
 .map-current-location:disabled { pointer-events: none; }
 .map-current-location:not(:disabled):focus-visible { background: rgb(255 255 255 / 30%); }
 

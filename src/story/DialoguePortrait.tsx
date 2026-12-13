@@ -12,7 +12,7 @@ export function DialoguePortrait({ sprite, at, motion, paused, animate = true, k
 }) {
   return <div className="story-sprite story-portrait" style={spriteStyle(sprite, at, keepNativeSize)}
     data-static={!animate || undefined} data-paused={paused || undefined} aria-hidden="true">
-    <SpriteImage sprite={sprite} />
+    <SpriteImage sprite={sprite} paper="print" />
     {motion === 'former-director' && <>
       <span className="story-eyelid left" />
       <span className="story-eyelid right" />

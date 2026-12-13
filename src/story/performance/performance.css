@@ -100,7 +100,7 @@
   transform-origin: 0 0;
 }
 
-.performance-clock-hand img {
+.performance-clock-pointer {
   display: block;
   width: 100%;
   height: auto;

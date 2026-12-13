@@ -51,7 +51,7 @@
 
 .card-inspection[data-draggable] .card-inspection-paper { pointer-events: none; }
 
-.card-inspection-paper img {
+.card-inspection-stock {
   position: absolute;
   height: auto;
   max-width: none;

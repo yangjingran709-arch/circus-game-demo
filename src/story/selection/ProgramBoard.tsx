@@ -1,3 +1,4 @@
+import { PaperImage } from '../../components/PaperImage';
 import { useState } from 'react';
 import { Art } from '../../components/cards/AnimalCard';
 import { getCardArtwork } from '../../components/cards/cardArtwork';
@@ -52,7 +53,7 @@ function ProgramPortrait({ card, onRemove }: { card: SelectionCard; onRemove: ()
     onAnimationEnd={event => {
       if (event.target === event.currentTarget && event.animationName === 'program-portrait-out') onRemove();
     }}>
-    {portrait ? <img className="program-portrait-image" src={portrait} alt="" draggable={false} />
+    {portrait ? <PaperImage paper="print" className="program-portrait-image" src={portrait} fit="contain" />
       : fallback ? <Art art={fallback} box={[0, 0, 100, 100]} basis={[100, 100]} /> : name}
   </button>;
 }

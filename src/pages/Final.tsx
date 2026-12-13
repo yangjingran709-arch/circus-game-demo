@@ -1,3 +1,4 @@
+import { PaperImage } from '../components/PaperImage';
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import settlement from '../assets/story/final/settlement.webp';
@@ -35,12 +36,12 @@ export function Final() {
   }, [arrived, homeTransitionActive, returnToHome]);
 
   return <main className="final-scene" tabIndex={-1}>
-    <img className="final-backdrop" src={background} alt="" />
+    <PaperImage paper="backdrop" className="final-backdrop" src={background} fit="cover" />
     <section className="final-settlement" aria-labelledby="final-title"
       onAnimationEnd={event => {
         if (event.target === event.currentTarget && event.animationName === 'final-settlement-enter') setArrived(true);
       }}>
-      <img className="final-frame" src={settlement} alt="" />
+      <PaperImage paper="sheet" className="final-frame" src={settlement} />
       <h1 id="final-title">精彩的演出！</h1>
       {arrived && <dl className="final-statistics">
         {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

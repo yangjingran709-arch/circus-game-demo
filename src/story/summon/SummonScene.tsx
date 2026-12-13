@@ -1,3 +1,4 @@
+import { PaperImage } from '../../components/PaperImage';
 import { useRef, useState } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { animalCardSize } from '../../components/cards/cardLayout';
@@ -92,15 +93,16 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
         </div>
         {[...soulEligibleAnimals].map((id, index) => {
           const at = positions[index];
+          const portrait = animalPortraits[id];
           const hidden = game.souls?.includes(id) || card?.id === id;
           return <div key={id} className="summon-slot">
-            {hidden ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
+            {hidden || !portrait ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
               aria-label={animalsById[id].name} data-summon-animal={id} disabled={!ready || paused || !!card}
               style={spriteStyle(art.slot, at)}
               onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(current => current === id ? undefined : current)}
               onFocus={() => setHover(id)} onBlur={() => setHover(current => current === id ? undefined : current)}
               onClick={() => select(id)}>
-              <img src={animalPortraits[id]} alt="" draggable={false} />
+              <PaperImage paper="print" className="summon-avatar-art" src={portrait} fit="contain" />
             </button>}
           </div>;
         })}

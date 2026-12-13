@@ -1,3 +1,4 @@
+import { PaperImage } from '../../components/PaperImage';
 import { useEffect, useRef } from 'react';
 import { nightPhaseAt, nightPhaseRatios, type NightPhase } from '../../data/nightPhases';
 import { useShowClock } from '../../mechanics/useShowClock';
@@ -81,7 +82,7 @@ export function PerformanceClock({ night, seconds, paused, onTick, startElapsedM
     }}>
     <canvas ref={canvas} width={dial.width} height={dial.height} aria-hidden="true" />
     <div className="performance-clock-hand" style={{ rotate: `${progress * 360}deg` }} aria-hidden="true">
-      <img src={art.clockHand.src} alt="" draggable={false} style={{ rotate: `${-90 - handHeading}deg` }} />
+      <PaperImage className="performance-clock-pointer" paper="icon" src={art.clockHand.src} style={{ rotate: `${-90 - handHeading}deg` }} />
     </div>
   </div>;
 }

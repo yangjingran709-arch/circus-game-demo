@@ -10,11 +10,11 @@ import type { Placement } from '../layout';
 
 export const trainingArt = {
   portrait: { src: portrait, size: [1234, 1233], ink: [36, 50, 1153, 1164] },
-  stage: { src: stage, size: [1172, 870], ink: [82, 92, 1077, 822] },
-  note: { src: note, size: [1120, 630], ink: [22, 14, 1095, 609] },
-  nameplate: { src: nameplate, size: [736, 397], ink: [85, 94, 664, 289] },
-  dialogue: { src: dialogue, size: [1156, 616], ink: [120, 91, 1069, 525] },
-  price: { src: price, size: [504, 312], ink: [65, 48, 449, 264] },
+  stage: { src: stage, paper: "print", size: [1172, 870], ink: [82, 92, 1077, 822] },
+  note: { src: note, paper: "sheet", size: [1120, 630], ink: [22, 14, 1095, 609] },
+  nameplate: { src: nameplate, paper: "sheet", size: [736, 397], ink: [85, 94, 664, 289] },
+  dialogue: { src: dialogue, paper: "sheet", size: [1156, 616], ink: [120, 91, 1069, 525] },
+  price: { src: price, paper: "sheet", size: [504, 312], ink: [65, 48, 449, 264] },
 } satisfies Record<string, Sprite>;
 
 export const trainingLayout = {

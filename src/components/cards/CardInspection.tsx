@@ -1,3 +1,4 @@
+import { PaperImage } from '../PaperImage';
 import {
   createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState,
   type CSSProperties, type PointerEvent, type ReactNode,
@@ -168,7 +169,7 @@ function InspectionPanel({ panel, entry, keep, closeSoon, dismiss }: Pick<Inspec
         }}>{entry.renderCard(position.width / animalCardSize.width)}</div>
       <div className="card-inspection-paper" style={{ aspectRatio: panelAspectRatio }}
         onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}>
-        <img src={panelArt} alt="" draggable={false} style={{
+        <PaperImage className="card-inspection-stock" paper="sheet" src={panelArt} style={{
           width: `${panelArtwork.width / panelArtwork.visibleWidth * 100}%`,
           left: `${-panelArtwork.left / panelArtwork.visibleWidth * 100}%`,
           top: `${-panelArtwork.top / panelArtwork.visibleHeight * 100}%`,

@@ -7,8 +7,8 @@ import { preloadTrainingArt } from '../training/art';
 
 const pourCanvas = [723, 841] as const;
 export const doctorArt = {
-  table: { src: table, size: [1863, 1110], ink: [119, 109, 1753, 1001] },
-  bottle: { src: bottle, size: [453, 564], ink: [120, 132, 346, 404] },
+  table: { src: table, paper: "print", size: [1863, 1110], ink: [119, 109, 1753, 1001] },
+  bottle: { src: bottle, paper: "print", size: [453, 564], ink: [120, 132, 346, 404] },
   tilted: { src: pour, size: pourCanvas, ink: [344, 159, 648, 413] },
   portrait: { src: portrait, size: [1200, 1214], ink: [40, 44, 1157, 1158] },
 } satisfies Record<string, Sprite>;

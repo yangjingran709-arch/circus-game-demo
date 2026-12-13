@@ -15,11 +15,11 @@ import { SpriteFrame, SpriteImage, spriteStyle } from '../story/SpriteFrame';
 import './home.css';
 
 const art = {
-  background: { src: background, size: [2048, 1152], ink: [0, 0, 2048, 1152] },
+  background: { src: background, paper: "backdrop", size: [2048, 1152], ink: [0, 0, 2048, 1152] },
   // Frame the title lettering inside the source canvas's extra whitespace and guide border.
-  chinese: { src: chineseTitle, size: [2048, 1346], ink: [150, 505, 1845, 842] },
-  english: { src: englishTitle, size: [2048, 715], ink: [0, 0, 2048, 715] },
-  button: { src: buttonFrame, size: [1955, 912], ink: [397, 275, 1554, 532] },
+  chinese: { src: chineseTitle, paper: "title", size: [2048, 1346], ink: [150, 505, 1845, 842] },
+  english: { src: englishTitle, paper: "title", size: [2048, 715], ink: [0, 0, 2048, 715] },
+  button: { src: buttonFrame, paper: "sheet", size: [1955, 912], ink: [397, 275, 1554, 532] },
 } satisfies Record<string, Sprite>;
 
 const startStyle = spriteStyle(art.button, [839, 803, 370]);

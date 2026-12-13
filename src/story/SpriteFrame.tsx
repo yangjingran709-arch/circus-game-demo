@@ -1,3 +1,4 @@
+import { PaperImage, type PaperSurface } from '../components/PaperImage';
 import type { CSSProperties } from 'react';
 import type { Sprite } from './art';
 import { referenceScale, type Placement } from './layout';
@@ -17,8 +18,8 @@ export function spriteStyle(sprite: Sprite, [x, y, width]: Placement, keepNative
   } as CSSProperties;
 }
 
-export function SpriteImage({ sprite }: { sprite: Sprite }) {
-  return <img className="story-sprite-image" src={sprite.src} alt="" draggable={false} />;
+export function SpriteImage({ sprite, paper = sprite.paper ?? "icon" }: { sprite: Sprite; paper?: PaperSurface }) {
+  return <PaperImage className="story-sprite-image" src={sprite.src} paper={paper} />;
 }
 
 export function SpriteFrame({ sprite, at, className = '' }: { sprite: Sprite; at: Placement; className?: string }) {

@@ -36,19 +36,19 @@ const seatHalfWidth = seatHeight * 442 / 443 / 2;
 const seatInk = [376 - seatHalfWidth, 10.5, 376 + seatHalfWidth, 10.5 + seatHeight] as const;
 
 export const performanceArt = {
-  background: { src: background, size: [5086, 2862], ink: [0, 0, 5086, 2862] },
-  curtainLeft: { src: curtainLeft, size: [308, 510], ink: [60, 32, 283, 471] },
-  curtainRight: { src: curtainRight, size: [313, 499], ink: [35, 23, 258, 461] },
-  curtainClosed: { src: curtainClosed, size: [494, 529], ink: [24, 34, 467, 477] },
+  background: { src: background, paper: "backdrop", size: [5086, 2862], ink: [0, 0, 5086, 2862] },
+  curtainLeft: { src: curtainLeft, paper: "print", size: [308, 510], ink: [60, 32, 283, 471] },
+  curtainRight: { src: curtainRight, paper: "print", size: [313, 499], ink: [35, 23, 258, 461] },
+  curtainClosed: { src: curtainClosed, paper: "print", size: [494, 529], ink: [24, 34, 467, 477] },
   patience: { src: patience, size: [536, 168], ink: [46, 47, 487, 137] },
   clockHand: { src: clockHand, size: [214, 252], ink: [37, 106, 174, 168] },
-  panel: { src: panel, size: [759, 1861], ink: [60, 117, 671, 1768] },
-  stageSlot: { src: stageSlot, size: [619, 819], ink: [48, 57, 562, 778] },
-  seat: { src: seat, size: [750, 770], ink: seatInk },
-  upgradedSeat: { src: upgradedSeat, size: [750, 770], ink: seatInk },
+  panel: { src: panel, paper: "sheet", size: [759, 1861], ink: [60, 117, 671, 1768] },
+  stageSlot: { src: stageSlot, paper: "print", size: [619, 819], ink: [48, 57, 562, 778] },
+  seat: { src: seat, paper: "print", size: [750, 770], ink: seatInk },
+  upgradedSeat: { src: upgradedSeat, paper: "print", size: [750, 770], ink: seatInk },
   availableArrow: { src: availableArrow, size: [311, 232], ink: [60, 8, 246, 210] },
   lockedArrow: { src: lockedArrow, size: [256, 234], ink: [30, 11, 216, 213] },
-  seatUpgradePaper: { src: seatUpgradePaper, size: [869, 682], ink: [218, 146, 662, 477] },
+  seatUpgradePaper: { src: seatUpgradePaper, paper: "sheet", size: [869, 682], ink: [218, 146, 662, 477] },
   upgradedBadge: { src: upgradedBadge, size: [263, 234], ink: [37, 15, 223, 217] },
   power: { src: power, size: [378, 334], ink: [57, 41, 308, 282] },
   divine: { src: divine, size: [418, 328], ink: [97, 60, 328, 299] },
@@ -58,16 +58,16 @@ export const performanceArt = {
 } satisfies Record<string, Sprite>;
 
 export const audiencePortraits = new Map<string, Sprite>([
-  ['儿童', { src: audienceChild, size: [477, 529], ink: [19, 43, 456, 479] }],
-  ['主教', { src: audienceA1, size: [460, 460], ink: [15, 45, 446, 445] }],
-  ['商人', { src: audienceA2, size: [460, 460], ink: [15, 33, 443, 445] }],
-  ['批评家', { src: audienceA3, size: [460, 460], ink: [22, 17, 440, 445] }],
-  ['农夫', { src: audienceB1, size: [460, 460], ink: [15, 65, 443, 441] }],
-  ['国王', { src: audienceB2, size: [460, 460], ink: [26, 29, 434, 441] }],
-  ['灵媒', { src: audienceB3, size: [460, 460], ink: [17, 21, 441, 437] }],
-  ['士兵', { src: audienceC1, size: [460, 460], ink: [17, 16, 446, 442] }],
-  ['小偷', { src: audienceC2, size: [460, 460], ink: [16, 24, 444, 444] }],
-  ['猎奇', { src: audienceC3, size: [460, 460], ink: [32, 40, 431, 444] }],
+  ['儿童', { src: audienceChild, paper: "print", size: [477, 529], ink: [19, 43, 456, 479] }],
+  ['主教', { src: audienceA1, paper: "print", size: [460, 460], ink: [15, 45, 446, 445] }],
+  ['商人', { src: audienceA2, paper: "print", size: [460, 460], ink: [15, 33, 443, 445] }],
+  ['批评家', { src: audienceA3, paper: "print", size: [460, 460], ink: [22, 17, 440, 445] }],
+  ['农夫', { src: audienceB1, paper: "print", size: [460, 460], ink: [15, 65, 443, 441] }],
+  ['国王', { src: audienceB2, paper: "print", size: [460, 460], ink: [26, 29, 434, 441] }],
+  ['灵媒', { src: audienceB3, paper: "print", size: [460, 460], ink: [17, 21, 441, 437] }],
+  ['士兵', { src: audienceC1, paper: "print", size: [460, 460], ink: [17, 16, 446, 442] }],
+  ['小偷', { src: audienceC2, paper: "print", size: [460, 460], ink: [16, 24, 444, 444] }],
+  ['猎奇', { src: audienceC3, paper: "print", size: [460, 460], ink: [32, 40, 431, 444] }],
 ]);
 
 // Original silhouette proportions reserve the same display area for each portrait.

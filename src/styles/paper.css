@@ -1,0 +1,63 @@
+:where(.paper-image) { position: relative; }
+
+/* Profiles vary independently in strength, grain scale, origin and blend. */
+.paper-image {
+  display: block;
+  --paper-scale: 410px;
+  --paper-origin: 39px 93px;
+  --paper-blend: normal;
+  --paper-strength: .105;
+}
+
+.paper-image > img { display: block; width: 100%; height: auto; pointer-events: none; }
+.paper-image[data-fit] > img { height: 100%; object-fit: inherit; }
+
+.paper-image::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  background: var(--paper-fibres) var(--paper-origin) / var(--paper-scale) repeat;
+  opacity: var(--paper-strength);
+  mix-blend-mode: var(--paper-blend);
+  mask: var(--paper-ink) center / var(--paper-mask-size, 100% 100%) no-repeat;
+}
+
+.paper-image[data-fit="contain"] { --paper-mask-size: contain; object-fit: contain; }
+.paper-image[data-fit="cover"] { --paper-mask-size: cover; object-fit: cover; }
+.paper-image[data-paper="backdrop"], .story-background > .paper-image {
+  --paper-scale: 535px;
+  --paper-origin: 127px 53px;
+  --paper-strength: .10;
+}
+.paper-image[data-paper="backdrop"]::after, .story-background > .paper-image::after { mask: none; }
+.paper-image[data-paper="sheet"], .paper-image[data-paper="card"] {
+  --paper-strength: .165;
+  --paper-scale: 455px;
+  --paper-origin: 73px 141px;
+}
+.paper-image[data-paper="card"] { --paper-scale: 392px; --paper-strength: .14; }
+.paper-image[data-paper="icon"] { --paper-scale: 360px; --paper-strength: .036; }
+.paper-image[data-paper="title"] { --paper-scale: 490px; --paper-strength: .08; }
+
+/* Solid DOM panels use the same fibres underneath live text. */
+:where(.panel, .placeholder, .animal-card, .button, .topbar, .statusbar) {
+  position: relative;
+  isolation: isolate;
+}
+.dialog { isolation: isolate; }
+:where(.panel, .dialog, .placeholder, .animal-card, .button, .topbar, .statusbar)::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  border-radius: inherit;
+  background: var(--paper-fibres) 73px 141px / 455px repeat;
+  opacity: .165;
+}
+.button::before { opacity: .08; }
+
+@supports not (mask-image: url("")) {
+  .paper-image::after { display: none; }
+}

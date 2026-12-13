@@ -10,10 +10,10 @@ import type { Sprite } from '../art';
 import type { Placement } from '../layout';
 
 export const mapArt = {
-  board: { src: board, size: [4884,2748], ink: [776,591,4112,2748] },
+  board: { src: board, paper: "sheet", size: [4884,2748], ink: [776,591,4112,2748] },
   route: { src: route, size: [3178,2084], ink: [356,173,2738,2018] },
-  tutorial: { src: tutorial, size: [1162,485], ink: [62,48,1084,434] },
-  progress: { src: progress, size: [917,930], ink: [83,84,813,929] },
+  tutorial: { src: tutorial, paper: "sheet", size: [1162,485], ink: [62,48,1084,434] },
+  progress: { src: progress, paper: "sheet", size: [917,930], ink: [83,84,813,929] },
   training: { src: training, size: [651,601], ink: [80,121,575,511] },
   sacrifice: { src: sacrifice, size: [966,746], ink: [169,102,826,582] },
   summon: { src: summon, size: [950,779], ink: [95,58,770,661] },

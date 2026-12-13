@@ -8,10 +8,10 @@ import { preloadTrainingArt } from '../training/art';
 
 export const summonArt = {
   portrait: { src: portrait, size: [1250, 1299], ink: [93, 96, 1210, 1210] },
-  book: { src: book, size: [2048, 1427], ink: [126, 63, 1932, 1294] },
+  book: { src: book, paper: "sheet", size: [2048, 1427], ink: [126, 63, 1932, 1294] },
   slot: { src: slot, size: [490, 480], ink: [65, 44, 439, 413] },
-  button: { src: button, size: [1062, 582], ink: [112, 142, 967, 423] },
-  note: { src: note, size: [869, 682], ink: [218, 146, 662, 477] },
+  button: { src: button, paper: "sheet", size: [1062, 582], ink: [112, 142, 967, 423] },
+  note: { src: note, paper: "sheet", size: [869, 682], ink: [218, 146, 662, 477] },
 } satisfies Record<string, Sprite>;
 
 export async function preloadSummonArt() {
