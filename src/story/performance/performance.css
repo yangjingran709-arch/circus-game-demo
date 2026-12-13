@@ -446,3 +446,27 @@
 @media (prefers-reduced-motion: reduce) {
   [data-death-flip] .animal-art-turn { animation-duration: 1ms; }
 }
+
+.performance-audience-summary {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 26px;
+  color: #292d27;
+  text-align: left;
+  font-size: 16px;
+  line-height: 19px;
+}
+
+.performance-audience-summary :is(h2, p, ul) { margin: 0; }
+.performance-audience-summary h2 { font-size: 20px; line-height: 24px; }
+.performance-audience-summary ul {
+  display: grid;
+  gap: 1px;
+  padding: 0;
+  list-style: none;
+}

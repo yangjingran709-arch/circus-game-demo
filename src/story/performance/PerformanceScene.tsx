@@ -1,6 +1,6 @@
 import { performanceBalance } from '../../mechanics/nightProgression';
 import { useStageIdleMotion } from './useStageIdleMotion';
-import { AudienceInfoPanel } from './AudienceInfoPanel';
+import { AudienceInfoPanel, AudiencePreferenceSummary } from './AudienceInfoPanel';
 import { audienceHeadClip } from './audienceHead';
 import { ObjectivePanel } from './ObjectivePanel';
 import { loadPerformanceSnapshot, savePerformanceSnapshot } from './objectiveSave';
@@ -259,7 +259,8 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
       <SpriteFrame sprite={art.panel} at={performancePanelAt} className={inspected?.planned ? 'performance-panel-art-trimmed' : undefined} />
       <PerformanceClock night={game.night} seconds={level.seconds} paused={!playing} startElapsedMs={startElapsedMs} onTick={tick} />
       <ObjectivePanel objectives={performance.objectives} />
-      {inspected?.planned && <AudienceInfoPanel profile={inspected.planned} />}
+      {inspected?.planned ? <AudienceInfoPanel profile={inspected.planned} />
+        : <AudiencePreferenceSummary seats={performance.seats} elapsedMs={performance.elapsedMs} />}
     </section>
     <div className="performance-hand" inert={!playing}>
       <div className="performance-return-zone" data-card-return-zone />
