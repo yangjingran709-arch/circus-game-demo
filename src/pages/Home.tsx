@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import background from '../assets/home/02_background.webp';
 import chineseTitle from '../assets/home/03_chinese_title.webp';
 import buttonFrame from '../assets/home/04_button_frame.webp';
 import englishTitle from '../assets/home/05_english_title.webp';
 import type { HomeTransitionContext } from '../components/useHomeTransition';
-import { Button, Modal } from '../components/UI';
 import { paths } from '../routes/paths';
 import { loadSession } from '../state/session';
 import { useGame } from '../state/GameContext';
@@ -40,17 +39,13 @@ export function Home() {
     return () => clearTimeout(timer);
   }, [game.checkpoint]);
 
-  const begin = () => {
-    setConfirm(false);
-    enterFromHome(() => paths.actOne);
-  };
+  const begin = () => enterFromHome(() => paths.actOne);
   const continueGame = () => enterFromHome(() => {
     const save = loadSession();
     if (!save) throw new Error('无法读取存档，请检查浏览器存储后重试。');
     update(save);
     return save.checkpoint;
   });
-  const [confirm, setConfirm] = useState(false);
   const start = <><SpriteImage sprite={art.button} /><span>开始游戏</span></>;
   const resume = <><SpriteImage sprite={art.button} /><span>继续游戏</span></>;
 
@@ -62,14 +57,10 @@ export function Home() {
     </h1>
     <nav aria-label="游戏主菜单">
       <button type="button" className="home-action" style={startStyle}
-        onClick={() => { if (hasSave) setConfirm(true); else begin(); }}>{start}</button>
+        onClick={begin}>{start}</button>
       <button type="button" className="home-action" style={continueStyle}
         disabled={!hasSave} onClick={continueGame}>{resume}</button>
     </nav>
     {homeTransitionError && <p role="alert" className="home-transition-error">{homeTransitionError}</p>}
-    {confirm && <Modal title="开始新游戏？" close={() => setConfirm(false)}>
-      <p>确认初始动物后，现有存档将被替换。</p>
-      <div className="actions"><Button primary onClick={begin}>进入第一幕</Button><Button onClick={() => setConfirm(false)}>取消</Button></div>
-    </Modal>}
   </main>;
 }
