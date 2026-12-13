@@ -1,18 +1,23 @@
-import { animalCounters, mothSelfBurn } from '../data/animalFears';
+import { animalCounters, mothSelfBurn, soulEligibleAnimals } from '../data/animalFears';
 import { animalsById, type AnimalStatus } from '../data/animals';
 import { tierPrices } from '../data/economy';
 import type { Session } from '../state/session';
 
 export type Injury = { state: 'injured' | 'dead'; source: string; night: number };
 
+export function isSummonedSoul(game: Session, id: string) {
+  return soulEligibleAnimals.has(id) && game.injuries?.[id]?.state === 'dead' && game.souls?.includes(id) === true;
+}
+
 export function cardHealth(game: Session, id: string): AnimalStatus {
+  if (isSummonedSoul(game, id)) return '灵魂';
   return game.injuries?.[id]?.state === 'injured' ? '伤残' : '健康';
 }
 
 export function removeDeadAnimals(game: Session): Session {
   const living = (id: string) => game.injuries?.[id]?.state !== 'dead';
-  return { ...game, owned: game.owned.filter(living), carried: game.carried.filter(living),
-    offers: game.offers.filter(living), stage: game.stage.map(id => id && living(id) ? id : null) };
+  return { ...game, owned: game.owned.filter(living), carried: game.carried.filter(id => living(id) || isSummonedSoul(game, id)),
+    offers: game.offers.filter(living), stage: game.stage.map(id => id && (living(id) || isSummonedSoul(game, id)) ? id : null) };
 }
 
 function applyHits(game: Session, hits: Map<string, string>): Session {
@@ -25,13 +30,13 @@ function applyHits(game: Session, hits: Map<string, string>): Session {
   return removeDeadAnimals({ ...game, injuries });
 }
 
-function adjacentCounters(stage: Session['stage']) {
+function adjacentCounters(game: Session, stage: Session['stage']) {
   const pairs: [string, string][] = [];
   for (const [slot, attacker] of stage.entries()) {
-    if (!attacker) continue;
+    if (!attacker || isSummonedSoul(game, attacker)) continue;
     for (const [target, victim] of stage.entries()) {
       const distance = Math.abs(slot % 2 - target % 2) + Math.abs(Math.floor(slot / 2) - Math.floor(target / 2));
-      if (victim && distance === 1 && animalCounters[attacker]?.includes(victim)) pairs.push([attacker, victim]);
+      if (victim && !isSummonedSoul(game, victim) && distance === 1 && animalCounters[attacker]?.includes(victim)) pairs.push([attacker, victim]);
     }
   }
   return pairs;
@@ -39,9 +44,9 @@ function adjacentCounters(stage: Session['stage']) {
 
 export function placeOnStage(game: Session, stage: Session['stage']): Session {
   if (stage.every((id, slot) => id === game.stage[slot])) return game;
-  const previous = new Set(adjacentCounters(game.stage).map(pair => pair.join(':')));
+  const previous = new Set(adjacentCounters(game, game.stage).map(pair => pair.join(':')));
   const hits = new Map<string, string>();
-  for (const [attacker, victim] of adjacentCounters(stage)) {
+  for (const [attacker, victim] of adjacentCounters(game, stage)) {
     if (!previous.has(`${attacker}:${victim}`) && !hits.has(victim)) hits.set(victim, attacker);
   }
   return applyHits({ ...game, stage }, hits);

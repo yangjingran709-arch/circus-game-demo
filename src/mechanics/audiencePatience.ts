@@ -25,11 +25,11 @@ export function stagePatienceContext(cards: readonly SelectionCard[], totals: Ta
   const spirits: number[] = [];
   for (const card of cards) {
     const animal = animalsById[card.id];
-    let ability = tierAbility[animal.tier] * growthAbility[card.level - 1];
     if (card.status === '灵魂') {
-      spirits.push(ability);
+      spirits.push(tierAbility[animal.tier]);
       continue;
     }
+    let ability = tierAbility[animal.tier] * growthAbility[card.level - 1];
     if (card.status === '伤残') ability *= .7;
     if (animal.tags.some(tag => tag === '神技' || tag === '神技×2')) {
       ability *= atTagThreshold(totals.神技, 1, 1.2, 1.4);
@@ -44,8 +44,9 @@ export function stagePatienceContext(cards: readonly SelectionCard[], totals: Ta
 
 export type PatienceStage = ReturnType<typeof stagePatienceContext>;
 
-export function patienceRate(profile: AudienceMember, stage: PatienceStage, upgraded: boolean) {
-  const { skills, spirits, injured, totals } = stage;
+export function patienceRate(profile: AudienceMember, stage: PatienceStage, upgraded: boolean, mediumPresent = profile.special === 'spirits') {
+  const { skills, injured, totals } = stage;
+  const spirits = mediumPresent ? stage.spirits : [];
   const special = profile.special === 'curiosity' ? injured : profile.special === 'spirits' ? spirits : null;
   const matches = [...new Set(profile.preferences)].flatMap(skill => {
     const entries = skills.get(skill);

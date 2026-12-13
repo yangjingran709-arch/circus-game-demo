@@ -1,10 +1,11 @@
+import { soulEligibleAnimals } from '../data/animalFears';
 import { animalsById } from '../data/animals';
 import { tierPrices } from '../data/economy';
 import { ritualNight } from '../data/levels';
 import type { Session } from '../state/session';
 
 export function summonSoul(game: Session, id: string) {
-  if (game.night < ritualNight || !Object.hasOwn(animalsById, id) ||
+  if (game.night < ritualNight || !soulEligibleAnimals.has(id) || !Object.hasOwn(animalsById, id) ||
       game.injuries?.[id]?.state !== 'dead' || game.souls?.includes(id)) return game;
   const cost = tierPrices[animalsById[id].tier].summon;
   if (game.gold < cost || (game.souls?.length ?? 0) >= 2) return game;
@@ -22,5 +23,6 @@ export function sacrificeForRecruitment(game: Session, target: string, donors: s
   return {
     ...game, injuries, souls: game.souls.filter(id => id !== target),
     owned: game.owned.filter(id => id !== target),
+    carried: game.carried.filter(id => id !== target), stage: game.stage.map(id => id === target ? null : id),
   };
 }

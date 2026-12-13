@@ -86,6 +86,9 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
   const { at, stage, game, spentIncome, phase } = event;
   const target = levels[game.night - 1].target;
   const interval = atTagThreshold(stage.totals.势众, 5000, 4000, 3000);
+  // A medium must be seated and fully admitted for spirit interactions to apply.
+  const mediumPresent = state.seats.some(seat => seat.status === 'seated' &&
+    seat.planned?.special === 'spirits' && at > seat.readyAt);
   const seats = state.seats.map((seat, index): AudienceSeat => {
     if (seat.status === 'leaving') {
       return at < seat.readyAt ? seat : { ...seat, status: 'departed', planned: null, patience: null };
@@ -105,7 +108,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
     const profile = seat.planned;
     if (seat.status !== 'seated' || !profile || seat.patience === null || at <= seat.readyAt) return seat;
 
-    const rate = patienceRate(profile, stage, game.seats.includes(audienceSeatIds[index]));
+    const rate = patienceRate(profile, stage, game.seats.includes(audienceSeatIds[index]), mediumPresent);
     const value = seat.patience + rate * patienceStepMs / 1000;
     const patience = value >= patienceLimit - 1e-9 ? patienceLimit : value <= -patienceLimit + 1e-9 ? -patienceLimit : value;
     if (Math.abs(patience) < patienceLimit) {

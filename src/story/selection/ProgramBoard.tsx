@@ -43,7 +43,7 @@ export function ProgramBoard({ slots, cards, targetSlot, onRemove, onConfirm }: 
 
 function ProgramPortrait({ card, onRemove }: { card: SelectionCard; onRemove: () => void }) {
   const [withdrawing, setWithdrawing] = useState(false);
-  const portrait = animalPortraits[card.id];
+  const portrait = card.status === '灵魂' ? undefined : animalPortraits[card.id];
   const fallback = portrait ? undefined : getCardArtwork(card.id, card.status)?.portrait;
   const name = animalsById[card.id].name;
   return <button type="button" className="program-portrait" aria-label={`撤回${name}`}

@@ -1,3 +1,11 @@
+import soulFrame from '../../assets/animal-cards/souls/frame.webp';
+import soul_aardvark from '../../assets/animal-cards/souls/aardvark.webp';
+import soul_aye_aye from '../../assets/animal-cards/souls/aye-aye.webp';
+import soul_bushbaby from '../../assets/animal-cards/souls/bushbaby.webp';
+import soul_firefly from '../../assets/animal-cards/souls/firefly.webp';
+import soul_frog from '../../assets/animal-cards/souls/frog.webp';
+import soul_moth from '../../assets/animal-cards/souls/moth.webp';
+import soul_wombat from '../../assets/animal-cards/souls/wombat.webp';
 import entryFrame from '../../assets/animal-cards/entry-frame.png';
 import entryBack from '../../assets/animal-cards/entry-back.png';
 import entrySkillPlate from '../../assets/animal-cards/entry-skill-plate.png';
@@ -144,6 +152,11 @@ export const growthArtwork: Record<Growth, CardArt> = {
   3: { src: growth3, canvas: [446, 455], ink: [69, 72, 355, 369] },
 };
 
+const soulPortraits: Record<string, string> = {
+  aardvark: soul_aardvark, 'aye-aye': soul_aye_aye, bushbaby: soul_bushbaby, firefly: soul_firefly,
+  frog: soul_frog, moth: soul_moth, wombat: soul_wombat,
+};
+
 export function getCardArtwork(animalId: string, status: AnimalStatus) {
   const animal = animalsById[animalId];
   const portrait = portraits[animalId];
@@ -155,5 +168,11 @@ export function getCardArtwork(animalId: string, status: AnimalStatus) {
     const [tag, count] = value.split('×') as [Tag, string?];
     return { tag, count: Number(count ?? 1), art: tagIcons[tag] };
   });
+  if (status === '灵魂' && Object.hasOwn(soulPortraits, animalId) && portrait) {
+    return {
+      animal, portrait: { ...portrait.健康, src: soulPortraits[animalId] },
+      tier: { ...tier, frame: { ...tierArt[2].frame, src: soulFrame } }, skill, attributes: [],
+    };
+  }
   return { animal, portrait: portrait?.[status] ?? portrait?.健康, tier, skill, attributes };
 }

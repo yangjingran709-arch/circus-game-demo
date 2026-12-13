@@ -9,6 +9,8 @@ export const animalCounters: Readonly<Record<string, readonly string[]>> = {
   panther: ['aardvark', 'wombat'],
 };
 
+export const soulEligibleAnimals = new Set(Object.values(animalCounters).flat());
+
 export const mothSelfBurn = {
   animalId: 'moth',
   stageSeconds: 30,

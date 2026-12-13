@@ -4,7 +4,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import panelArt from '../../assets/animal-cards/inspection-panel.png';
-import { animalsById, tiers } from '../../data/animals';
+import { animalsById, tiers, type AnimalStatus } from '../../data/animals';
 import { animalFear } from '../../data/animalFears';
 import { cardPresentation } from './cardArrangement';
 import { animalCardFrameRight, animalCardSize } from './cardLayout';
@@ -20,7 +20,7 @@ const frameGap = 10;
 const viewportInset = 8;
 
 type CardPreview = (scale: number) => ReactNode;
-type Inspection = { animalId: string; anchor: HTMLElement; lift: boolean; draggable: boolean; closing?: boolean; renderCard: CardPreview };
+type Inspection = { animalId: string; status: AnimalStatus; anchor: HTMLElement; lift: boolean; draggable: boolean; closing?: boolean; renderCard: CardPreview };
 type InspectionControl = {
   active: Inspection | null;
   open: (entry: Inspection) => void;
@@ -65,7 +65,7 @@ export function useDismissCardInspection() {
   return useContext(CardInspectionContext)?.dismiss;
 }
 
-export function useCardInspection(animalId: string, enabled = true, lift = false, draggable = false) {
+export function useCardInspection(animalId: string, enabled = true, lift = false, draggable = false, status: AnimalStatus = '健康') {
   const control = useContext(CardInspectionContext);
   const anchor = useRef<HTMLElement | null>(null);
   const dismiss = control?.dismiss;
@@ -82,7 +82,7 @@ export function useCardInspection(animalId: string, enabled = true, lift = false
     enter(event: PointerEvent<HTMLElement>, renderCard: CardPreview) {
       if (!enabled || event.pointerType !== 'mouse') return;
       anchor.current = event.currentTarget;
-      control?.open({ animalId, anchor: event.currentTarget, lift, draggable, renderCard });
+      control?.open({ animalId, status, anchor: event.currentTarget, lift, draggable, renderCard });
     },
     leave(event: PointerEvent<HTMLElement>) {
       if (event.pointerType === 'mouse' && anchor.current) control?.closeSoon(anchor.current);
@@ -175,15 +175,16 @@ function InspectionPanel({ panel, entry, keep, closeSoon, dismiss }: Pick<Inspec
         }} />
         <div className="card-inspection-details">
           <strong>{animal.name}</strong>
-          <p className="card-inspection-tier">{tiers[animal.tier]}</p>
+          <p className="card-inspection-tier">{entry.status === '灵魂' ? '灵魂' : tiers[animal.tier]}</p>
+          {entry.status !== '灵魂' &&
           <dl>
             <dt>演出技能：</dt><dd>{animal.skill}</dd>
             <dt>辅助特长：</dt><dd>{animal.tags.map(tag => tag.includes('×') ? tag.replace('×', ' ×') : `${tag} ×1`).join('、')}</dd>
-          </dl>
+          </dl>}
         </div>
-        <div className="card-inspection-fear">
+        {entry.status !== '灵魂' && <div className="card-inspection-fear">
           <p>{animalFear(animal.id)}</p>
-        </div>
+        </div>}
       </div>
     </div>}
   </aside>;

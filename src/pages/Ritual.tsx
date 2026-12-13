@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Screen } from '../components/Layout';
 import { ActionLink, Button, Panel } from '../components/UI';
+import { AnimalCard } from '../components/cards/AnimalCard';
+import { soulEligibleAnimals } from '../data/animalFears';
 import { animalsById } from '../data/animals';
 import { tierPrices } from '../data/economy';
 import { sacrificeForRecruitment, summonSoul } from '../mechanics/animalRitual';
@@ -14,7 +16,7 @@ export function Ritual() {
   const [returned, setReturned] = useState('');
   const souls = (game.souls ?? []).filter(id => game.injuries?.[id]?.state === 'dead' && Object.hasOwn(animalsById, id));
   const dead = Object.entries(game.injuries ?? {}).flatMap(([id, injury]) =>
-    injury.state === 'dead' && !souls.includes(id) && Object.hasOwn(animalsById, id) ? [id] : []);
+    injury.state === 'dead' && soulEligibleAnimals.has(id) && !souls.includes(id) && Object.hasOwn(animalsById, id) ? [id] : []);
   const healthy = game.owned.filter(id => !game.injuries?.[id] && !game.souls?.includes(id));
   const trade = sacrificeForRecruitment(game, target, donors);
 
@@ -31,6 +33,8 @@ export function Ritual() {
         })}</div>
       </Panel>
       <Panel title="魔鬼交易">
+        <div className="actions">{souls.filter(id => soulEligibleAnimals.has(id)).map(id =>
+          <AnimalCard key={id} animalId={id} level={1} status="灵魂" scale={.45} inspectable={false} />)}</div>
         <label>选择要送回招募池的灵魂 <select value={target} onChange={event => setTarget(event.target.value)}>
           <option value="">请选择</option>
           {souls.map(id => <option key={id} value={id}>{animalsById[id].name}</option>)}

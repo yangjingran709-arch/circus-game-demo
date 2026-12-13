@@ -56,11 +56,12 @@ type AnimalCardProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
 
 export function AnimalCard({ animalId, level, status = '健康', skillLevel, price, flipped = false,
   selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, liftOnHover = false, preciseHit = false, style, onPointerEnter, onPointerLeave, onPointerDown, ...events }: AnimalCardProps) {
-  const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover, !!onPointerDown);
+  const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover, !!onPointerDown, status);
   const display = useCardDisplay(liftOnHover && inspection.inspecting);
   const art = getCardArtwork(animalId, status);
+  const soul = status === '灵魂';
   const badges = animalId === 'fox' ? foxBadgeLayout : layout;
-  const label = art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
+  const label = soul && art ? `${art.animal.name}，灵魂` : art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
   return <article {...events} onPointerDown={onPointerDown}
     onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event, previewScale => <AnimalCard animalId={animalId} level={level} status={status}
       skillLevel={skillLevel} price={price} selected={selected} scale={previewScale} inspectable={false} preciseHit={preciseHit} />); }}
@@ -73,8 +74,8 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
     className={`animal-art-card ${className}`}
     style={{ ...(liftOnHover ? cardMotionStyle : undefined), ...style, width: animalCardSize.width * scale, aspectRatio: animalCardSize.width / animalCardSize.height }}>
     {art && preciseHit && <div className="animal-card-hit-pose" aria-hidden="true">
-      <CardHit art={art.tier.frame} box={layout.frame.box} clipPath={frameHitContours[art.animal.tier]} />
-      <CardHit art={art.tier.skillPlate} box={badges.skillPlate.box} clipPath={skillHitContours[art.animal.tier]} />
+      <CardHit art={art.tier.frame} box={layout.frame.box} clipPath={frameHitContours[soul ? 2 : art.animal.tier]} />
+      {!soul && <CardHit art={art.tier.skillPlate} box={badges.skillPlate.box} clipPath={skillHitContours[art.animal.tier]} />}
       {art.attributes.slice(0, badges.tagRows.length).map(({ tag }, index) =>
         <CardHit key={tag} art={tagArtwork} box={badges.tagRows[index]} clipPath={tagHitContour} />)}
     </div>}
@@ -87,21 +88,23 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
             {status === '伤残' && <div className="animal-bandage-window" style={boxStyle(layout.frame.box, 2)}>
               <Art art={bandageArtwork} box={[0, 375, 562, 275]} basis={[562, 786]} className="animal-bandage" />
             </div>}
-            <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
-            <Art art={art.tier.skillPlate} {...badges.skillPlate} />
-            <Art art={art.skill} {...badges.skill} />
-            {skillLevel !== undefined && <span className="animal-art-layer animal-art-skill-level" style={boxStyle(badges.skillLevel.box, badges.skillLevel.layer)}>{skillLevel}</span>}
-            {art.attributes.slice(0, badges.tagRows.length).map(({ tag, count, art: icon }, i) => {
-              const [x, y, w, h] = badges.tagRows[i];
-              const [ix, iy, iw, ih] = layout.tagIcon;
-              const [tx, ty, tw, th] = badges.tagCount;
-              return <div key={tag}>
-                <Art art={tagArtwork} box={[x, y, w, h]} layer={layout.tagLayer} />
-                {icon && <Art art={icon} box={[x + ix, y + iy, iw, ih]} layer={layout.tagLayer} />}
-                <span className="animal-art-layer animal-art-quantity" style={boxStyle([x + tx, y + ty, tw, th], layout.tagLayer)}>×{count}</span>
-              </div>;
-            })}
-            {price !== undefined && <span className="animal-art-layer animal-art-price" style={boxStyle(layout.price.box, layout.price.layer)}>{price} 金币</span>}
+            {!soul && <>
+              <Art art={growthArtwork[level]} {...layout.growth} growth={level} />
+              <Art art={art.tier.skillPlate} {...badges.skillPlate} />
+              <Art art={art.skill} {...badges.skill} />
+              {skillLevel !== undefined && <span className="animal-art-layer animal-art-skill-level" style={boxStyle(badges.skillLevel.box, badges.skillLevel.layer)}>{skillLevel}</span>}
+              {art.attributes.slice(0, badges.tagRows.length).map(({ tag, count, art: icon }, i) => {
+                const [x, y, w, h] = badges.tagRows[i];
+                const [ix, iy, iw, ih] = layout.tagIcon;
+                const [tx, ty, tw, th] = badges.tagCount;
+                return <div key={tag}>
+                  <Art art={tagArtwork} box={[x, y, w, h]} layer={layout.tagLayer} />
+                  {icon && <Art art={icon} box={[x + ix, y + iy, iw, ih]} layer={layout.tagLayer} />}
+                  <span className="animal-art-layer animal-art-quantity" style={boxStyle([x + tx, y + ty, tw, th], layout.tagLayer)}>×{count}</span>
+                </div>;
+              })}
+              {price !== undefined && <span className="animal-art-layer animal-art-price" style={boxStyle(layout.price.box, layout.price.layer)}>{price} 金币</span>}
+            </>}
           </div>
           <div className="animal-art-face animal-art-back" aria-hidden={!flipped}>
             <Art art={art.tier.back} {...layout.back} />
