@@ -63,6 +63,7 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
     const x = event.clientX, y = event.clientY;
     let state = current.current;
     if (!state) {
+      // Capture fixes the card identity on pointerdown; the threshold only starts its visual drag.
       if (Math.hypot(x - grip.origin.x, y - grip.origin.y) < cardPresentation.dragThreshold) return;
       const preview = grip.source.matches('[data-inspection-source]')
         ? document.querySelector('.card-inspection .animal-art-card') : null;
@@ -130,7 +131,7 @@ export function useSelectionDrag(slots: ProgramSlots, onPlace: (slot: number, id
   }, [floating, onPlace, onRemove]);
 
   const overlay = floating && createPortal(
-    <div ref={flyer} className="selection-drag-preview" aria-hidden="true"
+    <div ref={flyer} className="selection-drag-preview" data-drag-animal={floating.card.id} aria-hidden="true"
       style={{ left: floating.point.x, top: floating.point.y, width: floating.width, height: floating.height }}>
       <AnimalCard animalId={floating.card.id} level={floating.card.level} status={floating.card.status}
         scale={floating.width / animalCardSize.width} inspectable={false} />

@@ -28,7 +28,7 @@ export function SelectionCardList({ cards, carryLimit, ready, paused, dragging, 
     onAnimationEnd={event => { if (event.target === event.currentTarget) onArrive?.(); }}>
     <div className="selection-hand" style={training ? trainingHand : selectionHand}>
       <CardFan animals={cards} height={cardHeight} exposure={0}
-        curve={training ? trainingCurve : selectionCurve} straightenOnHover={!training} leftInFront
+        curve={training ? trainingCurve : selectionCurve} straightenOnHover leftInFront
         dragging={dragging} interactive={ready && !paused} inspectionInset={inset}
         onGrab={(event, id) => {
           const card = byId.get(id);

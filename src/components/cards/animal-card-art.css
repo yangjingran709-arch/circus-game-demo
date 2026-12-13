@@ -72,3 +72,18 @@
     animation-delay: 0ms;
   }
 }
+
+/* Hit geometry stays at the resting pose even while the visual card lifts out of the stack. */
+.animal-card-hit-pose {
+  position: absolute;
+  inset: 0;
+  rotate: var(--card-rest-angle, none);
+  pointer-events: none;
+}
+.animal-card-hit {
+  position: absolute;
+  pointer-events: none;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}

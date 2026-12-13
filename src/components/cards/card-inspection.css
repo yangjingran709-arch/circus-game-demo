@@ -27,6 +27,10 @@
 }
 .card-inspection-card[data-shifted],
 .card-inspection[data-draggable] .card-inspection-card { pointer-events: auto; }
+.card-inspection[data-draggable] .card-inspection-card[data-straighten] { pointer-events: none; }
+.card-inspection[data-draggable]:not([data-closing]) .card-inspection-card[data-straighten] .animal-card-hit {
+  pointer-events: auto;
+}
 .card-inspection[data-closing] .card-inspection-composition { translate: 0 0; }
 .card-inspection[data-closing] .card-inspection-card,
 .card-inspection[data-closing] .card-inspection-paper { pointer-events: none; }

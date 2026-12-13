@@ -42,7 +42,7 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
       const order = ordered.findIndex(card => card.id === id);
       return <AnimalCard key={id} animalId={id} level={level} status={status} scale={handScale} liftOnHover
         inspectable={interactive && !dragging} data-inspection-canvas-inset={inspectionInset} data-injury-hit={hits?.has(id) || undefined} data-fan-card={id} data-dragging={dragging === id || undefined}
-        data-inspection-straighten={straightenOnHover || undefined}
+        preciseHit={straightenOnHover} data-inspection-straighten={straightenOnHover || undefined}
         onPointerDown={interactive && onGrab ? (event => onGrab(event, id)) : undefined}
         style={{
           left: `calc(50% + ${x - handCardWidth / 2}px)`,

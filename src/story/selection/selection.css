@@ -38,16 +38,10 @@
 .selection-hand {
   position: absolute;
 }
-/* Keep the hit area under the pointer while the face lifts. */
-.selection-card-queue[data-ready="true"]:not([data-drag-active="true"]) [data-fan-card]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  rotate: var(--card-rest-angle);
+/* Keep each resting silhouette in its original stack order while the preview lifts. */
+.selection-card-queue [data-precise-hit] { z-index: var(--card-rest-layer); }
+.selection-card-queue[data-ready="true"]:not([data-drag-active="true"]) .animal-card-hit {
   pointer-events: auto;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
 }
 
 .selection-finish { pointer-events: auto; }

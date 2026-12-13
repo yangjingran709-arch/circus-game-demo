@@ -5,12 +5,26 @@ import { getCardArtwork, growthArtwork, tagArtwork, type CardArt } from './cardA
 import { animalCardLayout as layout, animalCardSize, boxStyle, foxBadgeLayout, portraitBox, type Box } from './cardLayout';
 import { useCardInspection } from './CardInspection';
 import { cardMotionStyle } from './cardArrangement';
+import { frameHitContours, skillHitContours, tagHitContour } from './cardHitContours';
 import { useCardDisplay } from './useCardDisplay';
 import './animal-card-art.css';
 
+function inkScale(art: CardArt, box: Box) {
+  return Math.min(box[2] / (art.ink[2] - art.ink[0]), box[3] / (art.ink[3] - art.ink[1]));
+}
+
+function CardHit({ art, box, clipPath }: { art: CardArt; box: Box; clipPath: string }) {
+  const scale = inkScale(art, box);
+  const w = (art.ink[2] - art.ink[0]) * scale;
+  const h = (art.ink[3] - art.ink[1]) * scale;
+  return <span className="animal-card-hit" style={{
+    ...boxStyle([box[0] + (box[2] - w) / 2, box[1] + (box[3] - h) / 2, w, h]), clipPath,
+  }} />;
+}
+
 export function Art({ art, box, layer, growth, className = '', basis }: { art: CardArt; box: Box; layer?: number; growth?: Growth; className?: string; basis?: [number, number] }) {
   const [left, top, right, bottom] = art.ink;
-  const fit = Math.min(box[2] / (right - left), box[3] / (bottom - top));
+  const fit = inkScale(art, box);
   const width = fit * (right - left);
   const height = fit * (bottom - top);
   const style = {
@@ -37,10 +51,11 @@ type AnimalCardProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
   turnClassName?: string;
   inspectable?: boolean;
   liftOnHover?: boolean;
+  preciseHit?: boolean;
 };
 
 export function AnimalCard({ animalId, level, status = '健康', skillLevel, price, flipped = false,
-  selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, liftOnHover = false, style, onPointerEnter, onPointerLeave, onPointerDown, ...events }: AnimalCardProps) {
+  selected = false, scale = 1, className = '', turnClassName = '', inspectable = true, liftOnHover = false, preciseHit = false, style, onPointerEnter, onPointerLeave, onPointerDown, ...events }: AnimalCardProps) {
   const inspection = useCardInspection(animalId, inspectable && !flipped, liftOnHover, !!onPointerDown);
   const display = useCardDisplay(liftOnHover && inspection.inspecting);
   const art = getCardArtwork(animalId, status);
@@ -48,14 +63,21 @@ export function AnimalCard({ animalId, level, status = '健康', skillLevel, pri
   const label = art && `${art.animal.name}，${tiers[art.animal.tier]}，${level}阶，${status}，${art.animal.skill}，${art.animal.tags.join('、')}`;
   return <article {...events} onPointerDown={onPointerDown}
     onPointerEnter={event => { onPointerEnter?.(event); inspection.enter(event, previewScale => <AnimalCard animalId={animalId} level={level} status={status}
-      skillLevel={skillLevel} price={price} selected={selected} scale={previewScale} inspectable={false} />); }}
+      skillLevel={skillLevel} price={price} selected={selected} scale={previewScale} inspectable={false} preciseHit={preciseHit} />); }}
     onPointerLeave={event => { onPointerLeave?.(event); inspection.leave(event); }}
     aria-label={label ?? animalId} data-status={status} data-selected={selected}
+    data-precise-hit={preciseHit || undefined}
     data-inspection-source={inspection.inspecting || undefined}
     data-card-display={liftOnHover ? display : undefined}
     data-card-lift={liftOnHover ? inspection.inspecting : undefined}
     className={`animal-art-card ${className}`}
     style={{ ...(liftOnHover ? cardMotionStyle : undefined), ...style, width: animalCardSize.width * scale, aspectRatio: animalCardSize.width / animalCardSize.height }}>
+    {art && preciseHit && <div className="animal-card-hit-pose" aria-hidden="true">
+      <CardHit art={art.tier.frame} box={layout.frame.box} clipPath={frameHitContours[art.animal.tier]} />
+      <CardHit art={art.tier.skillPlate} box={badges.skillPlate.box} clipPath={skillHitContours[art.animal.tier]} />
+      {art.attributes.slice(0, badges.tagRows.length).map(({ tag }, index) =>
+        <CardHit key={tag} art={tagArtwork} box={badges.tagRows[index]} clipPath={tagHitContour} />)}
+    </div>}
     {art && <div className={liftOnHover ? 'card-lift-motion' : 'card-face-wrapper'}>
       <div className="card-layout-pose">
         <div className={`animal-art-turn ${turnClassName}`} data-flipped={flipped}>
