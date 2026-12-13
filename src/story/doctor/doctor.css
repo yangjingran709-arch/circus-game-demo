@@ -1,8 +1,8 @@
 .doctor-patient { position: absolute; z-index: 1; }
 .doctor-table { z-index: 2; }
 .doctor-drop-zone[data-drop-target] + .doctor-table { filter: brightness(1.08); }
-.doctor-bottle, .doctor-drop, .doctor-tilted { z-index: 3; }
-.doctor-drop, .doctor-tilted { overflow: hidden; }
+.doctor-bottle, .doctor-drop { z-index: 3; }
+.doctor-drop { overflow: hidden; visibility: hidden; }
 .doctor-error { position: absolute; left: 1350px; top: 767px; }
 .doctor-buy:disabled { opacity: .75; }
 .doctor-price {
@@ -17,37 +17,31 @@
 .doctor-price > .story-sprite { position: relative; flex: none; }
 
 .doctor-scene[data-doctor-phase="potion"] .doctor-bottle {
-  animation: doctor-bottle-travel 1560ms ease-in-out both, doctor-swap-bottle 1560ms steps(1, end) both;
+  animation: doctor-bottle-travel 2400ms ease-in-out both;
 }
-.doctor-tilted { animation: doctor-show-pour 1560ms steps(1, end) both; }
-.doctor-drop { animation: doctor-drop-fall 260ms steps(8, end) var(--drop-delay) both; }
+
+/* Start 240ms after the bottle reaches its pouring pose. One sprite repeats, with a gap between drops. */
+.doctor-drop { animation: doctor-drop-fall 400ms steps(10, end) 840ms 3 forwards; }
 .doctor-scene[data-doctor-phase="bandage"] .doctor-patient { z-index: 3; }
 .doctor-scene[data-doctor-phase="bandage"] .doctor-patient .animal-bandage-window { overflow: visible; }
 .doctor-scene[data-doctor-phase="bandage"] .doctor-patient .animal-bandage,
-.doctor-empty-bandage { animation: doctor-bandage-release 470ms ease-in both; }
-.doctor-scene[data-doctor-paused] :is(.doctor-bottle,.doctor-tilted,.doctor-drop,.doctor-patient .animal-bandage,.doctor-empty-bandage) {
+.doctor-empty-bandage { animation: doctor-bandage-release 920ms ease-in-out both; }
+.doctor-scene[data-doctor-paused] :is(.doctor-bottle,.doctor-drop,.doctor-patient .animal-bandage,.doctor-empty-bandage) {
   animation-play-state: paused;
 }
 
 @keyframes doctor-bottle-travel {
   0%, 100% { transform: none; }
-  24%, 80% { transform: translate(-352px, -433px); }
-  35%, 72% { transform: translate(-352px, -433px) rotate(-103deg); }
+  15%, 91% { transform: translate(-352px, -433px); }
+  25%, 85% { transform: translate(-352px, -433px) rotate(-103deg); }
 }
-@keyframes doctor-swap-bottle {
-  0%, 72%, 100% { visibility: visible; }
-  43% { visibility: hidden; }
-}
-@keyframes doctor-show-pour {
-  0%, 72%, 100% { visibility: hidden; }
-  43% { visibility: visible; }
-}
+
 @keyframes doctor-drop-fall {
-  0% { visibility: hidden; transform: translate(0, 0); }
-  3% { visibility: visible; }
-  99% { visibility: visible; transform: translate(-47px, 143px); }
-  100% { visibility: hidden; transform: translate(-47px, 143px); }
+  from { visibility: visible; transform: translateY(0); }
+  82% { visibility: visible; transform: translateY(120px); }
+  83%, to { visibility: hidden; transform: translateY(120px); }
 }
+
 @keyframes doctor-bandage-release {
   from { transform: none; opacity: 1; }
   to { transform: translate(-42%, 43%); opacity: 0; }
@@ -57,5 +51,5 @@
   .doctor-scene[data-doctor-phase="potion"] .doctor-bottle,
   .doctor-scene[data-doctor-phase="bandage"] .doctor-patient .animal-bandage,
   .doctor-empty-bandage { animation-duration: 1ms; }
-  .doctor-tilted, .doctor-drop { display: none; }
+  .doctor-drop { display: none; }
 }

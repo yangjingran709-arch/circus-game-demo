@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { playCardFlight } from '../../components/cards/cardFlight';
@@ -20,7 +20,7 @@ import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
 import { trainingArt, trainingLayout } from '../training/art';
 import { useTrainingSceneMotion } from '../training/useTrainingSceneMotion';
 import { useTypewriter } from '../useTypewriter';
-import { doctorArt as art, dropArtwork } from './art';
+import { doctorArt as art } from './art';
 import './doctor.css';
 
 const greeting = '要找我看病吗？绝对灵验。';
@@ -125,14 +125,7 @@ export function DoctorScene({ game, paused, leaving, onReturn, onExit, buy, heal
           }}>
           <SpriteImage sprite={art.bottle} />
         </div>
-        {phase === 'potion' && <>
-          <SpriteFrame sprite={art.tilted} at={[1135, 156, 87]} className="doctor-tilted" />
-          {dropArtwork.map((drop, index) => <div key={index} className="story-sprite doctor-drop"
-            style={{ ...spriteStyle(drop, [1133 - index * 5, 216, (drop.ink[2] - drop.ink[0]) * .28]),
-              '--drop-delay': `${675 + 46 * index}ms` } as CSSProperties}>
-            <SpriteImage sprite={drop} />
-          </div>)}
-        </>}
+        {phase === 'potion' && <SpriteFrame sprite={art.drop} at={[1137, 234, 14]} className="doctor-drop" />}
         <button type="button" className="story-sprite story-hit story-reply doctor-buy" aria-label={phase === 'retry' ? '重试保存治疗' : `购买药水，${treatmentPrice} 金币`}
           style={spriteStyle(artwork.reply, [1466, 733, 176])}
           disabled={phase === 'retry' ? paused || leaving : !ready || locked || !placed || !!drag.floating || game.gold < treatmentPrice}
