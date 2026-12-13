@@ -256,7 +256,7 @@ export function ActOne() {
       <MapChapter paused={menu !== null || mapTransition.phase !== 'clear' || !!trainingEntrance} currentDay={game.night}
         completedNight={completedNight} tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection}
         onRitual={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.ritual, ready: preloadRitualArt() }); }}
-        onSummon={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.summon, ready: preloadSummonArt() }); }}
+        onSummon={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.summon, ready: preloadSummonArt(game) }); }}
         onHealing={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.doctor, ready: preloadDoctorArt() }); }}
         onTraining={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.training, ready: preloadTrainingArt() }); }} />
     </div>}

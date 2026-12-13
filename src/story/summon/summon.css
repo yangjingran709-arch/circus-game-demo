@@ -37,20 +37,34 @@
   position: absolute;
   pointer-events: none;
 }
+.summon-card-flight:is([data-summon-phase="entering"], [data-summon-phase="collecting"]) {
+  will-change: transform, translate, rotate;
+}
 .summon-card-flight[data-summon-phase="entering"] {
-  animation: summon-card-enter 660ms cubic-bezier(.24,.62,.4,1) both;
+  animation: summon-card-enter 720ms cubic-bezier(.19,.62,.31,1) both,
+    summon-card-descend 720ms cubic-bezier(.42,.05,.44,1) both,
+    summon-card-turn 720ms cubic-bezier(.2,.58,.4,1) both;
 }
 .summon-card-flight[data-summon-phase="collecting"] {
-  animation: summon-card-collect 420ms cubic-bezier(.5,.04,.8,.4) both;
+  animation: summon-card-collect 460ms cubic-bezier(.36,0,.69,.63) both;
 }
 .summon-card-flight[data-paused] { animation-play-state: paused; }
+
+/* Independent axes form a continuous arc without restarting easing at waypoints. */
 @keyframes summon-card-enter {
-  0% { transform: translate(700px, -148px) rotate(-35deg); }
-  34% { transform: translate(315px, -138px) rotate(26deg); }
-  70% { transform: translate(85px, -66px) rotate(14deg); }
-  100% { transform: none; }
+  from { transform: translateX(700px); }
+  to { transform: translateX(0); }
+}
+@keyframes summon-card-descend {
+  from { translate: 0 -148px; }
+  to { translate: 0 0; }
+}
+@keyframes summon-card-turn {
+  from { rotate: -28deg; }
+  to { rotate: 0deg; }
 }
 @keyframes summon-card-collect {
+  from { transform: translateY(0); }
   to { transform: translateY(-850px); }
 }
 .summon-collect span { font-size: 24px; }

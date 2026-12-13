@@ -113,9 +113,9 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
           const portrait = animalPortraits[id];
           const dead = game.injuries?.[id]?.state === 'dead';
           const summoned = game.souls?.includes(id);
-          return <div key={id} className="summon-slot">
-            {!dead || !portrait ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
-              aria-label={animalsById[id].name} data-summon-animal={id} disabled={!ready || paused || !!card || summoned}
+          return <div key={id} className="summon-slot" data-summon-slot={id}>
+            {!dead || summoned || !portrait ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
+              aria-label={animalsById[id].name} data-summon-animal={id} disabled={!ready || paused || !!card}
               style={spriteStyle(art.slot, at)}
               onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(current => current === id ? undefined : current)}
               onFocus={() => setHover(id)} onBlur={() => setHover(current => current === id ? undefined : current)}

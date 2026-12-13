@@ -1,3 +1,6 @@
+import { getCardArtwork } from '../../components/cards/cardArtwork';
+import { soulEligibleAnimals } from '../../data/animalFears';
+import type { Session } from '../../state/session';
 import portrait from '../../assets/story/summon/mage.webp';
 import book from '../../assets/story/summon/book.webp';
 import slot from '../../assets/story/summon/slot.webp';
@@ -14,8 +17,14 @@ export const summonArt = {
   note: { src: note, paper: "sheet", size: [869, 682], ink: [218, 146, 662, 477] },
 } satisfies Record<string, Sprite>;
 
-export async function preloadSummonArt() {
-  await Promise.all([preloadTrainingArt(), ...Object.values(summonArt).map(({ src }) => {
+export async function preloadSummonArt(game: Session) {
+  const cardImages = [...soulEligibleAnimals].flatMap(id => {
+    if (game.injuries?.[id]?.state !== 'dead' || game.souls?.includes(id)) return [];
+    const card = getCardArtwork(id, '灵魂');
+    return card?.portrait ? [card.tier.frame.src, card.portrait.src, card.tier.back.src] : [];
+  });
+  const sources = new Set([...Object.values(summonArt).map(({ src }) => src), ...cardImages]);
+  await Promise.all([preloadTrainingArt(), ...Array.from(sources, src => {
     const image = new Image();
     image.src = src;
     return image.decode().catch(() => {});
