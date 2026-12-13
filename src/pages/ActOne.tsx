@@ -26,7 +26,7 @@ import { useSceneTransition } from '../story/sceneTransition';
 import { FailureBanner, preloadFailureBanner } from '../story/performance/FailureBanner';
 import { PerformanceScene } from '../story/performance/PerformanceScene';
 import { preloadPerformanceArt } from '../story/performance/art';
-import { preloadSelectionArt } from '../story/selection/art';
+import { preloadProgramPortraits, preloadSelectionArt } from '../story/selection/art';
 import { MapTransition, useMapTransition } from '../story/selection/MapTransition';
 import { SelectionScene } from '../story/selection/SelectionScene';
 import { MapChapter } from '../story/map/MapChapter';
@@ -143,7 +143,7 @@ export function ActOne() {
 
   function openSelection() {
     if (game.recruitmentPending) return;
-    const assetsReady = preloadSelectionArt();
+    const assetsReady = Promise.all([preloadSelectionArt(), preloadProgramPortraits(game.owned)]);
     mapTransition.start(async () => {
       await assetsReady;
       update({ ...game, mapTutorialComplete: true, checkpoint: paths.selection });

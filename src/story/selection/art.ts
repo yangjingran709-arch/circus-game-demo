@@ -1,3 +1,4 @@
+import { animalPortraits } from '../../data/animalPortraits';
 import background from '../../assets/story/selection/background.jpg';
 import nameplate from '../../assets/story/selection/nameplate.png';
 import slot from '../../assets/story/selection/slot.png';
@@ -24,5 +25,21 @@ export function preloadSelectionArt() {
     const image = new Image();
     image.src = src;
     return image.decode().catch(() => {});
+  }));
+}
+
+const portraitLoads = new Map<string, Promise<void>>();
+export function preloadProgramPortraits(ids: readonly string[]) {
+  return Promise.all(ids.flatMap(id => {
+    const src = animalPortraits[id];
+    if (!src) return [];
+    let decoded = portraitLoads.get(src);
+    if (!decoded) {
+      const image = new Image();
+      image.src = src;
+      decoded = image.decode().catch(() => { portraitLoads.delete(src); });
+      portraitLoads.set(src, decoded);
+    }
+    return [decoded];
   }));
 }

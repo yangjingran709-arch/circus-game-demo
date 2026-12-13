@@ -55,7 +55,7 @@ export function RitualScene({ game, paused, leaving, onReturn, onExit, wound, sa
   }))];
 
   function woundDonor(id: string) {
-    if (!placed || !ready || locked || pending || drag.floating || game.injuries?.[id] || !ordinaryCards.includes(id)) return;
+    if (!placed || !ready || locked || pending || drag.moving || game.injuries?.[id] || !ordinaryCards.includes(id)) return;
     const paid = wound(placed, id);
     setSaveError(!paid);
     if (paid) {
@@ -112,7 +112,7 @@ export function RitualScene({ game, paused, leaving, onReturn, onExit, wound, sa
         if (event.animationName === 'animal-bandage-in') setHit(null);
       }}>
         <SelectionCardList training cards={cards} carryLimit={cards.length} ready={ready} paused={locked}
-          hits={hit ? new Set([hit]) : undefined} onActivate={woundDonor} dragging={drag.floating?.card.id}
+          hits={hit ? new Set([hit]) : undefined} onActivate={woundDonor} dragging={drag.moving ? drag.floating?.card.id : undefined}
           onGrab={(event, card) => { if (card.status === '灵魂') drag.grab(event, card); }} />
       </div>
     </div>

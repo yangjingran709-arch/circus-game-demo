@@ -91,9 +91,6 @@
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  visibility: hidden;
   pointer-events: none;
 }
-
-.map-feature:not(:disabled):is(:hover, :focus-visible) > .map-feature-label { visibility: visible; }
 .map-feature:not(:disabled):active > .map-feature-label { translate: 0 2px; }

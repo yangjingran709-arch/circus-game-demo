@@ -77,6 +77,7 @@
 .selection-card-queue [data-dragging="true"] .animal-art-face { opacity: 0; }
 
 .selection-drag-preview {
+  will-change: transform, translate;
   position: fixed;
   z-index: 1200;
   pointer-events: none;

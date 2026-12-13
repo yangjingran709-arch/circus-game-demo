@@ -313,13 +313,13 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
+  gap: 9px;
   box-sizing: border-box;
   margin: 0;
-  padding: 7px 11px;
+  padding: 9px 12px;
   list-style: none;
   color: #232620;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -329,10 +329,12 @@
 .performance-objective-heading {
   display: flex;
   align-items: baseline;
+  margin-bottom: 2px;
   justify-content: space-between;
   gap: 5px;
 }
-.performance-objective-heading > span { white-space: nowrap; }
+.performance-objective-heading > strong { font-size: 16px; }
+.performance-objective-heading > span { font-size: 13px; white-space: nowrap; }
 .performance-objectives [data-complete="true"] strong { color: #ffdd79; }
 .performance-objectives [data-sweep] strong > span {
   animation: performance-objective-sweep 1ms linear var(--sweep-delay) both;

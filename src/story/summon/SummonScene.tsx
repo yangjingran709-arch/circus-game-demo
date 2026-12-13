@@ -1,7 +1,7 @@
 import { PaperImage } from '../../components/PaperImage';
 import { useRef, useState } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
-import { animalCardSize } from '../../components/cards/cardLayout';
+import { animalCardLayout, animalCardSize, boxStyle } from '../../components/cards/cardLayout';
 import { animalsById } from '../../data/animals';
 import { soulEligibleAnimals } from '../../data/animalFears';
 import { animalPortraits } from '../../data/animalPortraits';
@@ -21,7 +21,20 @@ import { summonArt as art } from './art';
 import './summon.css';
 
 const greeting = '咒语是什么来着？让我好好想想...';
-const scale = 250 * referenceScale / animalCardSize.width;
+const bookAt = [812, 310, 985] as const;
+// The visible soul frame fits the height of the inset on the right page.
+// Anchor the ink rather than the full card footprint, which includes room for badges.
+const bookFactor = bookAt[2] * referenceScale / (art.book.ink[2] - art.book.ink[0]);
+const opening = { centerX: 1484, top: 292, bottom: 884 };
+const frame = boxStyle(animalCardLayout.frame.box);
+const frameTop = parseFloat(frame.top as string) / 100;
+const frameHeight = parseFloat(frame.height as string) / 100;
+const frameWidth = parseFloat(frame.width as string) / 100;
+const scale = ((opening.bottom - opening.top) * bookFactor - 2) / (animalCardSize.height * frameHeight);
+const dock = {
+  left: bookAt[0] * referenceScale + (opening.centerX - art.book.ink[0]) * bookFactor - animalCardSize.width * scale * frameWidth / 2,
+  top: bookAt[1] * referenceScale + (opening.top - art.book.ink[1]) * bookFactor + 1 - animalCardSize.height * scale * frameTop,
+};
 const positions: Placement[] = [
   [1165, 428, 103], [852, 610, 103], [1007, 610, 103], [1165, 610, 103],
   [852, 790, 103], [1007, 790, 103], [1165, 790, 103],
@@ -83,7 +96,7 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
     </div>
     <div className="training-work-area" onAnimationEnd={finishExit}>
       <div className="training-stage" onAnimationEnd={event => { if (event.currentTarget === event.target) setReady(true); }}>
-        <SpriteFrame sprite={art.book} at={[812, 310, 985]} />
+        <SpriteFrame sprite={art.book} at={bookAt} />
         <div className="story-sprite summon-coin-note" style={spriteStyle(art.note, [820, 368, 275])}>
           <div className="summon-coin-note-art" aria-hidden="true"><SpriteImage sprite={art.note} /></div>
           {hover && game.injuries?.[hover]?.state === 'dead' && !game.souls?.includes(hover) && !card && !paused &&
@@ -111,7 +124,7 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
             </button>}
           </div>;
         })}
-        {card && <div className="summon-card-flight" data-summon-phase={card.phase} data-paused={paused || undefined}
+        {card && <div className="summon-card-flight" style={dock} data-summon-phase={card.phase} data-paused={paused || undefined}
           onAnimationEnd={event => { if (event.currentTarget === event.target) finishFlight(event.animationName); }}>
           <AnimalCard animalId={card.id} status="灵魂" level={1} scale={scale} inspectable={false} />
         </div>}

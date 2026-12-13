@@ -133,19 +133,19 @@ export function describeObjective(goal: NightObjective) {
   switch (goal.kind) {
     case 'gold':
       return {
-        name: '累计获得金币', condition: `本夜从观众处累计赚取 ${goal.target} 金币`,
+        name: '累计获得金币', condition: `赚取 ${goal.target} 金币`,
         detail: '观众入场费和满意离场打赏计入累计收入。消费和失窃不减少此目标的进度。',
         progress, status,
       };
     case 'admitted':
       return {
-        name: '观众入场', condition: `本夜让 ${goal.target} 名观众入座`,
+        name: '观众入场', condition: `让 ${goal.target} 名观众入座`,
         detail: '观众完成入座即计数，同一座位后续入座的观众也会计入。',
         progress, status,
       };
     case 'satisfied':
       return {
-        name: '满意离场', condition: `本夜让 ${goal.target} 名观众耐心达 +100 后离场`,
+        name: '满意离场', condition: `让 ${goal.target} 名观众耐心达 +100 离场`,
         detail: '观众的耐心条正向充满后离场才计数。负向满格离场不计。',
         progress, status,
       };
@@ -154,8 +154,8 @@ export function describeObjective(goal: NightObjective) {
         : goal.audience === '国王' ? '，且至少一名符合偏好的演员达到 2 阶' : '';
       return {
         name: challengeFor(goal.audience)?.label ?? goal.audience,
-        condition: `本夜让 ${goal.target} 名${goal.audience}耐心达 +100 并付费离场`,
-        detail: `悬停在观众头像上查看偏好，安排符合偏好的演员上场${levelHint}。只计入付费离场的${goal.audience}。`,
+        condition: `让 ${goal.target} 名${goal.audience}满意付费离场`,
+        detail: `悬停在观众头像上查看偏好，安排符合偏好的演员上场${levelHint}。只计入耐心达到 +100 后付费离场的${goal.audience}。`,
         progress, status,
       };
     }

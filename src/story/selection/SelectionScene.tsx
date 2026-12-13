@@ -2,11 +2,11 @@ import { animalGrowth } from '../../mechanics/training';
 import { generateAudienceIntel } from '../../mechanics/audienceIntel';
 import type { NightAudience } from '../../mechanics/nightAudience';
 import { selectionRoster } from '../../mechanics/selectionRoster';
-import { useCallback, useMemo, useState, type AnimationEvent, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type AnimationEvent, type CSSProperties } from 'react';
 import type { Session } from '../../state/session';
 import { cardHealth } from '../../mechanics/animalHealth';
 import { SpriteFrame } from '../SpriteFrame';
-import { selectionArt } from './art';
+import { preloadProgramPortraits, selectionArt } from './art';
 import { IntelVendorPanel } from './IntelVendorPanel';
 import { ProgramBoard } from './ProgramBoard';
 import { SelectionCardList } from './SelectionCardList';
@@ -23,6 +23,7 @@ export function SelectionScene({ game, audience, start, paused, onConfirm }: { g
   const [slots, setSlots] = useState(roster.programSlots);
   const place = useCallback((slot: number, id: string) => setSlots(current => placeInProgram(current, slot, id)), []);
   const drag = useSelectionDrag(slots, place, ready && !paused);
+  useEffect(() => { void preloadProgramPortraits(game.owned); }, [game.owned]);
   const cards = roster.eligible.map<SelectionCard>(id => {
     return { id, status: cardHealth(game, id), level: animalGrowth(game, id) };
   });

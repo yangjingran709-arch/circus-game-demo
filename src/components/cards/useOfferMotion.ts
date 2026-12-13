@@ -180,6 +180,7 @@ export function useOfferMotion() {
     if (card.hasPointerCapture(event.pointerId)) card.releasePointerCapture(event.pointerId);
     if (!overlay) return;
     const point = { x: event.clientX, y: event.clientY };
+    if (event.type === 'pointerup') overlay.style.translate = `${point.x - current.start.x}px ${point.y - current.start.y}px`;
     if (remove && outsideOfferArea(group, point)) {
       fly(card, group, overlay, () => remove(card.dataset.animalId!));
       return;

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { cardPresentation } from '../../components/cards/cardArrangement';
@@ -7,7 +7,8 @@ import { placeInProgram, type ProgramSlots, type SelectionCard } from '../select
 import { stageCardPose } from './stageCardLayout';
 
 type Pose = { x: number; y: number; width: number; angle: number };
-type Grab = { card: SelectionCard; source: HTMLElement; pointer: number; x: number; y: number; fromStage: boolean };
+type StageTarget = { index: number; rect: DOMRect };
+type Grab = { card: SelectionCard; source: HTMLElement; pointer: number; x: number; y: number; fromStage: boolean; slots: StageTarget[] };
 type Flight = {
   card: SelectionCard;
   pose: Pose;
@@ -48,20 +49,26 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
     setFlight(next);
   }
 
-  function validSlot(x: number, y: number, fromStage: boolean) {
+  function measureSlots(): StageTarget[] {
+    return Array.from(root.current?.querySelectorAll<HTMLElement>('[data-stage-slot]') ?? [], element => ({
+      index: Number(element.dataset.stageSlot), rect: element.getBoundingClientRect(),
+    }));
+  }
+
+  function validSlot(targets: StageTarget[], x: number, y: number, fromStage: boolean) {
     if (!fromStage && stage.filter(id => id !== null).length >= limit) return null;
-    for (const element of Array.from(root.current?.querySelectorAll<HTMLElement>('[data-stage-slot]') ?? [])) {
-      const slot = Number(element.dataset.stageSlot);
-      if ((fromStage || stage[slot] === null) && contains(element.getBoundingClientRect(), x, y)) return slot;
-    }
-    return null;
+    return targets.find(({ index, rect }) => (fromStage || stage[index] === null) && contains(rect, x, y))?.index ?? null;
+  }
+
+  function moveOverlay(x: number, y: number) {
+    if (overlay.current) overlay.current.style.translate = `${x}px ${y}px`;
   }
 
   function start(event: PointerEvent<HTMLElement>, card: SelectionCard, fromStage = false) {
     if (!enabled || event.button !== 0 || grab.current || current.current) return;
     event.preventDefault();
     const source = event.currentTarget;
-    grab.current = { card, source, pointer: event.pointerId, x: event.clientX, y: event.clientY, fromStage };
+    grab.current = { card, source, pointer: event.pointerId, x: event.clientX, y: event.clientY, fromStage, slots: measureSlots() };
     liveOffset.current = null;
     source.setPointerCapture(event.pointerId);
   }
@@ -79,8 +86,10 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
     }
     const active = current.current;
     if (!active) return;
-    show({ ...active, pose: { ...active.pose, x: liveOffset.current.x + dx, y: liveOffset.current.y + dy } });
-    setTargetSlot(validSlot(event.clientX, event.clientY, grip.fromStage));
+    current.current = { ...active, pose: { ...active.pose, x: liveOffset.current.x + dx, y: liveOffset.current.y + dy } };
+    moveOverlay(dx, dy);
+    const nextSlot = validSlot(grip.slots, event.clientX, event.clientY, grip.fromStage);
+    if (targetSlot !== nextSlot) setTargetSlot(nextSlot);
   }
 
   function withdraw(card: SelectionCard, element: HTMLElement) {
@@ -98,12 +107,14 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
     if (!active) return;
     setTargetSlot(null);
     const success = !cancel && enabled;
-    const slot = success ? validSlot(event.clientX, event.clientY, grip.fromStage) : null;
+    const slot = success ? validSlot(measureSlots(), event.clientX, event.clientY, grip.fromStage) : null;
     const returnZone = root.current?.querySelector('[data-card-return-zone]')?.getBoundingClientRect();
     const returnToHand = grip.fromStage && success && returnZone && contains(returnZone, event.clientX, event.clientY);
     if (returnToHand && slot === null) onStage(stage.map(id => id === grip.card.id ? null : id));
+    const offset = liveOffset.current;
     show({
       ...active,
+      pose: offset && !cancel ? { ...active.pose, x: offset.x + event.clientX - grip.x, y: offset.y + event.clientY - grip.y } : active.pose,
       target: slot !== null ? { slot } : grip.fromStage && !returnToHand ? { home: measure(grip.source) } : { hand: true },
     });
   }
@@ -111,7 +122,13 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
   useLayoutEffect(() => {
     const active = flight;
     const flyer = overlay.current;
-    if (!active?.target || !flyer) return;
+    if (!active || !flyer) return;
+    if (!active.target) {
+      const pose = current.current?.pose ?? active.pose;
+      moveOverlay(pose.x - active.pose.x, pose.y - active.pose.y);
+      return;
+    }
+    flyer.style.translate = 'none';
     const target = active.target;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let animation: Animation | undefined;
@@ -173,14 +190,14 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
     return () => { cancelled = true; animation?.cancel(); };
   }, [flight, limit]);
 
-  const image = flight && createPortal(
+  const image = useMemo(() => flight && createPortal(
     <div ref={overlay} className="selection-drag-preview"
       style={{ left: flight.pose.x, top: flight.pose.y, width: flight.pose.width, transform: `rotate(${flight.pose.angle}deg)` }}
       aria-hidden="true">
       <AnimalCard animalId={flight.card.id} level={flight.card.level} status={flight.card.status}
         scale={flight.pose.width / animalCardSize.width} inspectable={false} />
     </div>, document.body,
-  );
+  ), [flight]);
 
   return { stage, root, flight, targetSlot, start, move, finish, withdraw, image };
 }

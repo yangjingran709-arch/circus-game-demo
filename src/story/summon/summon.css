@@ -35,8 +35,6 @@
 .summon-avatar:enabled:hover { filter: brightness(1.08); }
 .summon-card-flight {
   position: absolute;
-  left: 1339px;
-  top: 376px;
   pointer-events: none;
 }
 .summon-card-flight[data-summon-phase="entering"] {
