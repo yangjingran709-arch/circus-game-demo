@@ -1,0 +1,35 @@
+.home {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+}
+
+.home h1 { position: absolute; inset: 0; pointer-events: none; }
+.home .home-title-art { overflow: hidden; }
+
+.home-action {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #36322a;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 140ms ease, scale 100ms ease;
+}
+
+.home-action span { position: relative; }
+.home-action:is(a, :enabled):hover { filter: brightness(1.08); }
+.home-action:is(a, :enabled):active { scale: .98; }
+.home-action:disabled { opacity: .62; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-action { transition: none; }
+}

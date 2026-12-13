@@ -68,17 +68,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .button:disabled { background: #ededed; color: #646464; border-color: var(--line); cursor: default; transform: none; }
 .button:disabled:hover { background: #ededed; }
 
-.home { display: grid; grid-template-columns: 650px minmax(0, 1fr); align-items: center; gap: 100px; padding: 54px 88px; }
-.home-edition { display: flex; align-items: center; gap: 14px; font: 700 18px ui-monospace, monospace; letter-spacing: .12em; }
-.home-edition span { width: 30px; height: 2px; background: currentColor; }
-.home h1 { margin: 23px 0 25px; font-size: 138px; font-weight: 900; line-height: 1.04; letter-spacing: .035em; }
-.home p { color: var(--muted); line-height: 1.6; }
-.home-actions { width: 440px; display: grid; gap: 14px; margin-top: 48px; }
-.home-actions .button { justify-content: space-between; min-height: 70px; padding-inline: 26px; }
-.home-actions .button span { font-size: 19px; }
-.home-visual { height: 100%; max-height: 752px; border: 1px solid var(--ink); background: var(--white); padding: 28px; display: grid; min-height: 0; grid-template-rows: auto 1fr; gap: 24px; }
-.visual-top { display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); }
-
 .screen { min-height: 0; padding: 40px 88px 34px; display: flex; flex-direction: column; gap: 24px; }
 .screen-heading h1 { font-size: 57px; line-height: 1.18; letter-spacing: .02em; }
 .screen-heading p { margin-top: 12px; color: var(--muted); }
@@ -100,7 +89,6 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   color: var(--muted);
   font-size: 18px;
 }
-.hero-placeholder { border-color: #777; background: #efefef; font-size: 23px; }
 .fill-placeholder { height: 100%; min-height: 310px; }
 .muted { color: var(--muted); }
 
