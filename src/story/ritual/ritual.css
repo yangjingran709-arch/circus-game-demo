@@ -1,0 +1,27 @@
+.ritual-stage {
+  --ritual-duration: 1250ms;
+  --ritual-ease: cubic-bezier(.35,0,.25,1);
+}
+.ritual-offering { position: absolute; z-index: 1; }
+.ritual-hand { z-index: 2; }
+.ritual-hand-left { --ritual-hand-shift: 165px; }
+.ritual-hand-right { --ritual-hand-shift: -165px; }
+.ritual-scene[data-ritual-performing] .ritual-hand {
+  animation: ritual-clasp var(--ritual-duration) var(--ritual-ease) both;
+}
+.ritual-scene[data-ritual-performing] .ritual-offering {
+  animation: ritual-recede var(--ritual-duration) var(--ritual-ease) both;
+}
+.ritual-scene[data-ritual-performing] .ritual-offering .animal-art-card { pointer-events: none; }
+.ritual-error { position: absolute; left: 940px; top: 760px; }
+@keyframes ritual-clasp {
+  0%, 100% { transform: translateX(0); }
+  42%, 62% { transform: translateX(var(--ritual-hand-shift)); }
+}
+@keyframes ritual-recede {
+  from { transform: translateY(0) scale(1); }
+  42%, to { transform: translateY(310px) scale(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ritual-stage { --ritual-duration: 1ms; }
+}

@@ -13,17 +13,25 @@ export function summonSoul(game: Session, id: string) {
   return { ...game, statistics: recordRunStatistic(game, 'summoning'), gold: game.gold - cost, souls: [...(game.souls ?? []), id] };
 }
 
-export function sacrificeForRecruitment(game: Session, target: string, donors: string[]): Session {
-  if (game.night < ritualNight || game.injuries?.[target]?.state !== 'dead' ||
-      !game.souls?.includes(target) || donors.length !== 2 || donors[0] === donors[1] ||
-      donors.some(id => !game.owned.includes(id) || !!game.injuries?.[id] || game.souls?.includes(id))) return game;
+export function beginSacrifice(game: Session, target: string, donor: string): Session {
+  if (game.night < ritualNight || game.pendingSacrifice || !soulEligibleAnimals.has(target) ||
+      game.injuries?.[target]?.state !== 'dead' || !game.souls?.includes(target) ||
+      donor === target || !game.owned.includes(donor) || game.injuries[donor] || game.souls.includes(donor)) return game;
+  return {
+    ...game, pendingSacrifice: { target, donor },
+    injuries: { ...game.injuries, [donor]: { state: 'injured', source: 'sacrifice', night: game.night } },
+  };
+}
 
+export function finishSacrifice(game: Session, target: string): Session {
+  if (game.pendingSacrifice?.target !== target || game.injuries?.[target]?.state !== 'dead' ||
+      !game.souls?.includes(target)) return game;
   const injuries = { ...game.injuries };
   delete injuries[target];
-  for (const id of donors) injuries[id] = { state: 'injured', source: 'sacrifice', night: game.night };
+  const { pendingSacrifice: _pending, ...rest } = game;
   return {
-    ...game, statistics: recordRunStatistic(game, 'sacrifice'), injuries, souls: game.souls.filter(id => id !== target),
-    owned: game.owned.filter(id => id !== target),
+    ...rest, statistics: recordRunStatistic(game, 'sacrifice'), injuries,
+    souls: game.souls.filter(id => id !== target), owned: game.owned.filter(id => id !== target),
     carried: game.carried.filter(id => id !== target), stage: game.stage.map(id => id === target ? null : id),
   };
 }
