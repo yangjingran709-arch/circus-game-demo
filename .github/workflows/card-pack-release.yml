@@ -1,0 +1,15 @@
+name: Upload card pack release
+on:
+  push:
+    branches: [card-pack-release]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload ZIP files to release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload card-art-pack-v1 card-pack/After-the-Applause-cards-0[1-7].zip
