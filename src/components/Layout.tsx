@@ -5,10 +5,12 @@ import { GameHeaderMenu, type StoryMenu } from '../story/StoryHud';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
+import { useHomeTransition } from './useHomeTransition';
 import { Button, Modal } from './UI';
 
 export function Layout() {
   const viewport = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   const [openMenu, setOpenMenu] = useState<{ path: string; menu: StoryMenu } | null>(null);
   const [settings, setSettings] = useState(false);
@@ -16,6 +18,7 @@ export function Layout() {
   const [message, setMessage] = useState('');
   const { game, storageAvailable } = useGame();
   const { pathname } = useLocation();
+  const { mask, ...homeTransition } = useHomeTransition(pathname, canvas);
   const menu = openMenu?.path === pathname ? openMenu.menu : null;
   const closeMenu = () => setOpenMenu(null);
   const showStatus = pathname !== paths.home && pathname !== paths.start;
@@ -46,8 +49,8 @@ export function Layout() {
   }
 
   return <div className="viewport" ref={viewport}>
-    <div className="canvas" style={{ scale }}>
-      {pathname === paths.home || pathname === paths.actOne || pathname === paths.map || pathname === paths.training || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet /> : <>
+    <div className="canvas" ref={canvas} style={{ scale }} inert={homeTransition.homeTransitionActive}>
+      {pathname === paths.home || pathname === paths.actOne || pathname === paths.map || pathname === paths.training || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet context={homeTransition} /> : <>
       <header className="topbar">
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
         <div className="top-controls">
@@ -80,6 +83,7 @@ export function Layout() {
         {message && <p role="status">{message}</p>}
       </Modal>}
     </div>
+    <div ref={mask} className="home-iris" hidden={!homeTransition.homeTransitionActive} aria-hidden="true" />
   </div>;
 }
 

@@ -4,7 +4,8 @@ import { TrainingScene } from '../story/training/TrainingScene';
 import { preloadTrainingArt } from '../story/training/art';
 import type { AudienceSeatId } from '../data/audienceSeats';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
+import type { HomeTransitionContext } from '../components/useHomeTransition';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { startingGold } from '../data/economy';
@@ -30,6 +31,7 @@ const performanceTransition = { fadeOut: 400, hold: 1500, fadeIn: 600 };
 const afterPaint = () => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
 export function ActOne() {
+  const { homeTransitionActive } = useOutletContext<HomeTransitionContext>();
   const [selected, setSelected] = useState<string[]>([]);
   const nightSettled = useRef(false);
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
@@ -208,7 +210,7 @@ export function ActOne() {
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
-    performance={directPerformance && ((game.performanceRunId && game.nightObjectives?.[game.night]) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={menu === null && mapTransition.phase === 'clear'}
+    performance={directPerformance && ((game.performanceRunId && game.nightObjectives?.[game.night]) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={!homeTransitionActive && menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
     training={directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />}

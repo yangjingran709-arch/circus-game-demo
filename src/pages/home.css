@@ -33,3 +33,14 @@
 @media (prefers-reduced-motion: reduce) {
   .home-action { transition: none; }
 }
+
+.home:focus { outline: none; }
+.home-transition-error {
+  position: absolute;
+  top: 952px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #36322a;
+}
