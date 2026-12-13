@@ -70,6 +70,18 @@
   opacity: 0;
 }
 
+.performance-stage-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: #fff5dc;
+  font-size: 20px;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px #283e4d;
+}
+
 .performance-stage-slot[data-drop-target="true"] {
   outline: 2px solid currentColor;
   outline-offset: 4px;

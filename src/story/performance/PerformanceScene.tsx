@@ -191,7 +191,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
         return <div key={index} className="story-sprite performance-stage-slot" data-stage-slot={index}
           style={spriteStyle(art.stageSlot, [x, y, 212])}
           data-stage-animal={id ?? undefined} data-drop-target={drag.targetSlot === index || undefined}
-          aria-label={`演出位 ${index + 1}`}>
+          aria-label={`演出位 ${index + 1}${!card && drag.stageFull ? ' · 不可使用' : ''}`}>
           {card ? <AnimalCard animalId={card.id} status={card.status} level={card.level}
             scale={stageCardScale} style={stageCardStyle} inspectable={false}
             data-injury-hit={hits.has(card.id) || undefined}
@@ -212,7 +212,10 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
               drag.start(event, card, true);
             }}
             onClick={dying ? undefined : event => drag.withdraw(card, event.currentTarget)} />
-            : <SpriteImage sprite={art.stageSlot} />}
+            : <>
+              <SpriteImage sprite={art.stageSlot} />
+              {drag.stageFull && <span className="performance-stage-unavailable" aria-hidden="true">不可使用</span>}
+            </>}
         </div>;
       })}
     </section>

@@ -55,8 +55,10 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
     }));
   }
 
+  const stageFull = stage.filter(id => id !== null).length >= limit;
+
   function validSlot(targets: StageTarget[], x: number, y: number, fromStage: boolean) {
-    if (!fromStage && stage.filter(id => id !== null).length >= limit) return null;
+    if (!fromStage && stageFull) return null;
     return targets.find(({ index, rect }) => (fromStage || stage[index] === null) && contains(rect, x, y))?.index ?? null;
   }
 
@@ -199,5 +201,5 @@ export function usePerformanceCards(limit: number, enabled: boolean, stage: Prog
     </div>, document.body,
   ), [flight]);
 
-  return { stage, root, flight, targetSlot, start, move, finish, withdraw, image };
+  return { stage, stageFull, root, flight, targetSlot, start, move, finish, withdraw, image };
 }
