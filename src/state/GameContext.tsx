@@ -1,3 +1,4 @@
+import { beginTreatment, finishTreatment } from '../mechanics/animalHealth';
 import { beginSacrifice, finishSacrifice, summonSoul } from '../mechanics/animalRitual';
 import { paths } from '../routes/paths';
 import type { Growth } from '../data/animals';
@@ -18,6 +19,8 @@ type GameContextValue = {
   upgradeSeat: (id: AudienceSeatId, availableIncome?: number) => number | null;
   woundSacrificeDonor: (target: string, donor: string) => boolean;
   completeSacrifice: (target: string) => boolean;
+  buyTreatment: (id: string) => boolean;
+  completeTreatment: (id: string) => boolean;
   collectSoul: (id: string) => boolean;
   trainAnimal: (id: string, expectedGrowth: Growth) => boolean;
   buyRecruitmentOffer: (id: string) => boolean;
@@ -35,7 +38,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const { night, popular, owned, audienceSeed } = game;
   const audience = useMemo(() => createNightAudience({ night, popular, owned, audienceSeed }),
     [night, popular, owned, audienceSeed]);
-  function saveRitual(next: Session) {
+  function commitWorkshop(next: Session) {
     if (next === current.current) return false;
     const written = saveSession(next);
     setStorageAvailable(written);
@@ -66,16 +69,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
     },
     woundSacrificeDonor(target, donor) {
       if (current.current.checkpoint !== paths.map && current.current.checkpoint !== paths.prep) return false;
-      return saveRitual(beginSacrifice(current.current, target, donor));
+      return commitWorkshop(beginSacrifice(current.current, target, donor));
     },
     completeSacrifice(target) {
       if (current.current.checkpoint !== paths.map && current.current.checkpoint !== paths.prep) return false;
-      return saveRitual(finishSacrifice(current.current, target));
+      return commitWorkshop(finishSacrifice(current.current, target));
+    },
+    buyTreatment(id) {
+      if (current.current.checkpoint !== paths.map) return false;
+      return commitWorkshop(beginTreatment(current.current, id));
+    },
+    completeTreatment(id) {
+      if (current.current.checkpoint !== paths.map) return false;
+      return commitWorkshop(finishTreatment(current.current, id));
     },
     collectSoul(id) {
       const session = current.current;
       if (session.checkpoint !== paths.map) return false;
-      return saveRitual(summonSoul(session, id));
+      return commitWorkshop(summonSoul(session, id));
     },
     trainAnimal(id, expectedGrowth) {
       if (current.current.checkpoint !== paths.map || animalGrowth(current.current, id) !== expectedGrowth) return false;

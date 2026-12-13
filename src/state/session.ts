@@ -22,6 +22,7 @@ export interface Session {
   owned: string[];
   growth?: Record<string, Growth>;
   souls?: string[];
+  pendingTreatment?: string;
   pendingSacrifice?: { target: string; donor: string };
   carried: string[];
   stage: (string | null)[];

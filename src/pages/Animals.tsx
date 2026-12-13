@@ -4,15 +4,14 @@ import { AnimalCard } from '../components/AnimalCard';
 import { Screen } from '../components/Layout';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
-import { cardHealth, healAnimal } from '../mechanics/animalHealth';
-import { tierPrices } from '../data/economy';
+import { canTreatAnimal, cardHealth, healAnimal } from '../mechanics/animalHealth';
+import { treatmentPrice } from '../data/economy';
 import { useGame } from '../state/GameContext';
 
 export function Animals() {
   const { game, update } = useGame();
   const [detail, setDetail] = useState<string | null>(null);
   const [healing, setHealing] = useState(false);
-  const price = detail ? tierPrices[animalsById[detail].tier].heal : 0;
   return <Screen title="动物管理" subtitle={`已拥有 ${game.owned.length} 只动物。`}
     footer={<ActionLink to={game.checkpoint}>返回</ActionLink>}>
     <div className="card-grid five">{game.owned.map(id =>
@@ -26,8 +25,8 @@ export function Animals() {
       }}>
         <AnimalCard animal={animalsById[detail]} status={cardHealth(game, detail)} level={animalGrowth(game, detail)} />
       </div>
-      {cardHealth(game, detail) === '伤残' && <Button disabled={healing || game.gold < price}
-        onClick={() => setHealing(true)}>治疗 · {price} 金币</Button>}
+      {canTreatAnimal(game, detail) && <Button disabled={healing || !!game.pendingTreatment || game.gold < treatmentPrice}
+        onClick={() => setHealing(true)}>治疗 · {treatmentPrice} 金币</Button>}
       <Button disabled={healing} onClick={() => setDetail(null)}>关闭档案</Button>
     </Modal>}
   </Screen>;

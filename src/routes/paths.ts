@@ -4,6 +4,7 @@ export const paths = {
   actOne: '/act-one',
   map: '/act-one/map',
   training: '/training',
+  doctor: '/doctor',
   summon: '/summon',
   selection: '/performer-selection',
   performance: '/performance',

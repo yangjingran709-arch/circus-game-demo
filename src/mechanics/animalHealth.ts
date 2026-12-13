@@ -1,7 +1,7 @@
 import { recordRunStatistic } from '../state/runStatistics';
 import { animalCounters, mothSelfBurn, soulEligibleAnimals } from '../data/animalFears';
 import { animalsById, type AnimalStatus } from '../data/animals';
-import { tierPrices } from '../data/economy';
+import { treatmentPrice } from '../data/economy';
 import type { Session } from '../state/session';
 
 export type Injury = { state: 'injured' | 'dead'; source: string; night: number };
@@ -60,11 +60,25 @@ export function burnMoth(game: Session, elapsedMs: number): Session {
   return applyHits({ ...game, mothBurnNight: game.night }, new Map([[animalId, 'self-burn']]));
 }
 
-export function healAnimal(game: Session, id: string): Session {
-  if (game.injuries?.[id]?.state !== 'injured' || !game.owned.includes(id)) return game;
-  const price = tierPrices[animalsById[id].tier].heal;
-  if (game.gold < price) return game;
+export function canTreatAnimal(game: Session, id: string) {
+  return game.owned.includes(id) && game.injuries?.[id]?.state === 'injured' && !game.souls?.includes(id);
+}
+
+export function beginTreatment(game: Session, id: string): Session {
+  if (game.pendingTreatment || !canTreatAnimal(game, id) || game.gold < treatmentPrice) return game;
+  return { ...game, gold: game.gold - treatmentPrice, pendingTreatment: id };
+}
+
+export function finishTreatment(game: Session, id: string): Session {
+  if (game.pendingTreatment !== id) return game;
+  const { pendingTreatment: _pending, ...rest } = game;
+  if (!canTreatAnimal(game, id)) return { ...rest, gold: game.gold + treatmentPrice };
   const injuries = { ...game.injuries };
   delete injuries[id];
-  return { ...game, statistics: recordRunStatistic(game, 'healing'), injuries, gold: game.gold - price };
+  return { ...rest, statistics: recordRunStatistic(game, 'healing'), injuries };
+}
+
+export function healAnimal(game: Session, id: string): Session {
+  const paid = beginTreatment(game, id);
+  return paid === game ? game : finishTreatment(paid, id);
 }

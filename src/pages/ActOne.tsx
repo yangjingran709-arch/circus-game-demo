@@ -1,3 +1,5 @@
+import { DoctorScene } from '../story/doctor/DoctorScene';
+import { preloadDoctorArt } from '../story/doctor/art';
 import { RitualScene } from '../story/ritual/RitualScene';
 import { preloadRitualArt } from '../story/ritual/art';
 import { SummonScene } from '../story/summon/SummonScene';
@@ -46,7 +48,7 @@ export function ActOne() {
   const [trainingLeaving, setTrainingLeaving] = useState(false);
   const [trainingEntrance, setTrainingEntrance] = useState<{ path: string; ready: Promise<void> } | null>(null);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal, collectSoul, woundSacrificeDonor, completeSacrifice } = useGame();
+  const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal, collectSoul, woundSacrificeDonor, completeSacrifice, buyTreatment, completeTreatment } = useGame();
   const [resume] = useState(() => game.checkpoint === paths.performance ? loadPerformanceSnapshot(game) : null);
   const [performanceIncome, setPerformanceIncome] = useState(resume?.state.income ?? 0);
   const spentIncomeRef = useRef(resume?.spentIncome ?? 0);
@@ -57,7 +59,8 @@ export function ActOne() {
   const directSummon = pathname === paths.summon;
   const directTraining = pathname === paths.training;
   const directRitual = pathname === paths.ritual;
-  const directWorkshop = directTraining || directSummon || directRitual;
+  const directDoctor = pathname === paths.doctor;
+  const directWorkshop = directTraining || directSummon || directRitual || directDoctor;
   const directSelection = pathname === paths.selection;
   const directPerformance = pathname === paths.performance;
   const directMerchant = pathname === paths.merchant;
@@ -219,16 +222,18 @@ export function ActOne() {
 
   const owned = onMap ? game.owned : selected;
   const hud = <StoryHud gold={directPerformance && (game.checkpoint === paths.performance || performanceFailed) ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
-    if (mapTransition.phase === 'clear' && !performanceFailed && !trainingEntrance && !trainingLeaving && !(directRitual && game.pendingSacrifice)) setMenu(next);
+    if (mapTransition.phase === 'clear' && !performanceFailed && !trainingEntrance && !trainingLeaving && !(directRitual && game.pendingSacrifice) && !(directDoctor && game.pendingTreatment)) setMenu(next);
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
-    style={recruitmentMotionStyle} phase={directRitual ? 'ritual' : directSummon ? 'summon' : directTraining ? 'training' : directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
+    style={recruitmentMotionStyle} phase={directDoctor ? 'doctor' : directRitual ? 'ritual' : directSummon ? 'summon' : directTraining ? 'training' : directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && ((game.performanceRunId && savedObjectives && !legacyObjectives) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={!performanceFailed && !homeTransitionActive && menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
-    training={directRitual ? <RitualScene game={game} paused={menu !== null} wound={woundSacrificeDonor} sacrifice={completeSacrifice}
+    training={directDoctor ? <DoctorScene game={game} paused={menu !== null} buy={buyTreatment} heal={completeTreatment}
+      leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />
+      : directRitual ? <RitualScene game={game} paused={menu !== null} wound={woundSacrificeDonor} sacrifice={completeSacrifice}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => {
         if (game.checkpoint === paths.prep) update({ ...game, checkpoint: paths.map });
         navigate(paths.map, { replace: true });
@@ -249,6 +254,7 @@ export function ActOne() {
         completedNight={completedNight} tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection}
         onRitual={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.ritual, ready: preloadRitualArt() }); }}
         onSummon={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.summon, ready: preloadSummonArt() }); }}
+        onHealing={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.doctor, ready: preloadDoctorArt() }); }}
         onTraining={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.training, ready: preloadTrainingArt() }); }} />
     </div>}
     overlay={<>
