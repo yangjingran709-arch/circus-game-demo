@@ -94,7 +94,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     },
     collectSoul(id) {
       const session = current.current;
-      if (session.checkpoint !== paths.map) return false;
+      if (session.checkpoint !== paths.map && session.checkpoint !== paths.prep) return false;
       return !!transact(latest => summonSoul(latest, id));
     },
     trainAnimal(id, expectedGrowth) {

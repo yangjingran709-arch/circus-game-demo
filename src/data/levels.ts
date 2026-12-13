@@ -1,7 +1,6 @@
 export const stageSize = 6;
 export const seatCount = 8;
 export const carryLimit = 10;
-export const ritualNight = 5;
 
 const rows = [
   [60, 180, 60, 80, 20, 0, 0, 0, 0],

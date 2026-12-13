@@ -3,11 +3,10 @@ import { recordRunStatistic } from '../state/runStatistics';
 import { soulEligibleAnimals } from '../data/animalFears';
 import { animalsById } from '../data/animals';
 import { tierPrices } from '../data/economy';
-import { ritualNight } from '../data/levels';
 import type { Session } from '../state/session';
 
 export function summonSoul(game: Session, id: string) {
-  if (game.night < ritualNight || !soulEligibleAnimals.has(id) || !Object.hasOwn(animalsById, id) ||
+  if (!soulEligibleAnimals.has(id) || !Object.hasOwn(animalsById, id) ||
       game.injuries?.[id]?.state !== 'dead' || game.souls?.includes(id)) return game;
   const cost = tierPrices[animalsById[id].tier].summon;
   if ((game.souls?.length ?? 0) >= 2) return game;
@@ -17,7 +16,7 @@ export function summonSoul(game: Session, id: string) {
 }
 
 export function beginSacrifice(game: Session, target: string, donor: string): Session {
-  if (game.night < ritualNight || game.pendingSacrifice || !soulEligibleAnimals.has(target) ||
+  if (game.pendingSacrifice || !soulEligibleAnimals.has(target) ||
       game.injuries?.[target]?.state !== 'dead' || !game.souls?.includes(target) ||
       donor === target || !game.owned.includes(donor) || game.injuries[donor] || game.souls.includes(donor)) return game;
   return {

@@ -4,7 +4,6 @@ import { RitualScene } from '../story/ritual/RitualScene';
 import { preloadRitualArt } from '../story/ritual/art';
 import { SummonScene } from '../story/summon/SummonScene';
 import { preloadSummonArt } from '../story/summon/art';
-import { ritualNight } from '../data/levels';
 import { createObjectives, replaceLegacyObjectives } from '../story/performance/objectives';
 import { TrainingScene } from '../story/training/TrainingScene';
 import { preloadTrainingArt } from '../story/training/art';
@@ -203,7 +202,7 @@ export function ActOne() {
     setTrainingLeaving(true);
   }, []);
 
-  if (directWorkshop && hasSave && ((game.checkpoint !== paths.map && !(directRitual && game.checkpoint === paths.prep)) || game.recruitmentPending || ((directSummon || directRitual) && game.night < ritualNight))) {
+  if (directWorkshop && hasSave && ((game.checkpoint !== paths.map && !((directSummon || directRitual) && game.checkpoint === paths.prep)) || game.recruitmentPending)) {
     return <Navigate to={game.checkpoint} replace />;
   }
 
@@ -219,6 +218,11 @@ export function ActOne() {
   function returnToMap() {
     setMenu(null);
     if (transact(session => session.checkpoint === paths.selection ? { ...session, checkpoint: paths.map } : null)) navigate(paths.map);
+  }
+
+  function returnFromRitualWorkshop() {
+    transact(session => session.checkpoint === paths.prep ? { ...session, checkpoint: paths.map } : null);
+    navigate(paths.map, { replace: true });
   }
 
   function finishMerchant() {
@@ -241,12 +245,9 @@ export function ActOne() {
     training={directDoctor ? <DoctorScene game={game} paused={menu !== null} buy={buyTreatment} heal={completeTreatment}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />
       : directRitual ? <RitualScene game={game} paused={menu !== null} wound={woundSacrificeDonor} sacrifice={completeSacrifice}
-      leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => {
-        transact(session => session.checkpoint === paths.prep ? { ...session, checkpoint: paths.map } : null);
-        navigate(paths.map, { replace: true });
-      }} />
+      leaving={trainingLeaving} onReturn={leaveTraining} onExit={returnFromRitualWorkshop} />
       : directSummon ? <SummonScene game={game} paused={menu !== null} collect={collectSoul}
-      leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />
+      leaving={trainingLeaving} onReturn={leaveTraining} onExit={returnFromRitualWorkshop} />
       : directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />}
     map={<div className="training-map-exit" inert={trainingEntrance !== null} data-leaving={trainingEntrance !== null || undefined}

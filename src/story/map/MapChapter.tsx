@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { ritualNight } from '../../data/levels';
 import { Button, Modal } from '../../components/UI';
 import { CircusMap } from './CircusMap';
 import { MapTutorial } from './MapTutorial';
@@ -43,8 +42,8 @@ export function MapChapter({ paused, currentDay, completedNight, tutorialComplet
         if (paused) return;
         if (item === 'training') onTraining();
         else if (item === 'healing') onHealing();
-        else if (currentDay >= ritualNight && item === 'summon') onSummon();
-        else if (currentDay >= ritualNight && item === 'sacrifice') onRitual();
+        else if (item === 'summon') onSummon();
+        else if (item === 'sacrifice') onRitual();
         else setFeature(item);
       }} />
     {showTutorial && !tutorialComplete && <MapTutorial paused={paused || feature !== null} onReady={setReady} />}
