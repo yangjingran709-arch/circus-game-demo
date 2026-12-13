@@ -72,8 +72,11 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
   return <section className="training-scene summon-scene" aria-label="灵魂召唤"
     data-training-leaving={leaving || undefined} data-summon-ready={ready} inert={leaving}>
     <div className="training-trainer" onAnimationEnd={finishExit}>
-      <DialoguePortrait sprite={trainingArt.portrait} at={trainingLayout.portrait} paused={paused} animate={false} />
-      <SpriteFrame sprite={trainingArt.note} at={trainingLayout.note} />
+      <DialoguePortrait sprite={art.portrait} at={trainingLayout.portrait} paused={paused} animate={false} />
+      <div className="story-sprite training-note" style={spriteStyle(trainingArt.note, trainingLayout.note)}>
+        <SpriteImage sprite={trainingArt.note} />
+        <p>点击想要召唤的动物头像，神通广大的法师会帮你唤醒它们的灵魂。</p>
+      </div>
       <DialogueBox speaker="健忘的法师" text={visibleText} reply="" complete={complete} allowed advance={() => { if (!paused) finish(); }}
         dialogueAt={trainingLayout.dialogue} nameAt={trainingLayout.nameplate} dialogueArt={trainingArt.dialogue} nameArt={trainingArt.nameplate} />
     </div>
@@ -81,18 +84,17 @@ export function SummonScene({ game, paused, leaving, onReturn, onExit, collect }
       <div className="training-stage" onAnimationEnd={event => { if (event.currentTarget === event.target) setReady(true); }}>
         <SpriteFrame sprite={art.book} at={[812, 310, 985]} />
         <div className="story-sprite summon-coin-note" style={spriteStyle(art.note, [820, 368, 275])}>
-          <SpriteImage sprite={art.note} />
-          {hover && !card && !paused && <>
-            <SpriteFrame sprite={artwork.coin} at={[34, 66, 52]} />
+          <div className="summon-coin-note-art" aria-hidden="true"><SpriteImage sprite={art.note} /></div>
+          {hover && !card && !paused && <div className="summon-price">
+            <SpriteFrame sprite={artwork.coin} at={[0, 0, 52]} />
             <span>×{priceOf(hover)}</span>
-          </>}
+          </div>}
         </div>
         {[...soulEligibleAnimals].map((id, index) => {
           const at = positions[index];
           const hidden = game.souls?.includes(id) || card?.id === id;
           return <div key={id} className="summon-slot">
-            <SpriteFrame sprite={art.slot} at={at} />
-            {!hidden && <button type="button" className="story-sprite story-hit summon-avatar"
+            {hidden ? <SpriteFrame sprite={art.slot} at={at} /> : <button type="button" className="story-sprite story-hit summon-avatar"
               aria-label={animalsById[id].name} data-summon-animal={id} disabled={!ready || paused || !!card}
               style={spriteStyle(art.slot, at)}
               onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(current => current === id ? undefined : current)}

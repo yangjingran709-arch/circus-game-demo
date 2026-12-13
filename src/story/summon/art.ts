@@ -1,3 +1,4 @@
+import portrait from '../../assets/story/summon/mage.webp';
 import book from '../../assets/story/summon/book.webp';
 import slot from '../../assets/story/summon/slot.webp';
 import button from '../../assets/story/summon/collect.webp';
@@ -6,6 +7,7 @@ import type { Sprite } from '../art';
 import { preloadTrainingArt } from '../training/art';
 
 export const summonArt = {
+  portrait: { src: portrait, size: [1250, 1299], ink: [93, 96, 1210, 1210] },
   book: { src: book, size: [2048, 1427], ink: [126, 63, 1932, 1294] },
   slot: { src: slot, size: [490, 480], ink: [65, 44, 439, 413] },
   button: { src: button, size: [1062, 582], ink: [112, 142, 967, 423] },
