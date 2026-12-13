@@ -1,3 +1,4 @@
+import { changeGold } from '../mechanics/gold';
 import { animalGrowth } from '../mechanics/training';
 import { audienceSeatIds } from '../data/audienceSeats';
 import { useEffect, useState } from 'react';
@@ -15,7 +16,7 @@ import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 
 export function Show() {
-  const { game, level, audience, update } = useGame();
+  const { game, level, audience, transact } = useGame();
   const { settings, menuPaused, closeMenu } = useOutletContext<{ settings: boolean; menuPaused: boolean; closeMenu: () => void }>();
   const [paused, setPaused] = useState(false);
   const { secondsLeft, progress } = useShowClock(level.seconds, paused || menuPaused || settings);
@@ -29,15 +30,19 @@ export function Show() {
   const secondsOnStage = level.seconds - secondsLeft;
 
   useEffect(() => {
-    const next = applyMothStageExposure(game, secondsOnStage);
-    if (next !== game) update(next);
-  }, [game, secondsOnStage, update]);
+    transact(session => session.checkpoint === paths.prep ? applyMothStageExposure(session, secondsOnStage) : null);
+  }, [secondsOnStage, transact]);
 
   const canDemoSuccess = game.night < levels.length;
   function finish(success: boolean) {
     if (success && !canDemoSuccess) return;
-    const next = settleNight(applyMothStageExposure(game, secondsOnStage), success ? level.target : 0, success);
-    update(next);
+    const income = success ? level.target : 0;
+    const next = transact(session => {
+      if (session.checkpoint !== paths.prep) return null;
+      const posted = changeGold(applyMothStageExposure(session, secondsOnStage), income);
+      return posted && settleNight(posted, income, success);
+    });
+    if (!next) return;
     navigate(next.checkpoint, { replace: true });
   }
 

@@ -32,7 +32,7 @@ export type PerformanceState = {
 
 export type PerformanceEvent =
   | { type: 'audience-enter'; seat: number; profile: AudienceMember; at: number; upgraded: boolean; night: number }
-  | { type: 'tick'; at: number; stage: PatienceStage; game: Session; spentIncome: number; phase: NightPhase }
+  | { type: 'tick'; at: number; stage: PatienceStage; game: Session; balance: number; phase: NightPhase }
   | { type: 'complete' };
 
 export function createPerformance({ audience, seatCount, objectives }: { audience: NightAudience; seatCount: number; objectives: NightObjective[] }): PerformanceState {
@@ -83,7 +83,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
 
   let income = state.income;
   const ledger = { ...state.ledger };
-  const { at, stage, game, spentIncome, phase } = event;
+  const { at, stage, game, balance, phase } = event;
   const target = levels[game.night - 1].target;
   const interval = atTagThreshold(stage.totals.势众, 5000, 4000, 3000);
   // A medium must be seated and fully admitted for spirit interactions to apply.
@@ -114,7 +114,7 @@ export function updatePerformance(state: PerformanceState, event: PerformanceEve
     if (Math.abs(patience) < patienceLimit) {
       if (profile.id === '小偷' && Math.floor((at - seat.readyAt) / 8000) >
         Math.floor((at - patienceStepMs - seat.readyAt) / 8000)) {
-        const stolen = Math.min(10, Math.max(0, game.gold + income - spentIncome));
+        const stolen = Math.min(10, Math.max(0, balance + income - state.income));
         income -= stolen;
         ledger.theft += stolen;
       }

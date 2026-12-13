@@ -1,3 +1,4 @@
+import { changeGold } from './gold';
 import { recordRunStatistic } from '../state/runStatistics';
 import { soulEligibleAnimals } from '../data/animalFears';
 import { animalsById } from '../data/animals';
@@ -9,8 +10,10 @@ export function summonSoul(game: Session, id: string) {
   if (game.night < ritualNight || !soulEligibleAnimals.has(id) || !Object.hasOwn(animalsById, id) ||
       game.injuries?.[id]?.state !== 'dead' || game.souls?.includes(id)) return game;
   const cost = tierPrices[animalsById[id].tier].summon;
-  if (game.gold < cost || (game.souls?.length ?? 0) >= 2) return game;
-  return { ...game, statistics: recordRunStatistic(game, 'summoning'), gold: game.gold - cost, souls: [...(game.souls ?? []), id] };
+  if ((game.souls?.length ?? 0) >= 2) return game;
+  const paid = changeGold(game, -cost);
+  if (!paid) return game;
+  return { ...paid, statistics: recordRunStatistic(game, 'summoning'), souls: [...(game.souls ?? []), id] };
 }
 
 export function beginSacrifice(game: Session, target: string, donor: string): Session {

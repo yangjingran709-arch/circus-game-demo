@@ -10,16 +10,20 @@ import { pageSession, paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 
 export function Prepare() {
-  const { game, level, update, upgradeSeat } = useGame();
+  const { game, level, transact, upgradeSeat } = useGame();
   const navigate = useNavigate();
   const seatPrice = seatUpgradePrice(game.seats.length);
 
   function toggleCarry(id: string) {
-    const removing = game.carried.includes(id);
-    update({
-      ...game,
-      carried: removing ? game.carried.filter(item => item !== id) : [...game.carried, id],
-      stage: removing ? game.stage.map(item => item === id ? null : item) : game.stage,
+    transact(session => {
+      if (session.checkpoint !== paths.prep) return null;
+      const removing = session.carried.includes(id);
+      if (!removing && session.carried.length >= carryLimit) return null;
+      return {
+        ...session,
+        carried: removing ? session.carried.filter(item => item !== id) : [...session.carried, id],
+        stage: removing ? session.stage.map(item => item === id ? null : item) : session.stage,
+      };
     });
   }
 
@@ -31,8 +35,8 @@ export function Prepare() {
           navigate(paths.show, { state: { pageSession } });
           return;
         }
-        update({ ...game, result: null, checkpoint: paths.performance });
-        navigate(paths.performance);
+        if (transact(session => session.checkpoint === paths.prep
+          ? { ...session, result: null, checkpoint: paths.performance } : null)) navigate(paths.performance);
       }}>开始演出 →</Button></>}>
     <div className="prepare-grid">
       <Panel title={`携带动物  ${game.carried.length} / ${carryLimit}`} className="carry">
@@ -49,7 +53,11 @@ export function Prepare() {
         <div className="stage-grid">{game.stage.map((id, index) => <label className={level.stage.includes(index) ? 'position' : 'position locked'} key={index}>
           <span>演出位 {index + 1}</span>
           {level.stage.includes(index) ? <select aria-label={`演出位 ${index + 1}`} value={id ?? ''}
-            onChange={event => update({ ...game, stage: game.stage.map((item, slot) => slot === index ? event.target.value || null : item) })}>
+            onChange={event => {
+              const selected = event.target.value || null;
+              transact(session => session.checkpoint === paths.prep
+                ? { ...session, stage: session.stage.map((item, slot) => slot === index ? selected : item) } : null);
+            }}>
             <option value="">空位</option>
             {game.carried.filter(item => item === id || !game.stage.includes(item)).map(item => <option key={item} value={item}>{animalsById[item].name}</option>)}
           </select> : <small>未解锁</small>}

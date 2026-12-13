@@ -1,4 +1,3 @@
-import { recordAcquisition } from '../state/runStatistics';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDismissCardInspection } from '../components/cards/CardInspection';
@@ -13,7 +12,7 @@ import { closeRecruitment } from '../mechanics/nightProgression';
 import { useGame } from '../state/GameContext';
 
 export function Recruit() {
-  const { game, update } = useGame();
+  const { game, transact, buyRecruitmentOffer } = useGame();
   const navigate = useNavigate();
   const { root, leaving, busy, purchase, startDrag, moveDrag, endDrag } = useOfferMotion();
   const offers = game.offers.filter(id => id === leaving || !game.owned.includes(id));
@@ -23,13 +22,12 @@ export function Recruit() {
   const originalOfferCount = useRef(game.offers.length);
 
   function removeOffer(id: string) {
-    update({ ...game, offers: game.offers.filter(offer => offer !== id) });
+    transact(session => ({ ...session, offers: session.offers.filter(offer => offer !== id) }));
   }
 
   function finishRecruitment() {
-    const next = closeRecruitment(game);
-    if (next === game) return;
-    update(next);
+    const next = transact(closeRecruitment);
+    if (!next) return;
     navigate(next.checkpoint, { replace: true });
   }
 
@@ -53,7 +51,7 @@ export function Recruit() {
             if (art) dismissInspection?.(art);
             return;
           }
-          purchase(card, () => update({ ...game, statistics: recordAcquisition(game, [id]), gold: game.gold - price, owned: [...game.owned, id] }), fromPointer);
+          purchase(card, () => { buyRecruitmentOffer(id); }, fromPointer);
         }
 
         return <AnimalCard key={id} animal={animal} liftOnHover leaving={moving} inspectable={!busy}

@@ -5,8 +5,7 @@ import { preloadRitualArt } from '../story/ritual/art';
 import { SummonScene } from '../story/summon/SummonScene';
 import { preloadSummonArt } from '../story/summon/art';
 import { ritualNight } from '../data/levels';
-import { clearPerformanceSnapshot, loadPerformanceSnapshot } from '../story/performance/objectiveSave';
-import { createObjectives, replaceLegacyObjectives, type NightObjective } from '../story/performance/objectives';
+import { createObjectives, replaceLegacyObjectives } from '../story/performance/objectives';
 import { TrainingScene } from '../story/training/TrainingScene';
 import { preloadTrainingArt } from '../story/training/art';
 import type { AudienceSeatId } from '../data/audienceSeats';
@@ -15,8 +14,7 @@ import { Navigate, useLocation, useNavigate, useOutletContext } from 'react-rout
 import type { HomeTransitionContext } from '../components/useHomeTransition';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
-import { startingGold } from '../data/economy';
-import { closeRecruitment, performanceBalance, settleNight } from '../mechanics/nightProgression';
+import { closeRecruitment, settleNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 import { actOne } from '../story/config';
@@ -48,11 +46,7 @@ export function ActOne() {
   const [trainingLeaving, setTrainingLeaving] = useState(false);
   const [trainingEntrance, setTrainingEntrance] = useState<{ path: string; ready: Promise<void> } | null>(null);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal, collectSoul, woundSacrificeDonor, completeSacrifice, buyTreatment, completeTreatment } = useGame();
-  const [resume] = useState(() => game.checkpoint === paths.performance ? loadPerformanceSnapshot(game) : null);
-  const [performanceIncome, setPerformanceIncome] = useState(resume?.state.income ?? 0);
-  const spentIncomeRef = useRef(resume?.spentIncome ?? 0);
-  const [spentIncome, setSpentIncome] = useState(resume?.spentIncome ?? 0);
+  const { game, audience, hasSave, update, transact, upgradeSeat, buyRecruitmentOffer, trainAnimal, collectSoul, woundSacrificeDonor, completeSacrifice, buyTreatment, completeTreatment } = useGame();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
@@ -86,24 +80,35 @@ export function ActOne() {
   useEffect(() => {
     if (directPerformance && hasSave && game.checkpoint === paths.performance &&
         (!game.performanceRunId || !savedObjectives || legacyObjectives)) {
-      update({
-        ...game, performanceRunId: game.performanceRunId ?? crypto.randomUUID(),
-        nightObjectives: { ...game.nightObjectives, [game.night]: replaceLegacyObjectives(game, savedObjectives ?? resume?.state.objectives ?? createObjectives(game)) },
+      transact(session => {
+        if (session.checkpoint !== paths.performance) return null;
+        const objectives = session.nightObjectives?.[session.night];
+        if (session.performanceRunId && objectives && !objectives.some(goal => goal.kind === 'calm')) return null;
+        return {
+          ...session, performanceRunId: session.performanceRunId ?? crypto.randomUUID(),
+          nightObjectives: { ...session.nightObjectives, [session.night]: replaceLegacyObjectives(session,
+            objectives ?? session.performance?.state?.objectives ?? createObjectives(session)) },
+        };
       });
     }
-  }, [directPerformance, game, hasSave, legacyObjectives, resume, savedObjectives, update]);
+  }, [directPerformance, game, hasSave, legacyObjectives, savedObjectives, transact]);
 
-  const finishPerformance = useCallback((income: number, objectives: NightObjective[], earnedGold: number) => {
+  const finishPerformance = useCallback((runId: string) => {
     if (nightSettled.current) return;
+    const next = transact(session => {
+      const state = session.performance?.state;
+      if (session.checkpoint !== paths.performance || session.performanceRunId !== runId || state?.phase !== 'complete') return null;
+      const { income, objectives, ledger } = state;
+      const success = objectives.length > 0 && objectives.every(goal => goal.complete);
+      const nightObjectives = { ...session.nightObjectives };
+      if (success) delete nightObjectives[session.night];
+      else nightObjectives[session.night] = objectives;
+      const settled = settleNight({ ...session, nightObjectives }, income, success, ledger.admission + ledger.reward);
+      return success ? settled : { ...settled, result: { success: false, income, actual: true, objectiveFailure: true } };
+    });
+    if (!next) return;
     nightSettled.current = true;
-    const success = objectives.length > 0 && objectives.every(goal => goal.complete);
-    const nightObjectives = { ...game.nightObjectives };
-    if (success) delete nightObjectives[game.night];
-    else nightObjectives[game.night] = objectives;
-    const next = settleNight({ ...game, performanceRunId: undefined, nightObjectives }, income, success, spentIncomeRef.current, earnedGold);
-    if (!success) {
-      update({ ...next, result: { success: false, income, actual: true, objectiveFailure: true } });
-      clearPerformanceSnapshot(game);
+    if (next.result?.objectiveFailure) {
       setPerformanceFailed(true);
       return;
     }
@@ -114,21 +119,13 @@ export function ActOne() {
         navigate(paths.merchant, { replace: true });
         await afterPaint();
       });
-      update(next);
-      clearPerformanceSnapshot(game);
       return;
     }
-    update(next);
-    clearPerformanceSnapshot(game);
     navigate(next.checkpoint, { replace: true });
-  }, [game, mapTransition, navigate, update]);
+  }, [mapTransition, navigate, transact]);
 
   function buySeat(id: AudienceSeatId) {
-    const advanced = upgradeSeat(id, performanceIncome - spentIncomeRef.current);
-    if (advanced === null) return false;
-    spentIncomeRef.current += advanced;
-    setSpentIncome(spentIncomeRef.current);
-    return true;
+    return !!game.performanceRunId && upgradeSeat(id, game.performanceRunId);
   }
 
   function select(id: string) {
@@ -137,7 +134,7 @@ export function ActOne() {
 
   function finish() {
     if (selected.length !== 3) return;
-    update({ ...createStarterSession(selected, startingGold), checkpoint: paths.map });
+    update({ ...createStarterSession(selected), checkpoint: paths.map });
     transition.begin();
   }
 
@@ -146,7 +143,8 @@ export function ActOne() {
     const assetsReady = Promise.all([preloadSelectionArt(), preloadProgramPortraits(game.owned)]);
     mapTransition.start(async () => {
       await assetsReady;
-      update({ ...game, mapTutorialComplete: true, checkpoint: paths.selection });
+      if (!transact(session => session.checkpoint === paths.map && !session.recruitmentPending
+        ? { ...session, mapTutorialComplete: true, checkpoint: paths.selection } : null)) return;
       navigate(paths.selection);
     });
   }
@@ -159,14 +157,20 @@ export function ActOne() {
       const blackHold = new Promise<void>(resolve => setTimeout(resolve, performanceTransition.hold));
       await Promise.all([assetsReady, afterPaint()]);
       nightSettled.current = false;
-      spentIncomeRef.current = 0;
-      setSpentIncome(0);
-      setPerformanceIncome(0);
-      const stage = game.stage.map(() => null);
-      update({
-        ...game, carried, stage, result: null, checkpoint: paths.performance, performanceRunId: crypto.randomUUID(),
-        nightObjectives: { ...game.nightObjectives, [game.night]: replaceLegacyObjectives({ ...game, carried }, savedObjectives ?? createObjectives({ ...game, carried })) },
+      const next = transact(session => {
+        if (session.checkpoint !== paths.selection) return null;
+        const roster = { ...session, carried };
+        const objectives = session.nightObjectives?.[session.night] ?? createObjectives(roster);
+        return {
+          ...roster, stage: session.stage.map(() => null), result: null, performance: undefined,
+          checkpoint: paths.performance, performanceRunId: crypto.randomUUID(),
+          nightObjectives: { ...session.nightObjectives, [session.night]: replaceLegacyObjectives(roster, objectives) },
+        };
       });
+      if (!next) {
+        setLeavingSelection(false);
+        return;
+      }
       navigate(paths.performance);
       await afterPaint();
       const images = document.querySelectorAll<HTMLImageElement>('.performance-scene img');
@@ -176,18 +180,20 @@ export function ActOne() {
   }
 
   function restartPerformance() {
-    const snapshot = loadPerformanceSnapshot(game)?.state;
-    const objectives = snapshot?.objectives ?? game.nightObjectives?.[game.night];
-    const income = snapshot?.income ?? performanceIncome;
-    const earned = snapshot ? snapshot.ledger.admission + snapshot.ledger.reward : income;
-    const settled = settleNight(game, income, false, spentIncomeRef.current, earned);
-    setPerformanceIncome(0);
-    spentIncomeRef.current = 0;
-    setSpentIncome(0);
-    update({
-      ...game, gold: settled.gold, statistics: settled.statistics, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID(),
-      nightObjectives: { ...game.nightObjectives, [game.night]: objectives ?? createObjectives(game) },
+    const next = transact(session => {
+      if (session.checkpoint !== paths.performance || session.performanceRunId !== game.performanceRunId) return null;
+      const state = session.performance?.state;
+      const income = state?.income ?? 0;
+      const earned = state ? state.ledger.admission + state.ledger.reward : 0;
+      const settled = settleNight(session, income, false, earned);
+      return {
+        ...settled, checkpoint: paths.performance, result: null,
+        stage: session.stage.map(() => null), performanceRunId: crypto.randomUUID(),
+        nightObjectives: { ...session.nightObjectives, [session.night]: state?.objectives ??
+          session.nightObjectives?.[session.night] ?? createObjectives(session) },
+      };
     });
+    if (!next) return;
     setPerformanceAttempt(attempt => attempt + 1);
     setMenu(null);
   }
@@ -212,20 +218,17 @@ export function ActOne() {
 
   function returnToMap() {
     setMenu(null);
-    update({ ...game, checkpoint: paths.map });
-    navigate(paths.map);
+    if (transact(session => session.checkpoint === paths.selection ? { ...session, checkpoint: paths.map } : null)) navigate(paths.map);
   }
 
   function finishMerchant() {
-    if (game.checkpoint !== paths.merchant) return;
-    const next = closeRecruitment(game);
-    if (next === game) return;
-    update(next);
+    const next = transact(session => session.checkpoint === paths.merchant ? closeRecruitment(session) : null);
+    if (!next) return;
     navigate(paths.map, { replace: true });
   }
 
   const owned = onMap ? game.owned : selected;
-  const hud = <StoryHud gold={directPerformance && game.checkpoint === paths.performance ? performanceBalance(game, performanceIncome, spentIncome) : onMap ? game.gold : startingGold} onMenu={next => {
+  const hud = <StoryHud newGamePreview={pathname === paths.actOne && !onMap} onMenu={next => {
     if (mapTransition.phase === 'clear' && !performanceFailed && !trainingEntrance && !trainingLeaving && !(directRitual && game.pendingSacrifice) && !(directDoctor && game.pendingTreatment)) setMenu(next);
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
@@ -234,12 +237,12 @@ export function ActOne() {
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && ((game.performanceRunId && savedObjectives && !legacyObjectives) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={!performanceFailed && !homeTransitionActive && menu === null && mapTransition.phase === 'clear'}
-      onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
+      onUpgradeSeat={buySeat} onFinish={finishPerformance} />}
     training={directDoctor ? <DoctorScene game={game} paused={menu !== null} buy={buyTreatment} heal={completeTreatment}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />
       : directRitual ? <RitualScene game={game} paused={menu !== null} wound={woundSacrificeDonor} sacrifice={completeSacrifice}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => {
-        if (game.checkpoint === paths.prep) update({ ...game, checkpoint: paths.map });
+        transact(session => session.checkpoint === paths.prep ? { ...session, checkpoint: paths.map } : null);
         navigate(paths.map, { replace: true });
       }} />
       : directSummon ? <SummonScene game={game} paused={menu !== null} collect={collectSoul}

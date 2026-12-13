@@ -1,3 +1,5 @@
+import { changeGold } from '../mechanics/gold';
+import { loadLegacyPerformanceSnapshot, type PerformanceRecord } from '../story/performance/objectiveSave';
 import { readRunStatistics, type RunStatistics } from './runStatistics';
 import type { NightObjective } from '../story/performance/objectives';
 import { removeDeadAnimals, type Injury } from '../mechanics/animalHealth';
@@ -16,6 +18,7 @@ export interface Session {
   audienceSeed?: number;
   completedNight?: number;
   performanceRunId?: string;
+  performance?: PerformanceRecord;
   nightObjectives?: Record<number, NightObjective[]>;
   recruitmentPending?: boolean;
   gold: number;
@@ -53,7 +56,7 @@ const checkpoints = new Set<string>([paths.map, paths.selection, paths.performan
 
 export function loadSession(): Session | null {
   try {
-    const save = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Session | null;
+    let save = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Session | null;
     if (!save || !Number.isInteger(save.night) || !levels[save.night - 1] ||
       !Number.isFinite(save.gold) || !checkpoints.has(save.checkpoint) ||
       ![save.owned, save.carried, save.stage, save.seats, save.popular, save.offers].every(Array.isArray) ||
@@ -61,6 +64,15 @@ export function loadSession(): Session | null {
       return null;
     }
     save.seats = normalizeAudienceSeats(save.seats);
+    if (save.checkpoint === paths.performance && !save.performance) {
+      const legacy = loadLegacyPerformanceSnapshot(save);
+      if (legacy) {
+        // Seat payments made from the old Session.gold have already been deducted.
+        const migrated = changeGold(save, legacy.state.income - legacy.spentIncome);
+        if (migrated) save = { ...migrated, performance: { state: legacy.state, seatSpending: 0 } };
+      }
+    }
+
     // Older saves can still contain the removed animal in a roster or shop.
     save.owned = save.owned.filter(id => id !== 'gecko');
     save.carried = save.carried.filter(id => id !== 'gecko');

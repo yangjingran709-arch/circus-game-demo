@@ -9,7 +9,7 @@ import { treatmentPrice } from '../data/economy';
 import { useGame } from '../state/GameContext';
 
 export function Animals() {
-  const { game, update } = useGame();
+  const { game, transact } = useGame();
   const [detail, setDetail] = useState<string | null>(null);
   const [healing, setHealing] = useState(false);
   return <Screen title="动物管理" subtitle={`已拥有 ${game.owned.length} 只动物。`}
@@ -20,7 +20,7 @@ export function Animals() {
       <p>{cardHealth(game, detail)} · {animalGrowth(game, detail)} 阶 · 演出技能：{animalsById[detail].skill}</p>
       <div data-healing={healing || undefined} onAnimationEnd={event => {
         if (event.animationName !== 'animal-bandage-out' || !healing) return;
-        update(healAnimal(game, detail));
+        transact(session => healAnimal(session, detail));
         setHealing(false);
       }}>
         <AnimalCard animal={animalsById[detail]} status={cardHealth(game, detail)} level={animalGrowth(game, detail)} />

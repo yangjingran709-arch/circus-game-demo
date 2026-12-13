@@ -1,3 +1,4 @@
+import { changeGold } from './gold';
 import { animals, animalsById } from '../data/animals';
 import { tierPrices } from '../data/economy';
 import { levels } from '../data/levels';
@@ -45,28 +46,25 @@ export function purchaseRecruitmentOffer(game: Session, id: string): Session {
   if (game.checkpoint !== paths.merchant || !game.recruitmentPending || !game.offers.includes(id) ||
       !canRecruitAnimal(game, id)) return game;
   const price = tierPrices[animalsById[id].tier].recruit;
-  if (game.gold < price) return game;
+  const paid = changeGold(game, -price);
+  if (!paid) return game;
 
-  const next = { ...game, statistics: recordAcquisition(game, [id]), gold: game.gold - price, owned: [...game.owned, id] };
+  const next = { ...paid, statistics: recordAcquisition(game, [id]), owned: [...game.owned, id] };
   return { ...next, offers: game.offers.filter(offer => canRecruitAnimal(next, offer)) };
 }
 
-export function performanceBalance(game: Session, income: number, spentIncome: number) {
-  return game.gold + income - spentIncome;
-}
-
-export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0, earnedGold = income): Session {
+// Audience receipts and purchases have already been posted to the wallet.
+export function settleNight(game: Session, income: number, success: boolean, earnedGold = income): Session {
   const level = levels[game.night - 1];
   const result = { success, income, actual: true } as const;
   const statistics = recordRunStatistic(game, 'earnedGold', earnedGold + (success ? level.reward : 0));
-  const gold = performanceBalance(game, income, spentIncome);
-  if (!success) return { ...game, gold, statistics, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
+  const { performance: _performance, performanceRunId: _run, ...closed } = game;
+  if (!success) return { ...closed, statistics, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
 
   const final = game.night === levels.length;
   const offers = final ? [] : recruitForNight(game);
   const settled: Session = {
-    ...game, statistics, result, offers,
-    gold: gold + level.reward,
+    ...(changeGold(closed, level.reward) ?? closed), statistics, result, offers,
     completedNight: game.night,
     recruitmentPending: offers.length > 0,
     checkpoint: final ? paths.final : paths.merchant,

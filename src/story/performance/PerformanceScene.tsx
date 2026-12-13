@@ -1,15 +1,15 @@
-import { performanceBalance } from '../../mechanics/nightProgression';
+import { changeGold } from '../../mechanics/gold';
+import { paths } from '../../routes/paths';
+import { useGame } from '../../state/GameContext';
 import { useStageIdleMotion } from './useStageIdleMotion';
 import { AudienceInfoPanel, AudiencePreferenceSummary } from './AudienceInfoPanel';
 import { audienceHeadClip } from './audienceHead';
 import { ObjectivePanel } from './ObjectivePanel';
-import { loadPerformanceSnapshot, savePerformanceSnapshot } from './objectiveSave';
-import type { NightObjective } from './objectives';
 import { animalGrowth } from '../../mechanics/training';
 import { seatUpgradePrice } from '../../data/economy';
 import { audienceSeatIds, type AudienceSeatId } from '../../data/audienceSeats';
 import { SeatUpgrade } from './SeatUpgrade';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimalCard } from '../../components/cards/AnimalCard';
 import { CardFan } from '../../components/cards/CardFan';
 import { animalCardSize } from '../../components/cards/cardLayout';
@@ -27,7 +27,7 @@ import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
 import { audiencePortraitBoxRatios, audiencePortraits, performanceArt as art } from './art';
 import { stagePatienceContext } from '../../mechanics/audiencePatience';
-import { createPerformance, patienceStepMs, updatePerformance } from './state';
+import { createPerformance, patienceStepMs, updatePerformance, type PerformanceState } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
 import { TutorialFrame } from '../map/MapTutorial';
 import { performanceTutorialLines, performanceTutorialPlacement } from './tutorial';
@@ -50,21 +50,29 @@ const badges = [
 const handCurve = { spread: 1.02, arc: 14, angle: 10 };
 const handHeight = selectionLayout.cards.width * referenceScale * animalCardSize.height / animalCardSize.width;
 
-export function PerformanceScene({ game, audience, interactive, onGameChange, onTutorialComplete, onIncome, onFinish, onUpgradeSeat, spentIncome }: {
+export function PerformanceScene({ game, audience, interactive, onFinish, onUpgradeSeat }: {
   game: Session;
   audience: NightAudience;
   interactive: boolean;
-  onGameChange: (next: Session) => void;
-  onTutorialComplete: () => void;
-  onIncome: (income: number) => void;
-  onFinish: (income: number, objectives: NightObjective[], earnedGold: number) => void;
+  onFinish: (runId: string) => void;
   onUpgradeSeat: (id: AudienceSeatId) => boolean;
-  spentIncome: number;
 }) {
-  const [resume] = useState(() => loadPerformanceSnapshot(game));
-  const startElapsedMs = resume?.state.elapsedMs ?? 0;
-  const [performance, dispatch] = useReducer(updatePerformance, { audience, seatCount, objectives: game.nightObjectives?.[game.night] ?? [] },
-    options => resume?.state ?? createPerformance(options));
+  const { transact } = useGame();
+  const [runId] = useState(game.performanceRunId);
+  const [startElapsedMs] = useState(game.performance?.state?.elapsedMs ?? 0);
+  const [performance, setPerformance] = useState(() => game.performance?.state ??
+    createPerformance({ audience, seatCount, objectives: game.nightObjectives?.[game.night] ?? [] }));
+  const advance = useCallback((apply: (state: PerformanceState, session: Session) => PerformanceState) => {
+    const saved = transact(session => {
+      if (!runId || session.performanceRunId !== runId || session.checkpoint !== paths.performance) return null;
+      const state = session.performance?.state ?? performance;
+      const next = apply(state, session);
+      if (next === state) return null;
+      const posted = changeGold(session, next.income - state.income);
+      return posted && { ...posted, performance: { state: next, seatSpending: session.performance?.seatSpending ?? 0 } };
+    });
+    if (saved?.performance?.state) setPerformance(saved.performance.state);
+  }, [performance, runId, transact]);
   const [hovered, setHovered] = useState<{ index: number; arrival: number } | null>(null);
   const hoveredSeat = hovered ? performance.seats[hovered.index] : undefined;
   const inspected = interactive && hoveredSeat?.status === 'seated' && hoveredSeat.arrival === hovered?.arrival
@@ -73,23 +81,18 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
     if (!inspected) setHovered(null);
   }, [inspected]);
 
-  const nextArrival = useRef(resume?.state.seats.filter(seat => seat.arrival > 0).length ?? 0);
-  const lastTick = useRef(startElapsedMs);
-  const runId = game.performanceRunId;
-  useEffect(() => {
-    if (runId) savePerformanceSnapshot(runId, performance, spentIncome);
-  }, [runId, performance, spentIncome]);
   const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
     const syncVisibility = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', syncVisibility);
     return () => document.removeEventListener('visibilitychange', syncVisibility);
   }, []);
-  useEffect(() => onIncome(performance.income), [onIncome, performance.income]);
   useEffect(() => {
-    if (performance.phase === 'complete') onFinish(performance.income, performance.objectives, performance.ledger.admission + performance.ledger.reward);
-  }, [onFinish, performance.phase, performance.income, performance.objectives, performance.ledger]);
-  const [tutorialVisible, setTutorialVisible] = useState(() => nextArrival.current > 0);
+    if (runId && performance.phase === 'complete') onFinish(runId);
+  }, [onFinish, performance.phase, runId]);
+  const [tutorialVisible, setTutorialVisible] = useState(() => performance.seats.some(seat => seat.arrival > 0));
+  const completeTutorial = () => transact(session => session.performanceRunId === runId
+    ? { ...session, performanceTutorialComplete: true } : null);
   const needsTutorial = game.performanceTutorialComplete !== true;
   const playing = interactive && !hidden && !needsTutorial;
 
@@ -98,12 +101,14 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
     const timer = window.setTimeout(() => {
       const profile = createNightAudience(game, '入夜').members.find(item => item.profile.group === '儿童')?.profile
         ?? { ...tutorialChild, preferences: [...tutorialChild.preferences], tagRequirements: [] };
-      dispatch({ type: 'audience-enter', night: game.night, seat: 0, profile, at: 0, upgraded: game.seats.includes(audienceSeatIds[0]) });
-      nextArrival.current = 1;
+      advance((state, session) => updatePerformance(state, {
+        type: 'audience-enter', night: session.night, seat: 0, profile, at: 0,
+        upgraded: session.seats.includes(audienceSeatIds[0]),
+      }));
       setTutorialVisible(true);
     }, 2000);
     return () => clearTimeout(timer);
-  }, [game, hidden, interactive, needsTutorial, tutorialVisible]);
+  }, [advance, game, hidden, interactive, needsTutorial, tutorialVisible]);
   const activeSeats = Math.min(audience.members.length, seatRows.length * seatColumns.length);
   const arrivalTimes = useMemo(() => audienceArrivalTimes(game.audienceSeed ?? 0, game.night, activeSeats),
     [game.audienceSeed, game.night, activeSeats]);
@@ -114,16 +119,22 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const cards = game.carried.map<SelectionCard>(id => ({ id, level: animalGrowth(game, id), status: cardHealth(game, id) }));
 
-  function applyHealthChange(next: Session, positions: Session['stage']) {
-    if (next === game) return;
-    const affected = Object.entries(next.injuries ?? {}).filter(([id, injury]) => injury !== game.injuries?.[id]);
+  function applyHealthChange(apply: (session: Session) => Session, positions: Session['stage']) {
+    let before = game;
+    const next = transact(session => {
+      if (session.performanceRunId !== runId || session.checkpoint !== paths.performance) return null;
+      before = session;
+      return apply(session);
+    });
+    if (!next) return;
+    const affected = Object.entries(next.injuries ?? {}).filter(([id, injury]) => injury !== before.injuries?.[id]);
     const deaths = new Map<number, SelectionCard>();
     const injuries = new Set<string>();
     for (const [id, injury] of affected) {
       if (injury.state === 'injured') injuries.add(id);
-      else if (game.injuries?.[id]?.state !== 'dead') {
+      else if (before.injuries?.[id]?.state !== 'dead') {
         const slot = positions.indexOf(id);
-        if (slot >= 0) deaths.set(slot, { id, level: animalGrowth(game, id), status: cardHealth(game, id) });
+        if (slot >= 0) deaths.set(slot, { id, level: animalGrowth(before, id), status: cardHealth(before, id) });
       }
     }
     if (deaths.size) setFallen(current => new Map([...current, ...deaths]));
@@ -132,11 +143,10 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setHits(new Set()), 520);
     }
-    onGameChange(next);
   }
 
   const drag = usePerformanceCards(level.stage.length, playing && performance.phase !== 'complete' && !hits.size && !fallen.size, game.stage,
-    positions => applyHealthChange(placeOnStage(game, positions), positions));
+    positions => applyHealthChange(session => placeOnStage(session, positions), positions));
   const stopCardIdle = useStageIdleMotion(drag.root,
     playing && performance.phase !== 'complete' && !hits.size && !fallen.size && !drag.flight, drag.stage);
   const cardsById = new Map(cards.map(card => [card.id, card]));
@@ -146,21 +156,28 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
     return card ? [card] : [];
   }), totals);
   const tick = useCallback((elapsedMs: number, _phase: ReturnType<typeof nightPhaseAt>, finished: boolean) => {
-    while (lastTick.current + patienceStepMs <= elapsedMs + 1e-7) {
-      const at = lastTick.current += patienceStepMs;
-      const phase = nightPhaseAt(game.night, at / (level.seconds * 1000));
-      while (nextArrival.current < arrivalTimes.length && at >= arrivalTimes[nextArrival.current]) {
-        const seat = nextArrival.current++;
-        const profile = createNightAudience(game, phase).members[seat].profile;
-        dispatch({ type: 'audience-enter', night: game.night, seat, profile, at, upgraded: game.seats.includes(audienceSeatIds[seat]) });
+    advance((previous, session) => {
+      if (previous.phase === 'complete') return previous;
+      let next = previous;
+      let arrival = previous.seats.filter(seat => seat.arrival > 0).length;
+      for (let at = previous.elapsedMs + patienceStepMs; at <= elapsedMs + 1e-7; at += patienceStepMs) {
+        const phase = nightPhaseAt(session.night, at / (level.seconds * 1000));
+        while (arrival < arrivalTimes.length && at >= arrivalTimes[arrival]) {
+          const seat = arrival++;
+          const profile = createNightAudience(session, phase).members[seat].profile;
+          next = updatePerformance(next, { type: 'audience-enter', night: session.night, seat, profile, at,
+            upgraded: session.seats.includes(audienceSeatIds[seat]) });
+        }
+        // Earlier events in this tick batch have not been posted to Session.gold yet.
+        const balance = session.gold + next.income - previous.income;
+        next = updatePerformance(next, { type: 'tick', at, stage, game: session, balance, phase });
       }
-      dispatch({ type: 'tick', at, stage, game, spentIncome, phase });
-    }
-    if (finished && !fallen.size && performance.phase !== 'complete') dispatch({ type: 'complete' });
-  }, [arrivalTimes, fallen.size, game, level.seconds, performance.phase, spentIncome, stage]);
+      return finished && !fallen.size ? updatePerformance(next, { type: 'complete' }) : next;
+    });
+  }, [advance, arrivalTimes, fallen.size, level.seconds, stage]);
   useEffect(() => {
     if (!playing || hits.size || fallen.size || drag.flight || performance.phase === 'complete') return;
-    applyHealthChange(burnMoth(game, lastTick.current), game.stage);
+    applyHealthChange(session => burnMoth(session, performance.elapsedMs), game.stage);
   });
 
   const waiting = cards.filter(card => !drag.stage.includes(card.id));
@@ -239,7 +256,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
           aria-label={`观众席 ${index + 1}${upgraded ? ' · 已升级' : index >= level.seats ? ' · 未解锁' : ''}`}>
           <SeatUpgrade x={x} y={y} rowLeft={seatColumns[0]} number={index + 1} upgraded={upgraded}
             eligible={interactive && index < level.seats && performance.phase !== 'complete'}
-            seatPrice={seatUpgradePrice(game.seats.length)} balance={performanceBalance(game, performance.income, spentIncome)} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
+            seatPrice={seatUpgradePrice(game.seats.length)} balance={game.gold} onUpgrade={() => onUpgradeSeat(audienceSeatIds[index])} />
           {seat.patience !== null && <AudienceArrival key={`${seat.arrival}:${seat.status}`} at={[x, y, 190]}
             name={seat.planned?.name} patience={seat.patience} leaving={seat.status === 'leaving'} paused={!interactive || hidden}>
             {portrait
@@ -275,6 +292,6 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
     </div>
     {drag.image}
     {needsTutorial && tutorialVisible && <TutorialFrame paused={!interactive} lines={performanceTutorialLines}
-      placement={performanceTutorialPlacement} label="推进演出教学" dismissible onComplete={onTutorialComplete} />}
+      placement={performanceTutorialPlacement} label="推进演出教学" dismissible onComplete={completeTutorial} />}
   </div>;
 }

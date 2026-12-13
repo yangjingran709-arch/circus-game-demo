@@ -1,3 +1,4 @@
+import { changeGold } from './gold';
 import { recordRunStatistic } from '../state/runStatistics';
 import { animalCounters, mothSelfBurn, soulEligibleAnimals } from '../data/animalFears';
 import { animalsById, type AnimalStatus } from '../data/animals';
@@ -65,14 +66,15 @@ export function canTreatAnimal(game: Session, id: string) {
 }
 
 export function beginTreatment(game: Session, id: string): Session {
-  if (game.pendingTreatment || !canTreatAnimal(game, id) || game.gold < treatmentPrice) return game;
-  return { ...game, gold: game.gold - treatmentPrice, pendingTreatment: id };
+  if (game.pendingTreatment || !canTreatAnimal(game, id)) return game;
+  const paid = changeGold(game, -treatmentPrice);
+  return paid ? { ...paid, pendingTreatment: id } : game;
 }
 
 export function finishTreatment(game: Session, id: string): Session {
   if (game.pendingTreatment !== id) return game;
   const { pendingTreatment: _pending, ...rest } = game;
-  if (!canTreatAnimal(game, id)) return { ...rest, gold: game.gold + treatmentPrice };
+  if (!canTreatAnimal(game, id)) return changeGold(rest, treatmentPrice) ?? rest;
   const injuries = { ...game.injuries };
   delete injuries[id];
   return { ...rest, statistics: recordRunStatistic(game, 'healing'), injuries };
