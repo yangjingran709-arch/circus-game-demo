@@ -82,27 +82,18 @@
 .map-progress p:first-of-type { top: 29%; }
 .map-progress p:last-of-type { top: 59%; }
 
-.map-training-label {
+.map-feature-label {
   position: absolute;
-  left: 50%;
-  top: 73%;
   transform: translate(-50%, -50%);
   text-align: center;
-  color: #36322a;
+  color: #000;
   font-size: 23px;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
+  visibility: hidden;
   pointer-events: none;
 }
 
-.map-objective-failure {
-  position: absolute;
-  top: 116px;
-  left: 72px;
-  z-index: 3;
-  margin: 0;
-  padding: 8px 15px;
-  background: #f8edd1;
-  color: #562728;
-  pointer-events: none;
-}
+.map-feature:not(:disabled):is(:hover, :focus-visible) > .map-feature-label { visibility: visible; }
+.map-feature:not(:disabled):active > .map-feature-label { translate: 0 2px; }

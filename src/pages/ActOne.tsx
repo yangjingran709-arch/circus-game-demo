@@ -16,7 +16,7 @@ import type { HomeTransitionContext } from '../components/useHomeTransition';
 import { ActionLink, Button, Modal } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { startingGold } from '../data/economy';
-import { closeRecruitment, settleNight } from '../mechanics/nightProgression';
+import { closeRecruitment, performanceBalance, settleNight } from '../mechanics/nightProgression';
 import { paths } from '../routes/paths';
 import { useGame } from '../state/GameContext';
 import { actOne } from '../story/config';
@@ -176,12 +176,16 @@ export function ActOne() {
   }
 
   function restartPerformance() {
-    const objectives = loadPerformanceSnapshot(game)?.state.objectives ?? game.nightObjectives?.[game.night];
+    const snapshot = loadPerformanceSnapshot(game)?.state;
+    const objectives = snapshot?.objectives ?? game.nightObjectives?.[game.night];
+    const income = snapshot?.income ?? performanceIncome;
+    const earned = snapshot ? snapshot.ledger.admission + snapshot.ledger.reward : income;
+    const settled = settleNight(game, income, false, spentIncomeRef.current, earned);
     setPerformanceIncome(0);
     spentIncomeRef.current = 0;
     setSpentIncome(0);
     update({
-      ...game, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID(),
+      ...game, gold: settled.gold, statistics: settled.statistics, stage: game.stage.map(() => null), performanceRunId: crypto.randomUUID(),
       nightObjectives: { ...game.nightObjectives, [game.night]: objectives ?? createObjectives(game) },
     });
     setPerformanceAttempt(attempt => attempt + 1);
@@ -221,7 +225,7 @@ export function ActOne() {
   }
 
   const owned = onMap ? game.owned : selected;
-  const hud = <StoryHud gold={directPerformance && (game.checkpoint === paths.performance || performanceFailed) ? game.gold + performanceIncome - spentIncome : onMap ? game.gold : startingGold} onMenu={next => {
+  const hud = <StoryHud gold={directPerformance && game.checkpoint === paths.performance ? performanceBalance(game, performanceIncome, spentIncome) : onMap ? game.gold : startingGold} onMenu={next => {
     if (mapTransition.phase === 'clear' && !performanceFailed && !trainingEntrance && !trainingLeaving && !(directRitual && game.pendingSacrifice) && !(directDoctor && game.pendingTreatment)) setMenu(next);
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
@@ -249,7 +253,6 @@ export function ActOne() {
         setTrainingEntrance(null);
         navigate(trainingEntrance.path);
       }}>
-      {game.result?.objectiveFailure && <p role="status" className="map-objective-failure">本夜目标未全部完成，请重试。</p>}
       <MapChapter paused={menu !== null || mapTransition.phase !== 'clear' || !!trainingEntrance} currentDay={game.night}
         completedNight={completedNight} tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection}
         onRitual={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.ritual, ready: preloadRitualArt() }); }}

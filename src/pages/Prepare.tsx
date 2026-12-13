@@ -23,7 +23,7 @@ export function Prepare() {
     });
   }
 
-  return <Screen title="演出准备" subtitle={`目标 ${level.target} 金币 · ${level.seconds} 秒 · 流行技能：${game.popular.join(' / ') || '暂无'}`}
+  return <Screen title="演出准备" subtitle={`经营收入参考 ${level.target} 金币 · ${level.seconds} 秒 · 流行技能：${game.popular.join(' / ') || '暂无'}`}
     footer={<><ActionLink to={paths.briefing}>关卡情报</ActionLink><ActionLink to={paths.animals}>动物管理</ActionLink>
       {level.night >= ritualNight && <ActionLink to={paths.ritual}>召唤与献祭</ActionLink>}
       <Button primary onClick={() => {

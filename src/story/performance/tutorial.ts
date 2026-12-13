@@ -9,11 +9,11 @@ export const performanceTutorialLines = [
   '演出合观众口味，它就会正向推进。',
   '反之就会负向推进。',
   '任意一边满格后，观众会离场。',
-  '正向的一侧满格，才会赚到钱。',
-  '你可以通过点击观众头像查看信息。',
+  '正向的一侧满格，观众离场时会给打赏。',
+  '悬停在观众头像上可以查看信息。',
   '要时刻注意右边的钟。',
   '指针转一圈，这一夜就结束了。',
-  '想办法赚够每晚的目标，祝你好运。',
+  '本夜结束前，完成右侧列出的全部目标。',
 ] as const;
 
 export function performanceTutorialPlacement(line: number): Placement {

@@ -14,7 +14,7 @@ export function Briefing() {
       <Button primary onClick={() => { update({ ...game, checkpoint: paths.prep }); navigate(paths.prep); }}>演出准备 →</Button></>}>
     <div className="split">
       <Panel title="本夜目标">
-        <div className="stat-number">{level.target.toLocaleString('zh-CN')}<small>金币净收入</small></div>
+        <div className="stat-number">{level.target.toLocaleString('zh-CN')}<small>金币收入参考，通关以右侧演出目标为准</small></div>
         <dl className="facts"><div><dt>演出时长</dt><dd>{level.seconds} 秒</dd></div><div><dt>通关奖励</dt><dd>{level.reward} 金币</dd></div>
           <div><dt>开放场地</dt><dd>{level.stage.length} 个演出位 / {level.seats} 个观众席</dd></div>
           <div><dt>流行技能</dt><dd>{game.popular.join(' · ') || '暂无'}</dd></div></dl>

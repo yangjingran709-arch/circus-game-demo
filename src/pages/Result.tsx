@@ -3,7 +3,7 @@ import { Screen } from '../components/Layout';
 import { Button, Panel, Placeholder } from '../components/UI';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
-import { objectiveText } from '../story/performance/objectives';
+import { objectiveKey, objectiveText } from '../story/performance/objectives';
 import { useGame } from '../state/GameContext';
 
 export function Result() {
@@ -20,7 +20,7 @@ export function Result() {
         navigate(paths.selection, { replace: true });
       }}>重试本夜</Button>}>
       <Panel title="本夜目标">
-        <ul>{objectives.map(goal => <li key={goal.kind}>{objectiveText(goal)} · {goal.complete ? '已完成' : '未完成'}</li>)}</ul>
+        <ul>{objectives.map(goal => <li key={objectiveKey(goal)}>{objectiveText(goal)}</li>)}</ul>
         <p>重试时保留本夜的目标和已完成的进度。</p>
       </Panel>
     </Screen>;
@@ -32,7 +32,7 @@ export function Result() {
     <div className="split">
       <Panel title="当夜经营净收入">
         <div className="stat-number">{income.toLocaleString('zh-CN')}<small>{actual ? '金币' : '金币 · 演示值'}</small></div>
-        <dl className="facts"><div><dt>收入目标</dt><dd>{level.target} 金币</dd></div>
+        <dl className="facts"><div><dt>经营收入参考</dt><dd>{level.target} 金币</dd></div>
           <div><dt>任务完成情况</dt><dd>{success ? '已达标' : '未达标'}</dd></div>
           <div><dt>通关奖励（配置值）</dt><dd>{success ? level.reward : 0} 金币</dd></div></dl>
         {!actual && <p>演示收入与奖励仅供查看，招募与座椅体验使用当前余额。</p>}

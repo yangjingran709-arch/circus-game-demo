@@ -126,9 +126,45 @@ export function advanceObjectives(
   });
 }
 
+export function describeObjective(goal: NightObjective) {
+  const progress = `${goal.progress}/${goal.target}`;
+  const status = goal.kind === 'calm' ? '已停用' : goal.complete ? '已完成' : '未完成';
+
+  switch (goal.kind) {
+    case 'gold':
+      return {
+        name: '累计获得金币', condition: `本夜从观众处累计赚取 ${goal.target} 金币`,
+        detail: '观众入场费和满意离场打赏计入累计收入。消费和失窃不减少此目标的进度。',
+        progress, status,
+      };
+    case 'admitted':
+      return {
+        name: '观众入场', condition: `本夜让 ${goal.target} 名观众入座`,
+        detail: '观众完成入座即计数，同一座位后续入座的观众也会计入。',
+        progress, status,
+      };
+    case 'satisfied':
+      return {
+        name: '满意离场', condition: `本夜让 ${goal.target} 名观众耐心达 +100 后离场`,
+        detail: '观众的耐心条正向充满后离场才计数。负向满格离场不计。',
+        progress, status,
+      };
+    case 'audience': {
+      const levelHint = goal.audience === '批评家' ? '，且至少一名符合偏好的演员达到 3 阶'
+        : goal.audience === '国王' ? '，且至少一名符合偏好的演员达到 2 阶' : '';
+      return {
+        name: challengeFor(goal.audience)?.label ?? goal.audience,
+        condition: `本夜让 ${goal.target} 名${goal.audience}耐心达 +100 并付费离场`,
+        detail: `悬停在观众头像上查看偏好，安排符合偏好的演员上场${levelHint}。只计入付费离场的${goal.audience}。`,
+        progress, status,
+      };
+    }
+    case 'calm':
+      return { name: '旧版耐心挑战', condition: '旧存档中的目标，已停用。', detail: '', progress, status };
+  }
+}
+
 export function objectiveText(goal: NightObjective) {
-  if (goal.kind === 'calm') return '';
-  if (goal.kind === 'audience') return `${challengeFor(goal.audience)?.label ?? goal.audience} ${goal.progress}/${goal.target}`;
-  const label = goal.kind === 'gold' ? '累计获得金币' : goal.kind === 'admitted' ? '观众入场' : '满意离场';
-  return `${label} ${goal.progress}/${goal.target}`;
+  const { name, condition, detail, progress, status } = describeObjective(goal);
+  return `${name} · ${condition} · ${progress} · ${status}${detail ? `。 ${detail}` : ''}`;
 }

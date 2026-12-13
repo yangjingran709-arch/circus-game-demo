@@ -56,17 +56,22 @@ export function purchaseRecruitmentOffer(game: Session, id: string, random = Mat
   return { ...next, offers: fillOffers(next, remaining, random, false) };
 }
 
+export function performanceBalance(game: Session, income: number, spentIncome: number) {
+  return game.gold + income - spentIncome;
+}
+
 export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0, earnedGold = income): Session {
   const level = levels[game.night - 1];
   const result = { success, income, actual: true } as const;
   const statistics = recordRunStatistic(game, 'earnedGold', earnedGold + (success ? level.reward : 0));
-  if (!success) return { ...game, statistics, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
+  const gold = performanceBalance(game, income, spentIncome);
+  if (!success) return { ...game, gold, statistics, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
 
   const final = game.night === levels.length;
   const offers = final ? [] : recruitForNight(game);
   const settled: Session = {
     ...game, statistics, result, offers,
-    gold: game.gold + income - spentIncome + level.reward,
+    gold: gold + level.reward,
     completedNight: game.night,
     recruitmentPending: offers.length > 0,
     checkpoint: final ? paths.final : paths.merchant,
