@@ -1,7 +1,8 @@
 .doctor-patient { position: absolute; z-index: 1; }
 .doctor-table { z-index: 2; }
 .doctor-drop-zone[data-drop-target] + .doctor-table { filter: brightness(1.08); }
-.doctor-bottle, .doctor-drop { z-index: 3; }
+.doctor-drop { z-index: 3; }
+.doctor-bottle { z-index: 4; }
 .doctor-scene .doctor-drop { overflow: hidden; visibility: hidden; }
 .doctor-error { position: absolute; left: 1350px; top: 767px; }
 .doctor-buy:disabled { opacity: .75; }
