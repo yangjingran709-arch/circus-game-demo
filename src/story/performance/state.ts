@@ -65,6 +65,7 @@ function admit(seat: AudienceSeat, profile: AudienceMember, at: number, upgraded
 export function updatePerformance(state: PerformanceState, event: PerformanceEvent): PerformanceState {
   if (state.phase === 'complete') return state;
   if (event.type === 'complete') {
+    if (!state.objectives.length || state.objectives.some(goal => !goal.complete)) return { ...state, phase: 'complete' };
     return { ...state, phase: 'complete', seats: state.seats.map(seat => ({
       ...seat, planned: null, status: 'departed', patience: null,
     })) };

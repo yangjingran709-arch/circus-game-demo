@@ -1,0 +1,40 @@
+.performance-failure {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  animation: performance-failure-blur 300ms ease-out both;
+}
+
+.performance-failure-banner {
+  animation: performance-failure-unfold 1450ms cubic-bezier(.2,.7,.3,1) 140ms both;
+}
+
+.performance-failure-banner h2 {
+  position: absolute;
+  left: 51%;
+  top: 36%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: #36322a;
+  font: 700 68px/1.1 'Act One KuaiLe', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+  white-space: nowrap;
+}
+
+@keyframes performance-failure-blur {
+  from { backdrop-filter: blur(0); }
+  to { backdrop-filter: blur(5px); }
+}
+
+@keyframes performance-failure-unfold {
+  from { clip-path: inset(0 50%); }
+  36%, to { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-failure { animation-duration: 1ms; }
+  .performance-failure-banner {
+    animation-delay: 0ms;
+    animation-duration: 950ms;
+    animation-timing-function: step-start;
+  }
+}
