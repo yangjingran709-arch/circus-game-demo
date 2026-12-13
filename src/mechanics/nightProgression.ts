@@ -17,16 +17,12 @@ export function canRecruitAnimal(game: Session, id: string) {
 }
 
 export function recruitForNight(game: Session, random = Math.random): string[] {
-  return fillOffers(game, [], random, true);
-}
-
-function fillOffers(game: Session, remaining: string[], random: () => number, initial: boolean): string[] {
   if (game.night >= levels.length) return [];
   const weights = recruitmentWeights[Math.floor((game.night - 1) / 2)];
   const ownedSkills = new Set(game.owned.map(id => animalsById[id]?.skill));
-  const pool = animals.filter(animal => canRecruitAnimal(game, animal.id) && !remaining.includes(animal.id));
-  const offers = [...remaining];
-  const count = initial ? levels[game.night - 1].shopSize : remaining.length + 1;
+  const pool = animals.filter(animal => canRecruitAnimal(game, animal.id));
+  const offers: string[] = [];
+  const count = levels[game.night - 1].shopSize;
 
   function draw(candidates: typeof animals) {
     const tiers = weights.flatMap((weight, tier) =>
@@ -40,20 +36,19 @@ function fillOffers(game: Session, remaining: string[], random: () => number, in
   }
 
   const newSkills = pool.filter(animal => weights[animal.tier] > 0 && !ownedSkills.has(animal.skill));
-  if (initial && game.night <= 3 && newSkills.length) draw(newSkills);
+  if (game.night <= 3 && newSkills.length) draw(newSkills);
   while (offers.length < count && pool.length) draw(pool);
   return offers;
 }
 
-export function purchaseRecruitmentOffer(game: Session, id: string, random = Math.random): Session {
+export function purchaseRecruitmentOffer(game: Session, id: string): Session {
   if (game.checkpoint !== paths.merchant || !game.recruitmentPending || !game.offers.includes(id) ||
       !canRecruitAnimal(game, id)) return game;
   const price = tierPrices[animalsById[id].tier].recruit;
   if (game.gold < price) return game;
 
   const next = { ...game, statistics: recordAcquisition(game, [id]), gold: game.gold - price, owned: [...game.owned, id] };
-  const remaining = game.offers.filter(offer => canRecruitAnimal(next, offer));
-  return { ...next, offers: fillOffers(next, remaining, random, false) };
+  return { ...next, offers: game.offers.filter(offer => canRecruitAnimal(next, offer)) };
 }
 
 export function performanceBalance(game: Session, income: number, spentIncome: number) {

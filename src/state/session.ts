@@ -75,7 +75,8 @@ export function loadSession(): Session | null {
       return null;
     }
     save.completedNight ??= save.result?.success ? save.night : save.night - 1;
-    if (save.checkpoint === paths.result) {
+    const fromLegacyResult = save.checkpoint === paths.result;
+    if (fromLegacyResult) {
       save.checkpoint = save.result?.success
         ? (save.night === levels.length ? paths.final : paths.merchant)
         : paths.map;
@@ -103,10 +104,13 @@ export function loadSession(): Session | null {
     if (!cleaned.result?.success) return { ...cleaned, checkpoint: paths.map, recruitmentPending: false, offers: [] };
     if (cleaned.night === levels.length) return { ...cleaned, checkpoint: paths.final, recruitmentPending: false, offers: [] };
     const offers = cleaned.offers.filter(id => canRecruitAnimal(cleaned, id));
-    const available = offers.length ? offers : recruitForNight(cleaned);
-    return available.length
-      ? { ...cleaned, offers: available, recruitmentPending: true }
-      : closeRecruitment({ ...cleaned, offers: [], recruitmentPending: true });
+    // Only a legacy result that has never opened the shop needs an initial draw.
+    if (fromLegacyResult && !offers.length) {
+      const initialOffers = recruitForNight(cleaned);
+      if (!initialOffers.length) return closeRecruitment({ ...cleaned, offers: [], recruitmentPending: true });
+      return { ...cleaned, offers: initialOffers, recruitmentPending: true };
+    }
+    return { ...cleaned, offers, recruitmentPending: true };
   } catch {
     return null;
   }
