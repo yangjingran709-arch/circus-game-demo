@@ -27,7 +27,6 @@
 }
 .training-hand[data-card-return-zone] { top: 73%; }
 .training-hand .selection-card-queue { top: calc(-1080px * .73); }
-.training-hand .selection-hand { left: 604px; top: 821px; }
 
 @keyframes training-map-down { to { transform: translateY(100%); } }
 @keyframes training-slide-left { from { transform: translateX(-100%); } }

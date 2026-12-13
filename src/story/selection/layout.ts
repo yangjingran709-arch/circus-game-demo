@@ -9,7 +9,7 @@ export const selectionLayout = {
   slotColumns: [651, 831, 1007, 1187, 1374],
   slotRows: [425, 589],
   slotWidth: 126,
-  cards: { width: 306, inset: 24, first: 973, last: 1695, top: 817, rowPaddingTop: 8, normalStep: 184, paperWidth: 168 },
+  cards: { width: 306, inset: 24, normalStep: 184 },
 } as const;
 
 export const selectionMotion = { fadeOut: 320, fadeIn: 340, panels: 440, cards: 550 } as const;

@@ -83,12 +83,18 @@ export function TrainingScene({ game, paused, train, leaving, onReturn, onExit }
     if (exits.current.size === 2) onExit();
   }
   const { visibleText, complete, finish } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !ready || paused || leaving);
-  const cards = trainingRoster(game).map<SelectionCard>(animalId => ({
+  const eligible = trainingRoster(game);
+  const cards = eligible.map<SelectionCard>(animalId => ({
     id: animalId, level: animalGrowth(game, animalId), status: '健康',
   }));
-  const placed: SelectionCard | undefined = id && game.owned.includes(id)
+  const canKeepSelection = !!id && (!!upgrade || eligible.includes(id));
+  const placed: SelectionCard | undefined = id && canKeepSelection
     ? { id, level: upgrade?.from ?? animalGrowth(game, id), status: '健康' } : undefined;
   const price = upgrade?.price ?? (placed ? trainingPrice(game, placed.id) : null);
+
+  useEffect(() => {
+    if (id && !canKeepSelection) setId(null);
+  }, [id, canKeepSelection]);
 
   function confirmTraining() {
     if (!placed || price === null || locked || !train(placed.id, placed.level)) return;

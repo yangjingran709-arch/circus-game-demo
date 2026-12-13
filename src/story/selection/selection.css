@@ -7,7 +7,7 @@
 .selection-scene { isolation: isolate; }
 .selection-program-layer { z-index: 1; }
 .selection-vendor-layer { z-index: 2; }
-.selection-card-queue { z-index: 3; isolation: isolate; }
+.selection-card-queue { z-index: 3; isolation: isolate; overflow: clip; }
 .selection-panel { animation: var(--selection-panel-motion) var(--selection-panel-duration) cubic-bezier(.2,.65,.35,1) both; }
 .selection-vendor { --selection-panel-motion: selection-vendor-in; }
 .selection-program { --selection-panel-motion: selection-program-in; }
@@ -37,9 +37,6 @@
 .selection-card-queue { animation: selection-cards-in var(--selection-card-duration) cubic-bezier(.2,.65,.35,1) both; }
 .selection-hand {
   position: absolute;
-  left: 885px;
-  right: 48px;
-  top: 806px;
 }
 /* Keep the hit area under the pointer while the face lifts. */
 .selection-card-queue[data-ready="true"]:not([data-drag-active="true"]) [data-fan-card]::before {

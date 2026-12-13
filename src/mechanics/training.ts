@@ -15,7 +15,10 @@ export function canTrain(game: Session, id: string): boolean {
 
 export function trainingRoster(game: Session): string[] {
   // Keep the acquisition order in the save, including after a card returns from the stage.
-  return [...new Set(game.owned)].filter(id => canTrain(game, id));
+  return [...new Set(game.owned)].filter(id => {
+    const price = trainingPrice(game, id);
+    return price !== null && game.gold >= price;
+  });
 }
 
 export function trainingPrice(game: Session, id: string): number | null {

@@ -152,7 +152,9 @@ function InspectionPanel({ panel, entry, keep, closeSoon, dismiss }: Pick<Inspec
     '--inspection-easing': cardPresentation.easing,
   } as CSSProperties}>
     {position.width > 0 && <div className="card-inspection-composition" key={entry.animalId}>
-      <div className="card-inspection-card" aria-hidden="true" style={{ rotate: position.angle }}
+      <div className="card-inspection-card" aria-hidden="true"
+        data-straighten={anchor.dataset.inspectionStraighten}
+        style={{ '--inspection-rest-angle': position.angle } as CSSProperties}
         data-shifted={position.shift > 0 || undefined}
         onPointerEnter={keep} onPointerLeave={() => closeSoon(anchor)}
         onPointerDown={event => {

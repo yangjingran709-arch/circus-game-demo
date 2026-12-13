@@ -4,7 +4,7 @@ import { AnimalCard } from './AnimalCard';
 import { cardPresentation, fanLayout } from './cardArrangement';
 import { animalCardSize } from './cardLayout';
 
-export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, hits, compact = false, interactive = true, inspectionInset, onGrab }: {
+export function CardFan({ animals, height = cardPresentation.cardHeight, curve, exposure, leftInFront = false, dragging, hits, compact = false, interactive = true, inspectionInset, straightenOnHover = false, onGrab }: {
   animals: Array<{ id: string; status?: AnimalStatus; level?: Growth }>;
   height?: number;
   exposure?: number;
@@ -14,6 +14,7 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
   compact?: boolean;
   interactive?: boolean;
   inspectionInset?: number;
+  straightenOnHover?: boolean;
   onGrab?: (event: PointerEvent<HTMLElement>, id: string) => void;
   curve?: Parameters<typeof fanLayout>[3];
 }) {
@@ -41,6 +42,7 @@ export function CardFan({ animals, height = cardPresentation.cardHeight, curve, 
       const order = ordered.findIndex(card => card.id === id);
       return <AnimalCard key={id} animalId={id} level={level} status={status} scale={handScale} liftOnHover
         inspectable={interactive && !dragging} data-inspection-canvas-inset={inspectionInset} data-injury-hit={hits?.has(id) || undefined} data-fan-card={id} data-dragging={dragging === id || undefined}
+        data-inspection-straighten={straightenOnHover || undefined}
         onPointerDown={interactive && onGrab ? (event => onGrab(event, id)) : undefined}
         style={{
           left: `calc(50% + ${x - handCardWidth / 2}px)`,
