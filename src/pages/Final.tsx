@@ -1,19 +1,51 @@
-import { Screen } from '../components/Layout';
-import { ActionLink, Panel, Placeholder } from '../components/UI';
-import { levels } from '../data/levels';
-import { paths } from '../routes/paths';
+import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+import settlement from '../assets/story/final/settlement.webp';
+import background from '../assets/story/selection/background.jpg';
+import type { HomeTransitionContext } from '../components/useHomeTransition';
+import { animals } from '../data/animals';
 import { useGame } from '../state/GameContext';
+import { readRunStatistics } from '../state/runStatistics';
+import './final.css';
+
+const format = new Intl.NumberFormat('en-US');
 
 export function Final() {
   const { game } = useGame();
-  return <Screen title="最终结算" subtitle="十五夜演出已结束。确认新的初始阵容后将开启新档。"
-    footer={<><ActionLink to={paths.home}>返回主页</ActionLink><ActionLink primary to={paths.start}>重新开始 →</ActionLink></>}>
-    <div className="split">
-      <Panel title="马戏团谢幕">
-        <div className="stat-number">{levels.length}<small>夜已通关</small></div>
-        <dl className="facts"><div><dt>剩余金币</dt><dd>{game.gold}</dd></div><div><dt>已升级座椅</dt><dd>{game.seats.length} 席</dd></div><div><dt>已拥有动物</dt><dd>{game.owned.length} 只</dd></div></dl>
-      </Panel>
-      <Panel><Placeholder label="最终谢幕背景美术" className="fill-placeholder" /></Panel>
-    </div>
-  </Screen>;
+  const { returnToHome, homeTransitionActive } = useOutletContext<HomeTransitionContext>();
+  const [arrived, setArrived] = useState(false);
+  const { earnedGold, training, healing, summoning, sacrifice, acquired } = readRunStatistics(game);
+  const rows = [
+    ['累计获得金币', format.format(earnedGold)],
+    ['训练次数', `${format.format(training)} 次`],
+    ['治疗次数', `${format.format(healing)} 次`],
+    ['召唤 / 献祭次数', `${format.format(summoning)} / ${format.format(sacrifice)} 次`],
+    ['获得动物数量', `${acquired.length} / ${animals.length}`],
+  ];
+
+  useEffect(() => {
+    if (!arrived || homeTransitionActive) return;
+    function continueOnSpace(event: KeyboardEvent) {
+      if (event.code !== 'Space') return;
+      event.preventDefault();
+      if (!event.repeat) returnToHome();
+    }
+    window.addEventListener('keydown', continueOnSpace);
+    return () => window.removeEventListener('keydown', continueOnSpace);
+  }, [arrived, homeTransitionActive, returnToHome]);
+
+  return <main className="final-scene" tabIndex={-1}>
+    <img className="final-backdrop" src={background} alt="" />
+    <section className="final-settlement" aria-labelledby="final-title"
+      onAnimationEnd={event => {
+        if (event.target === event.currentTarget && event.animationName === 'final-settlement-enter') setArrived(true);
+      }}>
+      <img className="final-frame" src={settlement} alt="" />
+      <h1 id="final-title">精彩的演出！</h1>
+      {arrived && <dl className="final-statistics">
+        {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>}
+    </section>
+    {arrived && <p className="final-continue">点击空格键继续</p>}
+  </main>;
 }

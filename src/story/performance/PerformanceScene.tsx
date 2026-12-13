@@ -56,7 +56,7 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   onGameChange: (next: Session) => void;
   onTutorialComplete: () => void;
   onIncome: (income: number) => void;
-  onFinish: (income: number, objectives: NightObjective[]) => void;
+  onFinish: (income: number, objectives: NightObjective[], earnedGold: number) => void;
   onUpgradeSeat: (id: AudienceSeatId) => boolean;
   spentIncome: number;
 }) {
@@ -86,8 +86,8 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
   }, []);
   useEffect(() => onIncome(performance.income), [onIncome, performance.income]);
   useEffect(() => {
-    if (performance.phase === 'complete') onFinish(performance.income, performance.objectives);
-  }, [onFinish, performance.phase, performance.income, performance.objectives]);
+    if (performance.phase === 'complete') onFinish(performance.income, performance.objectives, performance.ledger.admission + performance.ledger.reward);
+  }, [onFinish, performance.phase, performance.income, performance.objectives, performance.ledger]);
   const [tutorialVisible, setTutorialVisible] = useState(() => nextArrival.current > 0);
   const needsTutorial = game.performanceTutorialComplete !== true;
   const playing = interactive && !hidden && !needsTutorial;

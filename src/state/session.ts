@@ -1,3 +1,4 @@
+import { readRunStatistics, type RunStatistics } from './runStatistics';
 import type { NightObjective } from '../story/performance/objectives';
 import { removeDeadAnimals, type Injury } from '../mechanics/animalHealth';
 import { normalizeAudienceSeats, type AudienceSeatId } from '../data/audienceSeats';
@@ -11,6 +12,7 @@ import { paths } from '../routes/paths';
 export type Checkpoint = typeof paths.map | typeof paths.selection | typeof paths.performance | typeof paths.briefing | typeof paths.prep | typeof paths.result | typeof paths.merchant | typeof paths.recruit | typeof paths.final;
 export interface Session {
   night: number;
+  statistics?: RunStatistics;
   audienceSeed?: number;
   completedNight?: number;
   performanceRunId?: string;
@@ -36,6 +38,7 @@ export interface Session {
 
 export function newSession(): Session {
   return {
+    statistics: { earnedGold: 0, training: 0, healing: 0, summoning: 0, sacrifice: 0, acquired: [] },
     night: 1, audienceSeed: Math.floor(Math.random() * 4294967296), gold: startingGold, owned: [], carried: [],
     stage: Array.from({ length: stageSize }, () => null), seats: [],
     popular: [], offers: [], result: null, checkpoint: paths.briefing,
@@ -89,7 +92,11 @@ export function loadSession(): Session | null {
       save.mothBurnNight ??= lastBurnNight;
       delete save.mothBurn;
     }
+    save.statistics = readRunStatistics(save);
     const cleaned = removeDeadAnimals(save);
+    if (cleaned.checkpoint === paths.final && (cleaned.night !== levels.length || !cleaned.result?.success)) {
+      return { ...cleaned, checkpoint: paths.map, recruitmentPending: false, offers: [] };
+    }
     if (cleaned.checkpoint !== paths.merchant) return cleaned;
     if (!cleaned.result?.success) return { ...cleaned, checkpoint: paths.map, recruitmentPending: false, offers: [] };
     if (cleaned.night === levels.length) return { ...cleaned, checkpoint: paths.final, recruitmentPending: false, offers: [] };

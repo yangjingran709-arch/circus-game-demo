@@ -6,6 +6,7 @@ import './home-transition.css';
 export type HomeTransitionContext = {
   homeTransitionActive: boolean;
   homeTransitionError: string;
+  returnToHome: () => void;
   enterFromHome: (prepare: () => string) => void;
 };
 
@@ -25,7 +26,7 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
   const [homeTransitionActive, setActive] = useState(false);
   const [homeTransitionError, setError] = useState('');
 
-  async function enterFromHome(prepare: () => string) {
+  async function transition(prepare: () => string, replace = false) {
     const overlay = mask.current;
     if (locked.current || !overlay) return;
     locked.current = true;
@@ -68,7 +69,7 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
       const hold = wait(irisTiming.hold);
       try {
         const destination = prepare();
-        navigate(destination);
+        navigate(destination, { replace });
         await ready(destination);
       } catch (error) {
         setError(error instanceof Error ? error.message : '场景暂时无法打开，请重试。');
@@ -89,5 +90,5 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
     }
   }
 
-  return { mask, homeTransitionActive, homeTransitionError, enterFromHome };
+  return { mask, homeTransitionActive, homeTransitionError, enterFromHome: transition, returnToHome: () => transition(() => paths.home, true) };
 }

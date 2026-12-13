@@ -8,7 +8,7 @@ import { Button, Modal, Panel, Placeholder } from '../components/UI';
 import { animalsById } from '../data/animals';
 import { cardHealth } from '../mechanics/animalHealth';
 import { applyMothStageExposure } from '../mechanics/mothBurn';
-import { seatCount } from '../data/levels';
+import { levels, seatCount } from '../data/levels';
 import { settleNight } from '../mechanics/nightProgression';
 import { useShowClock } from '../mechanics/useShowClock';
 import { paths } from '../routes/paths';
@@ -33,7 +33,9 @@ export function Show() {
     if (next !== game) update(next);
   }, [game, secondsOnStage, update]);
 
+  const canDemoSuccess = game.night < levels.length;
   function finish(success: boolean) {
+    if (success && !canDemoSuccess) return;
     const next = settleNight(applyMothStageExposure(game, secondsOnStage), success ? level.target : 0, success);
     update(next);
     navigate(next.checkpoint, { replace: true });
@@ -41,7 +43,7 @@ export function Show() {
 
   return <Screen title={`第 ${level.night} 夜 · 正式演出`} subtitle="演出界面样例 · 计时可用，耐心变化与收入为占位。"
     footer={<><Button onClick={() => setPaused(true)}>暂停</Button><Button onClick={() => finish(false)}>演示失败</Button>
-      <Button primary onClick={() => finish(true)}>演示成功 →</Button></>}>
+      <Button primary disabled={!canDemoSuccess} onClick={() => finish(true)}>演示成功 →</Button></>}>
     <div className="show-grid">
       <Panel title="舞台" className="theatre">
         <div className="stage-grid">{game.stage.map((id, index) => <div key={index} className={level.stage.includes(index) ? 'position' : 'position locked'}>

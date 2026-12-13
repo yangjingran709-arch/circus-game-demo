@@ -2,6 +2,7 @@ import { animals, animalsById } from '../data/animals';
 import { tierPrices } from '../data/economy';
 import { levels } from '../data/levels';
 import { paths } from '../routes/paths';
+import { recordAcquisition, recordRunStatistic } from '../state/runStatistics';
 import type { Session } from '../state/session';
 import { popularSkills } from './demo';
 
@@ -50,20 +51,21 @@ export function purchaseRecruitmentOffer(game: Session, id: string, random = Mat
   const price = tierPrices[animalsById[id].tier].recruit;
   if (game.gold < price) return game;
 
-  const next = { ...game, gold: game.gold - price, owned: [...game.owned, id] };
+  const next = { ...game, statistics: recordAcquisition(game, [id]), gold: game.gold - price, owned: [...game.owned, id] };
   const remaining = game.offers.filter(offer => canRecruitAnimal(next, offer));
   return { ...next, offers: fillOffers(next, remaining, random, false) };
 }
 
-export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0): Session {
+export function settleNight(game: Session, income: number, success: boolean, spentIncome = 0, earnedGold = income): Session {
   const level = levels[game.night - 1];
   const result = { success, income, actual: true } as const;
-  if (!success) return { ...game, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
+  const statistics = recordRunStatistic(game, 'earnedGold', earnedGold + (success ? level.reward : 0));
+  if (!success) return { ...game, statistics, result, offers: [], recruitmentPending: false, checkpoint: paths.map };
 
   const final = game.night === levels.length;
   const offers = final ? [] : recruitForNight(game);
   const settled: Session = {
-    ...game, result, offers,
+    ...game, statistics, result, offers,
     gold: game.gold + income - spentIncome + level.reward,
     completedNight: game.night,
     recruitmentPending: offers.length > 0,

@@ -79,14 +79,14 @@ export function ActOne() {
     }
   }, [directPerformance, game, hasSave, resume, update]);
 
-  const finishPerformance = useCallback((income: number, objectives: NightObjective[]) => {
+  const finishPerformance = useCallback((income: number, objectives: NightObjective[], earnedGold: number) => {
     if (nightSettled.current) return;
     nightSettled.current = true;
     const success = objectives.length > 0 && objectives.every(goal => goal.complete);
     const nightObjectives = { ...game.nightObjectives };
     if (success) delete nightObjectives[game.night];
     else nightObjectives[game.night] = objectives;
-    const next = settleNight({ ...game, performanceRunId: undefined, nightObjectives }, income, success, spentIncomeRef.current);
+    const next = settleNight({ ...game, performanceRunId: undefined, nightObjectives }, income, success, spentIncomeRef.current, earnedGold);
     if (!success) {
       update({ ...next, result: { success: false, income, actual: true, objectiveFailure: true } });
       clearPerformanceSnapshot(game);

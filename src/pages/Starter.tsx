@@ -1,3 +1,4 @@
+import { recordAcquisition } from '../state/runStatistics';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCardSelectionFlight } from '../components/cards/useCardSelectionFlight';
@@ -25,7 +26,7 @@ export function Starter() {
     if (selected.length !== 3 || flying.length) return;
     const session = newSession();
     levels[0].stage.forEach((slot, index) => { session.stage[slot] = selected[index]; });
-    update({ ...session, gold: remaining, owned: selected, carried: selected, popular: popularSkills(1, selected) });
+    update({ ...session, statistics: recordAcquisition(session, selected), gold: remaining, owned: selected, carried: selected, popular: popularSkills(1, selected) });
     navigate(paths.briefing);
   }
 

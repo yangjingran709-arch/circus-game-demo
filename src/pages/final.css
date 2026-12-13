@@ -1,0 +1,82 @@
+.final-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #3c352a;
+  font-family: 'Act One KuaiLe', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+}
+
+.final-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.final-settlement {
+  position: relative;
+  width: 1260px;
+  aspect-ratio: 2048 / 1329;
+  animation: final-settlement-enter 720ms cubic-bezier(.22,.7,.26,1) both;
+}
+
+@keyframes final-settlement-enter {
+  from { transform: translateY(-1000px); }
+  to { transform: translateY(0); }
+}
+
+.final-frame {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.final-settlement h1 {
+  position: absolute;
+  inset: 3.2% 26% auto;
+  height: 15.3%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 66px;
+}
+
+.final-statistics {
+  position: absolute;
+  inset: 27% 16% 13%;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  margin: 0;
+  font-size: 49px;
+}
+
+.final-statistics div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 36px;
+}
+
+.final-statistics dd {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.final-continue {
+  position: absolute;
+  top: 927px;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: #fff5df;
+  text-shadow: 0 2px 1px #3c352a;
+  font-size: 33px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final-settlement { animation-duration: 1ms; }
+}

@@ -1,3 +1,4 @@
+import { recordRunStatistic } from '../state/runStatistics';
 import { animalsById, type Growth } from '../data/animals';
 import { tierPrices } from '../data/economy';
 import type { Session } from '../state/session';
@@ -30,5 +31,5 @@ export function trainAnimal(game: Session, id: string): Session {
   const price = trainingPrice(game, id);
   if (price === null || game.gold < price) return game;
   const growth = animalGrowth(game, id) === 1 ? 2 : 3;
-  return { ...game, gold: game.gold - price, growth: { ...game.growth, [id]: growth } };
+  return { ...game, statistics: recordRunStatistic(game, 'training'), gold: game.gold - price, growth: { ...game.growth, [id]: growth } };
 }

@@ -1,3 +1,4 @@
+import { recordRunStatistic } from '../state/runStatistics';
 import { animalCounters, mothSelfBurn, soulEligibleAnimals } from '../data/animalFears';
 import { animalsById, type AnimalStatus } from '../data/animals';
 import { tierPrices } from '../data/economy';
@@ -65,5 +66,5 @@ export function healAnimal(game: Session, id: string): Session {
   if (game.gold < price) return game;
   const injuries = { ...game.injuries };
   delete injuries[id];
-  return { ...game, injuries, gold: game.gold - price };
+  return { ...game, statistics: recordRunStatistic(game, 'healing'), injuries, gold: game.gold - price };
 }

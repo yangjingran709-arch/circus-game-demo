@@ -1,3 +1,4 @@
+import { recordAcquisition } from '../state/runStatistics';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDismissCardInspection } from '../components/cards/CardInspection';
@@ -52,7 +53,7 @@ export function Recruit() {
             if (art) dismissInspection?.(art);
             return;
           }
-          purchase(card, () => update({ ...game, gold: game.gold - price, owned: [...game.owned, id] }), fromPointer);
+          purchase(card, () => update({ ...game, statistics: recordAcquisition(game, [id]), gold: game.gold - price, owned: [...game.owned, id] }), fromPointer);
         }
 
         return <AnimalCard key={id} animal={animal} liftOnHover leaving={moving} inspectable={!busy}
