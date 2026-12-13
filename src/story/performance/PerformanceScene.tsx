@@ -25,7 +25,7 @@ import { stageCardScale, stageCardStyle } from './stageCardLayout';
 import { usePerformanceCards } from './usePerformanceCards';
 import { audiencePortraitBoxRatios, audiencePortraits, performanceArt as art } from './art';
 import { stagePatienceContext } from '../../mechanics/audiencePatience';
-import { entryPatience, createPerformance, patienceStepMs, updatePerformance } from './state';
+import { createPerformance, patienceStepMs, updatePerformance } from './state';
 import { PerformanceClock, performancePanelAt } from './PerformanceClock';
 import { TutorialFrame } from '../map/MapTutorial';
 import { performanceTutorialLines, performanceTutorialPlacement } from './tutorial';
@@ -248,11 +248,10 @@ export function PerformanceScene({ game, audience, interactive, onGameChange, on
       }))}
     </section>
     <section aria-label="演出统计和信息">
-      <SpriteFrame sprite={art.panel} at={performancePanelAt} />
+      <SpriteFrame sprite={art.panel} at={performancePanelAt} className={inspected?.planned ? 'performance-panel-art-trimmed' : undefined} />
       <PerformanceClock night={game.night} seconds={level.seconds} paused={!playing} startElapsedMs={startElapsedMs} onTick={tick} />
       <ObjectivePanel objectives={performance.objectives} />
-      {inspected?.planned && hovered && <AudienceInfoPanel profile={inspected.planned}
-        initialPatience={inspected.initialPatience ?? entryPatience(inspected.planned, game.seats.includes(audienceSeatIds[hovered.index]))} />}
+      {inspected?.planned && <AudienceInfoPanel profile={inspected.planned} />}
     </section>
     <div className="performance-hand" inert={!playing}>
       <div className="performance-return-zone" data-card-return-zone />

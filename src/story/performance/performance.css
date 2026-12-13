@@ -2,6 +2,7 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
+  --performance-red: #ee5146;
 }
 
 .performance-badge span {
@@ -248,7 +249,7 @@
 
 .performance-patience-side.negative span {
   right: 0;
-  background: #ee5146;
+  background: var(--performance-red);
 }
 
 .performance-patience-side.positive span {
@@ -339,6 +340,11 @@
 
 .story-sprite.performance-audience-head { pointer-events: auto; }
 
+/* Hide the old fixed paper only while its expandable copy is in use. */
+.performance-panel-art-trimmed {
+  clip-path: inset(-4px -4px calc((1768 - 1100) / (1768 - 117) * 100%) -4px);
+}
+
 .performance-audience-info {
   position: absolute;
   box-sizing: border-box;
@@ -347,7 +353,10 @@
   flex-direction: column;
   justify-content: center;
   gap: 8px;
-  padding: 16px 24px;
+  padding: 22px 24px;
+  border-style: solid;
+  border-width: 0;
+  overflow-wrap: anywhere;
   color: #292d27;
   text-align: left;
   font-size: 16px;
@@ -357,6 +366,7 @@
 .performance-audience-info :is(h2, h3, p) { margin: 0; }
 .performance-audience-info h2 { font-size: 25px; line-height: 1.14; }
 .performance-audience-info h3 { font-size: 18px; }
+.performance-audience-preferences p { color: var(--performance-red); }
 .performance-audience-info header p { color: #504261; font-size: 18px; }
 
 .performance-seat > .performance-seat-price {
