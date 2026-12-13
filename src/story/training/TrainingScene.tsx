@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type AnimationEvent, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import type { Growth } from '../../data/animals';
 import { AnimalCard, Art } from '../../components/cards/AnimalCard';
 import { growthArtwork } from '../../components/cards/cardArtwork';
@@ -17,6 +17,7 @@ import { useSelectionDrag } from '../selection/useSelectionDrag';
 import { SpriteFrame, SpriteImage, spriteStyle } from '../SpriteFrame';
 import { useTypewriter } from '../useTypewriter';
 import { trainingArt as art, trainingLayout as layout } from './art';
+import { useTrainingSceneMotion } from './useTrainingSceneMotion';
 import './training.css';
 
 const instructions = '拖动你的演员到舞台上进行训练升级，当然，这需要一些小小的报酬...';
@@ -63,25 +64,7 @@ export function TrainingScene({ game, paused, train, leaving, onReturn, onExit }
   const [ready, setReady] = useState(false);
   const [upgrade, setUpgrade] = useState<{ from: Growth; to: Growth; price: number } | null>(null);
   const locked = paused || leaving || upgrade !== null;
-  const exits = useRef(new Set<string>());
-
-  useEffect(() => {
-    if (paused || leaving) return;
-    function returnOnSpace(event: KeyboardEvent) {
-      if (event.code !== 'Space') return;
-      event.preventDefault();
-      if (!event.repeat) onReturn();
-    }
-    window.addEventListener('keydown', returnOnSpace);
-    return () => window.removeEventListener('keydown', returnOnSpace);
-  }, [leaving, onReturn, paused]);
-
-  function finishExit(event: AnimationEvent<HTMLDivElement>) {
-    if (!leaving || event.target !== event.currentTarget ||
-        !['training-exit-left', 'training-exit-right'].includes(event.animationName)) return;
-    exits.current.add(event.animationName);
-    if (exits.current.size === 2) onExit();
-  }
+  const finishExit = useTrainingSceneMotion({ paused, leaving, onReturn, onExit });
   const { visibleText, complete, finish } = useTypewriter(0, greeting, actOne.millisecondsPerCharacter, !ready || paused || leaving);
   const eligible = trainingRoster(game);
   const cards = eligible.map<SelectionCard>(animalId => ({

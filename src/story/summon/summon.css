@@ -1,0 +1,39 @@
+.summon-coin-note { rotate: -12deg; }
+.summon-coin-note > span {
+  position: absolute;
+  inset: 32% 10% 30% 43%;
+  display: grid;
+  align-items: center;
+  font-size: 32px;
+}
+.summon-avatar { padding: 5px; }
+.summon-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.summon-avatar:enabled:hover { filter: brightness(1.08); }
+.summon-card-flight {
+  position: absolute;
+  left: 1339px;
+  top: 376px;
+  pointer-events: none;
+}
+.summon-card-flight[data-summon-phase="entering"] {
+  animation: summon-card-enter 660ms cubic-bezier(.24,.62,.4,1) both;
+}
+.summon-card-flight[data-summon-phase="collecting"] {
+  animation: summon-card-collect 420ms cubic-bezier(.5,.04,.8,.4) both;
+}
+.summon-card-flight[data-paused] { animation-play-state: paused; }
+@keyframes summon-card-enter {
+  0% { transform: translate(700px, -148px) rotate(-35deg); }
+  34% { transform: translate(315px, -138px) rotate(26deg); }
+  70% { transform: translate(85px, -66px) rotate(14deg); }
+  100% { transform: none; }
+}
+@keyframes summon-card-collect {
+  to { transform: translateY(-850px); }
+}
+.summon-collect span { font-size: 24px; }
+.summon-collect:disabled { opacity: .68; }
+.summon-message { position: absolute; top: 872px; left: 810px; color: #562728; }
+@media (prefers-reduced-motion: reduce) {
+  .summon-card-flight[data-summon-phase] { animation-duration: 1ms; }
+}

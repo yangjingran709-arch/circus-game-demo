@@ -19,7 +19,7 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
   selection?: ReactNode;
   performance?: ReactNode;
   merchant?: ReactNode;
-  phase: 'dialogue' | 'exiting' | 'map' | 'selection' | 'performance' | 'merchant' | 'training';
+  phase: 'dialogue' | 'exiting' | 'map' | 'selection' | 'performance' | 'merchant' | 'training' | 'summon';
   onExitLayer: (layer: 'portrait' | 'recruitment') => void;
   style?: CSSProperties;
 }) {
@@ -51,7 +51,7 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
     else setIndex(index + 1);
   }
 
-  return <main className="story-scene" style={style} aria-label={phase === 'merchant' ? '奇珍商人招募' : phase === 'performance' ? '演出场景' : phase === 'selection' ? '选人界面' : phase === 'training' ? '训练界面' : phase === 'map' ? '第二幕 · 地图' : scene.title} onKeyDown={event => {
+  return <main className="story-scene" style={style} aria-label={phase === 'merchant' ? '奇珍商人招募' : phase === 'performance' ? '演出场景' : phase === 'selection' ? '选人界面' : phase === 'summon' ? '灵魂召唤界面' : phase === 'training' ? '训练界面' : phase === 'map' ? '第二幕 · 地图' : scene.title} onKeyDown={event => {
     if (phase !== 'dialogue' || paused || (event.key !== ' ' && event.key !== 'Enter')) return;
     const target = event.target as HTMLElement;
     if (!event.repeat && target.closest('button:not([data-story-reply]):not(.story-dialogue)')) return;
@@ -73,7 +73,7 @@ export function DialogueScene({ scene, paused, canAdvance, onFinish, renderExtra
         nameAt={scene.layout.nameplate} replyAt={scene.layout.reply} />}
     </>}
     {phase === 'map' && map}
-    {phase === 'training' && training}
+    {(phase === 'training' || phase === 'summon') && training}
     {phase === 'selection' && selection}
     {phase === 'performance' && performance}
     {phase === 'merchant' && merchant}

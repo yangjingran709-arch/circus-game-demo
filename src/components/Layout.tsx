@@ -50,7 +50,7 @@ export function Layout() {
 
   return <div className="viewport" ref={viewport}>
     <div className="canvas" ref={canvas} style={{ scale }} inert={homeTransition.homeTransitionActive}>
-      {pathname === paths.home || pathname === paths.actOne || pathname === paths.map || pathname === paths.training || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet context={homeTransition} /> : <>
+      {pathname === paths.home || pathname === paths.actOne || pathname === paths.map || pathname === paths.training || pathname === paths.summon || pathname === paths.selection || pathname === paths.performance || pathname === paths.merchant ? <Outlet context={homeTransition} /> : <>
       <header className="topbar">
         <Link className="brand" to={paths.home}><i className="brand-icon" aria-hidden="true" />夜幕马戏团</Link>
         <div className="top-controls">

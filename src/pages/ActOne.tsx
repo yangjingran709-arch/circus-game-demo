@@ -1,3 +1,6 @@
+import { SummonScene } from '../story/summon/SummonScene';
+import { preloadSummonArt } from '../story/summon/art';
+import { ritualNight } from '../data/levels';
 import { clearPerformanceSnapshot, loadPerformanceSnapshot } from '../story/performance/objectiveSave';
 import { createObjectives, type NightObjective } from '../story/performance/objectives';
 import { TrainingScene } from '../story/training/TrainingScene';
@@ -37,9 +40,9 @@ export function ActOne() {
   const [performanceAttempt, setPerformanceAttempt] = useState(0);
   const [leavingSelection, setLeavingSelection] = useState(false);
   const [trainingLeaving, setTrainingLeaving] = useState(false);
-  const [trainingEntrance, setTrainingEntrance] = useState<Promise<void> | null>(null);
+  const [trainingEntrance, setTrainingEntrance] = useState<{ path: string; ready: Promise<void> } | null>(null);
   const [menu, setMenu] = useState<StoryMenu | null>(null);
-  const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal } = useGame();
+  const { game, audience, hasSave, update, upgradeSeat, buyRecruitmentOffer, trainAnimal, collectSoul } = useGame();
   const [resume] = useState(() => game.checkpoint === paths.performance ? loadPerformanceSnapshot(game) : null);
   const [performanceIncome, setPerformanceIncome] = useState(resume?.state.income ?? 0);
   const spentIncomeRef = useRef(resume?.spentIncome ?? 0);
@@ -47,22 +50,24 @@ export function ActOne() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const directMap = pathname === paths.map;
+  const directSummon = pathname === paths.summon;
   const directTraining = pathname === paths.training;
+  const directWorkshop = directTraining || directSummon;
   const directSelection = pathname === paths.selection;
   const directPerformance = pathname === paths.performance;
   const directMerchant = pathname === paths.merchant;
-  const transition = useSceneTransition(directMap || directTraining || directSelection || directPerformance || directMerchant);
+  const transition = useSceneTransition(directMap || directWorkshop || directSelection || directPerformance || directMerchant);
   const mapTransition = useMapTransition();
   const completedNight = game.completedNight ?? game.night - 1;
   useEffect(() => {
-    if (!directTraining) setTrainingLeaving(false);
-  }, [directTraining]);
+    if (!directWorkshop) setTrainingLeaving(false);
+  }, [directWorkshop]);
 
   const onMap = transition.phase === 'map';
 
   useEffect(() => {
-    if (onMap && !directMap && !directTraining && !directSelection && !directPerformance && !directMerchant) navigate(paths.map, { replace: true });
-  }, [onMap, directMap, directTraining, directSelection, directPerformance, directMerchant, navigate]);
+    if (onMap && !directMap && !directWorkshop && !directSelection && !directPerformance && !directMerchant) navigate(paths.map, { replace: true });
+  }, [onMap, directMap, directWorkshop, directSelection, directPerformance, directMerchant, navigate]);
 
   useEffect(() => {
     if (directPerformance && hasSave && game.checkpoint === paths.performance &&
@@ -174,12 +179,12 @@ export function ActOne() {
     setTrainingLeaving(true);
   }, []);
 
-  if (directTraining && hasSave && (game.checkpoint !== paths.map || game.recruitmentPending)) {
+  if (directWorkshop && hasSave && (game.checkpoint !== paths.map || game.recruitmentPending || (directSummon && game.night < ritualNight))) {
     return <Navigate to={game.checkpoint} replace />;
   }
 
-  if (((directTraining || directMap || directSelection || directPerformance || directMerchant) && !hasSave) ||
-    (pathname !== paths.actOne && !directMap && !directTraining && !directSelection && !directPerformance && !directMerchant)) {
+  if (((directWorkshop || directMap || directSelection || directPerformance || directMerchant) && !hasSave) ||
+    (pathname !== paths.actOne && !directMap && !directWorkshop && !directSelection && !directPerformance && !directMerchant)) {
     return <Navigate to={paths.home} replace />;
   }
 
@@ -206,26 +211,29 @@ export function ActOne() {
     if (mapTransition.phase === 'clear' && !trainingEntrance && !trainingLeaving) setMenu(next);
   }} />;
   return <DialogueScene scene={actOne} paused={menu !== null} onFinish={finish}
-    style={recruitmentMotionStyle} phase={directTraining ? 'training' : directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
+    style={recruitmentMotionStyle} phase={directSummon ? 'summon' : directTraining ? 'training' : directMerchant ? 'merchant' : directPerformance ? 'performance' : directSelection ? 'selection' : transition.phase} onExitLayer={transition.exitLayer}
     merchant={directMerchant && <MerchantScene key={game.night} hud={hud} revealed={mapTransition.phase === 'clear'}
       arriving={mapTransition.phase === 'in' || mapTransition.phase === 'clear'} paused={menu !== null} game={game} onBuy={buyRecruitmentOffer} onFinish={finishMerchant} />}
     selection={<SelectionScene game={game} audience={audience} start={mapTransition.phase === 'clear' || leavingSelection} paused={menu !== null || mapTransition.phase !== 'clear'} onConfirm={openPerformance} />}
     performance={directPerformance && ((game.performanceRunId && game.nightObjectives?.[game.night]) || nightSettled.current) && <PerformanceScene key={performanceAttempt} game={game} audience={audience} interactive={!homeTransitionActive && menu === null && mapTransition.phase === 'clear'}
       onGameChange={update} onUpgradeSeat={buySeat} spentIncome={spentIncome} onIncome={setPerformanceIncome} onFinish={finishPerformance} onTutorialComplete={() => update({ ...game, performanceTutorialComplete: true })} />}
-    training={directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
+    training={directSummon ? <SummonScene game={game} paused={menu !== null} collect={collectSoul}
+      leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />
+      : directTraining && <TrainingScene game={game} paused={menu !== null} train={trainAnimal}
       leaving={trainingLeaving} onReturn={leaveTraining} onExit={() => navigate(paths.map, { replace: true })} />}
     map={<div className="training-map-exit" inert={trainingEntrance !== null} data-leaving={trainingEntrance !== null || undefined}
       onAnimationEnd={async event => {
         if (event.target !== event.currentTarget || !trainingEntrance) return;
-        await trainingEntrance;
+        await trainingEntrance.ready;
         setTrainingEntrance(null);
-        navigate(paths.training);
+        navigate(trainingEntrance.path);
       }}>
       {game.result?.objectiveFailure && <p role="status" className="map-objective-failure">本夜目标未全部完成，请重试。</p>}
       <MapChapter paused={menu !== null || mapTransition.phase !== 'clear' || !!trainingEntrance} currentDay={game.night}
         completedNight={completedNight} tutorialComplete={game.mapTutorialComplete === true} onSelect={openSelection}
         onRitual={() => navigate(paths.ritual)}
-        onTraining={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance(preloadTrainingArt()); }} />
+        onSummon={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.summon, ready: preloadSummonArt() }); }}
+        onTraining={() => { if (!game.recruitmentPending && !trainingEntrance) setTrainingEntrance({ path: paths.training, ready: preloadTrainingArt() }); }} />
     </div>}
     overlay={<>
       {!directMerchant && hud}

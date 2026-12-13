@@ -7,11 +7,12 @@ import { mapFeatures, type MapFeature } from './MapFeatures';
 
 const tutorialDelayMs = 500;
 
-export function MapChapter({ paused, currentDay, completedNight, tutorialComplete, onSelect, onTraining, onRitual }: {
+export function MapChapter({ paused, currentDay, completedNight, tutorialComplete, onSelect, onTraining, onSummon, onRitual }: {
   paused: boolean;
   currentDay: number;
   completedNight: number;
   tutorialComplete: boolean;
+  onSummon: () => void;
   onRitual: () => void;
   onTraining: () => void;
   onSelect: () => void;
@@ -40,7 +41,8 @@ export function MapChapter({ paused, currentDay, completedNight, tutorialComplet
       onArrived={() => setArrived(true)} onSelect={selectCurrentLocation} onFeature={item => {
         if (paused) return;
         if (item === 'training') onTraining();
-        else if (currentDay >= ritualNight && (item === 'summon' || item === 'sacrifice')) onRitual();
+        else if (currentDay >= ritualNight && item === 'summon') onSummon();
+        else if (currentDay >= ritualNight && item === 'sacrifice') onRitual();
         else setFeature(item);
       }} />
     {showTutorial && !tutorialComplete && <MapTutorial paused={paused || feature !== null} onReady={setReady} />}

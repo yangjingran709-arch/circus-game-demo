@@ -1,3 +1,4 @@
+import { summonSoul } from '../mechanics/animalRitual';
 import { paths } from '../routes/paths';
 import type { Growth } from '../data/animals';
 import { animalGrowth, trainAnimal as applyTraining } from '../mechanics/training';
@@ -15,6 +16,7 @@ type GameContextValue = {
   hasSave: boolean;
   storageAvailable: boolean;
   upgradeSeat: (id: AudienceSeatId, availableIncome?: number) => number | null;
+  collectSoul: (id: string) => boolean;
   trainAnimal: (id: string, expectedGrowth: Growth) => boolean;
   buyRecruitmentOffer: (id: string) => boolean;
   update: (session: Session) => void;
@@ -50,6 +52,18 @@ export function GameProvider({ children }: { children: ReactNode }) {
       current.current = next;
       setSaved(next);
       return advance;
+    },
+    collectSoul(id) {
+      const session = current.current;
+      if (session.checkpoint !== paths.map) return false;
+      const next = summonSoul(session, id);
+      if (next === session) return false;
+      const written = saveSession(next);
+      setStorageAvailable(written);
+      if (!written) return false;
+      current.current = next;
+      setSaved(next);
+      return true;
     },
     trainAnimal(id, expectedGrowth) {
       if (current.current.checkpoint !== paths.map || animalGrowth(current.current, id) !== expectedGrowth) return false;

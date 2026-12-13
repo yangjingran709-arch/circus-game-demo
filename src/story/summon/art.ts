@@ -1,0 +1,21 @@
+import book from '../../assets/story/summon/book.webp';
+import slot from '../../assets/story/summon/slot.webp';
+import button from '../../assets/story/summon/collect.webp';
+import note from '../../assets/story/summon/coin-note.webp';
+import type { Sprite } from '../art';
+import { preloadTrainingArt } from '../training/art';
+
+export const summonArt = {
+  book: { src: book, size: [2048, 1427], ink: [126, 63, 1932, 1294] },
+  slot: { src: slot, size: [490, 480], ink: [65, 44, 439, 413] },
+  button: { src: button, size: [1062, 582], ink: [112, 142, 967, 423] },
+  note: { src: note, size: [869, 682], ink: [218, 146, 662, 477] },
+} satisfies Record<string, Sprite>;
+
+export async function preloadSummonArt() {
+  await Promise.all([preloadTrainingArt(), ...Object.values(summonArt).map(({ src }) => {
+    const image = new Image();
+    image.src = src;
+    return image.decode().catch(() => {});
+  })]);
+}
