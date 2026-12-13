@@ -49,7 +49,7 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
       }
       // Let route effects mount their first scene before collecting the visible assets.
       await wait(32);
-      const images = Array.from(canvas.current?.querySelectorAll('main img') ?? []);
+      const images = Array.from(canvas.current?.querySelectorAll<HTMLImageElement>('main img') ?? []);
       await Promise.race([
         Promise.all([document.fonts.ready, ...images.map(image => image.decode().catch(() => undefined))]),
         wait(900),
@@ -75,7 +75,7 @@ export function useHomeTransition(pathname: string, canvas: RefObject<HTMLDivEle
         }
       }
       await hold;
-      await iris(closedRadius, openRadius, 460, 'cubic-bezier(.2,.65,.35,1)');
+      await iris(closedRadius, openRadius, 460, 'cubic-bezier(.42,0,.25,1)');
     } catch {
       setError('场景暂时无法打开，请重试。');
     } finally {
